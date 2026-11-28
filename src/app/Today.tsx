@@ -1,7 +1,7 @@
 import { Dices } from 'lucide-react'
 import type { Report } from '../planner'
 import { blocks } from '../planner/schedule'
-import { SLOTS } from '../planner/types'
+import { SHOWN_SLOTS, SLOTS } from '../planner/types'
 import { useEffect, useState } from 'react'
 import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, mealNow, nextMeal, weekday, weekdayShort } from './dates'
 import { daysCount, num, rub, SLOT } from './labels'
@@ -80,7 +80,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
         </div>
       </header>
       <ul className={cascade ? 'meals cascade' : 'meals'} aria-label="Блюда дня">
-        {SLOTS.map((slot, i) => (
+        {SHOWN_SLOTS.map((slot) => [slot, SLOTS.indexOf(slot)] as const).map(([slot, i]) => (
           <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} now={slot === now} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))} />
         ))}
       </ul>

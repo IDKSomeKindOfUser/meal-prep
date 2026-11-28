@@ -1,7 +1,7 @@
 import { BackLink, DishField } from './parts'
 import { frozenDays } from '../planner/schedule'
 import type { Report } from '../planner'
-import { SLOTS } from '../planner/types'
+import { SHOWN_SLOTS, SLOTS } from '../planner/types'
 import { cookOrder } from './cookOrder'
 import { addDays, dayMonth, weekday } from './dates'
 import { count } from './labels'
@@ -20,8 +20,8 @@ export function CookScreen({ plan, report, day }: Props) {
     .map((b, index) => ({ ...b, index }))
     .filter((b) => b.block.cookDay === day)
     .flatMap(({ block, day: menu, index }) =>
-      SLOTS.map((slot, i) => {
-        const dish = menu.dishes[i]!
+      SHOWN_SLOTS.map((slot) => {
+        const dish = menu.dishes[SLOTS.indexOf(slot)]!
         return { block, index, slot, dish, minutes: dish.recipe.minutes, tools: dish.recipe.tools }
       }))
   const order = cookOrder(rows)

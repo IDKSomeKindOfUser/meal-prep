@@ -87,7 +87,9 @@ nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--acce
 @media (min-width: 480px) { .tabs .short { display: none; } }
 
 /* Карточки блюд */
-.meals { display: grid; gap: var(--space-4); padding-inline: var(--space-5); }
+.meals { --gap: var(--space-5); display: grid; gap: var(--gap); padding-inline: var(--space-5); }
+/* Внутри раздела отступ слева уже есть у самого раздела. */
+section > .meals { padding-inline: 0; }
 .dish {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
   padding: var(--space-4); border-radius: var(--radius-card); transition: scale 0.2s var(--ease);
@@ -135,7 +137,10 @@ nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--acce
 @media (hover: hover) { .back:hover { background: color-mix(in oklch, var(--accent) 10%, transparent); } }
 .back:active { scale: .97; }
 .top { padding: var(--space-2) var(--space-5); }
-.dish.hero { margin-inline: var(--space-5); grid-template-columns: minmax(0, 1fr); }
+.dish.hero { margin-inline: var(--space-5); grid-template-columns: minmax(0, 1fr); padding-left: var(--space-4); }
+/* Карточкам блюд нужна вся ширина колонки, текст раздела остаётся узким. */
+.recipe section:has(> .meals) { max-width: none; }
+.recipe section:has(> .meals) > p { max-width: 720px; }
 .hero .art { grid-row: 1; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 320px; }
 .hero:active { scale: none; }
 /* Шапка блюда: крупное плотное название, подпись капсом с точкой цвета приёма, цифры БЖУ как табло. */
@@ -192,7 +197,7 @@ nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--acce
 .steps li { counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); padding: var(--space-3) 0; max-width: 65ch; }
 .steps li + li { border-top: 1px solid var(--line); }
 .steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; margin-top: -2px; border-radius: 50%; background: var(--mark, var(--accent)); color: var(--on-mark, var(--on-accent)); font-size: var(--text-s); font-weight: 800; font-variant-numeric: tabular-nums; }
-.recipe a:not(.go, .back, .cook a) { color: var(--accent); }
+.recipe a:not(.go, .back, .dish a) { color: var(--accent); }
 .options { max-width: 760px; padding: 0 var(--space-5); }
 .options li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
 .options h2 { margin: 0 0 var(--space-1); font-size: var(--text-m); overflow-wrap: break-word; hyphens: auto; }
@@ -315,7 +320,6 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   nav [aria-current] { background: color-mix(in oklab, transparent, var(--accent) 18%); }
   header .go { max-width: 320px; }
   section .go, .build .go { max-width: 320px; }
-  .meals { grid-template-columns: 1fr 1fr; }
   .art, .big .art { width: 150px; height: 150px; }
   .compact .art { width: 96px; height: 96px; }
   .dish.hero { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); max-width: 960px; }
@@ -362,20 +366,7 @@ button.link { padding: var(--space-2) 0; border: 0; background: none; font: inhe
 .buy .name, .buy .qty { transition: color .3s var(--ease); }
 .buy :checked ~ .what .name, .buy :checked ~ .qty { color: var(--muted); }
 section:has(> .buy) { max-width: 720px; }
-.cook { list-style: none; padding: 0; display: grid; gap: var(--space-3); max-width: 720px; }
-.cook .when { margin: 0 0 var(--space-1); color: var(--muted); font-size: var(--text-s); font-weight: 700; }
-.cook > li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: center; padding: var(--space-3); border-radius: var(--radius-card); }
 .thumb .art { width: 72px; height: 72px; }
-.cook a { display: block; margin-bottom: var(--space-2); color: inherit; font-family: var(--font-display); font-size: var(--text-l); font-weight: 700; line-height: 1.12; text-decoration: none; overflow-wrap: break-word; hyphens: auto; }
-.cook a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-.cook a:focus-visible { outline: none; }
-.cook a:focus-visible::after { outline: 3px solid currentColor; outline-offset: -6px; }
-.cook > li:active { scale: 0.985; }
-.cook > li { transition: scale 0.2s var(--ease); }
-/* Полоска: доля времени от самого долгого блюда. */
-.time { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-s); }
-/* Цвет приёма пищи, приглушённый: белая полоса на тёмном слепит. */
-.time::before { content: ''; flex: none; width: calc(var(--share) * 0.7); height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--mark, var(--accent)) 55%, transparent); }
 
 /* Цены */
 .priced { max-width: 720px; }
@@ -403,11 +394,11 @@ section:has(> .buy) { max-width: 720px; }
 /* Стрелка в карточке-ссылке и подъём при наведении. */
 .go-icon { display: inline-block; vertical-align: -0.15em; width: 1.1em; height: 1.1em; margin-left: 2px; color: var(--accent); opacity: .85; transition: translate .2s var(--ease); }
 @media (hover: hover) {
-  .dish:hover .go-icon, .cook > li:hover .go-icon, .cookings li:hover .go-icon { translate: 3px 0; }
-  .dish, .cook > li, .cookings li { transition: scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
-  .dish:hover, .cook > li:hover, .cookings li:hover { translate: 0 -2px; }
+  .dish:hover .go-icon, .cookings li:hover .go-icon { translate: 3px 0; }
+  .dish, .cookings li { transition: scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
+  .dish:hover, .cookings li:hover { translate: 0 -2px; }
 }
-@media (prefers-reduced-motion: reduce) { .go-icon, .dish, .cook > li, .cookings li { transition: none; } .dish:hover, .cook > li:hover, .cookings li:hover { translate: none; } }
+@media (prefers-reduced-motion: reduce) { .go-icon, .dish, .cookings li { transition: none; } .dish:hover, .cookings li:hover { translate: none; } }
 .sub a, .hint a { color: var(--accent); }
 
 /* Свои рецепты и продукты */
@@ -479,7 +470,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
-  .dish:hover .art, .dish:active, .cook > li:active, .days button:active, .tabs button:active, .go:active, .buy input:active, .steps input:active { scale: none; }
+  .dish:hover .art, .dish:active, .days button:active, .tabs button:active, .go:active, .buy input:active, .steps input:active { scale: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
@@ -616,14 +607,6 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (hover: hover) { .daychart button:hover::after { opacity: 1; } .daychart button:hover i { background: color-mix(in oklab, var(--accent) 60%, var(--surface)); } }
 @media (prefers-reduced-motion: reduce) { .ring circle + circle, .daychart button::after { transition: none; } }
 
-/* Карточки блюд крупнее, фото на всю высоту карточки. */
-@media (min-width: 900px) {
-  .meals .dish:has(> div) { align-items: stretch; padding-block: 0; padding-inline-end: 0; overflow: hidden; min-block-size: 168px; }
-  .meals .dish > div { padding-block: var(--space-4); align-self: center; }
-  .meals .dish:has(> div) > .art { inline-size: 120px; block-size: 100%; border-radius: 0; }
-  .meals .dish:has(> div):hover .art { scale: none; }
-}
-@media (min-width: 1500px) { .meals .dish:has(> div) > .art { inline-size: 168px; } }
 @media (min-width: 1180px) {
   main { max-width: 1440px; margin-inline: auto; }
   .page { grid-template-columns: minmax(0, 1fr) 340px; }
@@ -688,7 +671,7 @@ nav { view-transition-name: nav; background: color-mix(in oklab, var(--surface) 
 @media (hover: hover) { .brand:hover svg { rotate: -10deg; } }
 .brand:active svg { scale: .9; transition-duration: .12s; }
 /* На компьютере панель по высоте пунктов, а не на весь экран. */
-@media (min-width: 900px) { nav { bottom: auto; } .meals { gap: var(--space-5); } }
+@media (min-width: 900px) { nav { bottom: auto; } .meals { --gap: var(--space-6); } }
 
 /* Иконка раздела отзывается при выборе: у каждой своё движение. */
 nav svg > * { transform-box: view-box; transform-origin: 50% 50%; }
@@ -778,7 +761,7 @@ nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-b
 @keyframes nav-book { from { scale: .08 1; opacity: .4; } 55% { opacity: 1; } }
 
 /* Список всех рецептов: заголовок с поиском справа, фильтры по типу. */
-.title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; }
+.title-row { display: flex; align-items: start; justify-content: space-between; gap: var(--space-3); min-height: 48px; }
 .find { position: relative; display: flex; align-items: center; flex: none; }
 .find-open, .find-clear { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--accent) 11%, transparent); color: var(--accent); transition: background-color .2s var(--ease), scale .1s var(--ease); }
 .find-clear { position: absolute; inset-inline-end: 2px; inline-size: 40px; block-size: 40px; background: none; color: var(--muted); }
@@ -857,8 +840,9 @@ nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-b
 /* Полосы приёма у карточки с фото нет: цвет приёма несёт первая метка. */
 .meals .dish[data-slot]::before { display: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .meals .dish:has(> div):hover .art { scale: 1.04; } }
-@media (min-width: 900px) {
-  .meals { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (min-width: 600px) {
+  /* Четыре карточки в ряд, если хватает ширины, иначе две: ряд из трёх и одной смотрится оборванным. */
+  .meals { grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 3 * var(--gap)) / 4, (960px - 100%) * 999, (100% - var(--gap)) / 2), 1fr)); }
   .meals .dish > .art, .meals .dish:has(> div) > .art { aspect-ratio: 3 / 2; }
 }
 
