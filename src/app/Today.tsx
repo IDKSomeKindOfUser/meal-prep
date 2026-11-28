@@ -49,6 +49,8 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
   const blockIndex = schedule.findIndex((b) => day >= b.firstDay && day < b.firstDay + b.days)
   const block = schedule[blockIndex]!
   const cookings = report.cookings.filter((c) => Math.floor(c.day / 7) === week)
+  // The side column shows this cooking too, so on wide screens the main list skips it.
+  const nextCook = report.cookings.find((c) => c.day >= day)?.day
   const hour = useHour()
   const now = date === today ? mealNow(hour) : null
   const next = date === today ? nextMeal(hour) : null
@@ -91,7 +93,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
             const iso = addDays(start, c.day)
             const covered = new Set(c.dishes.flatMap((d) => d.days)).size
             return (
-              <li key={c.day} data-now={iso === today || undefined}>
+              <li key={c.day} data-now={iso === today || undefined} data-next={c.day === nextCook || undefined}>
                 <a href={cookHash(c.day)}>
                   <b>{iso === today ? 'Сегодня' : capital(weekdayShort(iso))}, на {daysCount(covered)}</b>
                   <span>до {cookingMinutes(c.dishes)} минут<GoIcon /></span>

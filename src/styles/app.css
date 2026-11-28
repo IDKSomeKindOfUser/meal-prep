@@ -232,6 +232,11 @@ section > .meals { padding-inline: 0; }
 /* Обводка поверх заливки ссылки: при наведении не пропадает. */
 .cookings [data-now]::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; }
 .cookings b, .cookings span { display: block; }
+/* Ближайшая готовка уже есть в боковой колонке рядом. */
+@media (min-width: 1180px) {
+  .cookings [data-next] { display: none; }
+  section:has(> .cookings):not(:has(li:not([data-next]))) { display: none; }
+}
 .cookings span { color: var(--muted); font-size: var(--text-s); }
 .sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
 .sum b { font-size: var(--text-l); }
