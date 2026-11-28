@@ -1,5 +1,5 @@
 import type { Report } from '../planner'
-import { SLOTS } from '../planner/types'
+import { SHOWN_SLOTS, SLOTS } from '../planner/types'
 import { addDays, dayMonth, dayNumber, weekday, weekdayShort } from './dates'
 import { daysCount, num, rub } from './labels'
 import { DishPicture } from './DishPicture'
@@ -41,8 +41,8 @@ export function Week({ plan, report, today, day, onDay, onOpenDay }: Props) {
                 <small>{cook ? <>готовка<span className="wkfor"> на {daysCount(block.days)}</span></> : 'остатки'}</small>
               </button>
               <ul className="wkdishes">
-                {SLOTS.map((slot, k) => {
-                  const dish = menu.dishes[k]!
+                {SHOWN_SLOTS.map((slot) => {
+                  const dish = menu.dishes[SLOTS.indexOf(slot)]!
                   const cooked = plan.cooked?.includes(cookedKey(bi, slot))
                   return (
                     <li key={slot} data-slot={slot} data-cooked={cooked || undefined}>

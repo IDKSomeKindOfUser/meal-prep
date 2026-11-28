@@ -46,3 +46,5 @@ export interface Settings extends Limits {
 
 export const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const
 export type Slot = (typeof SLOTS)[number]
+/** Order on screen: from the lightest meal to the heaviest. Dishes are still stored in SLOTS order. */
+export const SHOWN_SLOTS: readonly Slot[] = ['snack', 'breakfast', 'lunch', 'dinner']

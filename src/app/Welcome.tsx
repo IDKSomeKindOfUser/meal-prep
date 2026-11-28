@@ -1,5 +1,5 @@
 import { recipes } from '../data'
-import { SLOTS } from '../planner/types'
+import { SHOWN_SLOTS } from '../planner/types'
 import { DishPicture } from './DishPicture'
 import { SLOT } from './labels'
 
@@ -20,7 +20,7 @@ export function Welcome() {
         <p className="sub">Пример дня:</p>
       </header>
       <ul className="meals" aria-label="Пример дня">
-        {SLOTS.map((slot) => (
+        {SHOWN_SLOTS.map((slot) => (
           <li key={slot} className={`dish${slot === 'lunch' ? ' big' : ''}`} data-slot={slot}>
             <h2>{EXAMPLE[slot].name}</h2>
             <p>{SLOT[slot]}</p>
