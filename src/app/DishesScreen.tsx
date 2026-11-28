@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChefHat, Clock, Milk, Pencil, Refrigerator, Search, ShoppingBasket, Snowflake, TriangleAlert, X } from 'lucide-react'
+import { ChefHat, Clock, Milk, Pencil, Refrigerator, Scale, Search, ShoppingBasket, Snowflake, TriangleAlert, X } from 'lucide-react'
 import { recipeAllergens, recipeLactose } from '../data'
 import type { Allergen, MealType, Recipe } from '../data/types'
 import type { Catalog, Slot } from '../planner/types'
@@ -58,7 +58,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
             {searching ? (
               <>
                 <Search className="find-icon" aria-hidden="true" />
-                <input ref={input} type="search" autoFocus aria-label="Поиск по названию" placeholder="Название блюда" value={query}
+                <input ref={input} type="search" autoFocus aria-label="Поиск по названию" placeholder="Например, плов…" value={query}
                   onChange={(e) => onQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close() } }} />
                 <button type="button" className="find-clear" aria-label={query ? 'Очистить поиск' : 'Закрыть поиск'}
                   onClick={() => { if (query) { onQuery(''); input.current?.focus() } else close() }}><X aria-hidden="true" /></button>
@@ -139,6 +139,7 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
         <DishPicture recipe={recipe} />
         <ul className="chips-info" aria-label="Коротко о блюде">
           <li className="mins"><Clock aria-hidden="true" />около {recipe.minutes}&nbsp;мин.</li>
+          <li className="mins"><Scale aria-hidden="true" />порция ≈&nbsp;{num(Math.round(recipe.cookedGrams / 10) * 10)}&nbsp;г</li>
           <li className="keep"><Refrigerator aria-hidden="true" />в холодильнике {daysCount(recipe.keepDays)}</li>
           {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />можно заморозить</li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
@@ -157,6 +158,7 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
           <h2><ChefHat aria-hidden="true" />Как готовить</h2>
           {recipe.steps.length === 0 && <p>Шаги не записаны.</p>}
           <Steps key={recipe.id} steps={recipe.steps} />
+          <p className="note">Готового блюда ≈&nbsp;{num(Math.round(recipe.cookedGrams / 10) * 10)}&nbsp;г на порцию, на 4 порции ≈&nbsp;{num(Math.round(recipe.cookedGrams * 4 / 10) * 10)}&nbsp;г.</p>
           {source && <p className="note">Источник: <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></p>}
         </section>
       </div>

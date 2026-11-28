@@ -8,12 +8,12 @@ export function Choice<T extends string | number>({ name, legend, hint, error, o
   options: readonly Option<T>[]; value: T | ''; onChange: (value: T) => void
 }) {
   return (
-    <fieldset aria-describedby={error ? `${name}-error` : undefined}>
+    <fieldset>
       <legend>{legend}</legend>
       <div className="chips">
         {options.map(([v, label]) => (
           <label key={v} className="chip">
-            <input type="radio" name={name} checked={v === value} onChange={() => onChange(v)} aria-invalid={error ? true : undefined} />
+            <input type="radio" name={name} checked={v === value} onChange={() => onChange(v)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${name}-error` : undefined} />
             <span>{label}</span>
           </label>
         ))}
@@ -29,12 +29,12 @@ export function Checks<T extends string>({ name, legend, hint, error, options, v
   name?: string; legend: string; hint?: string; error?: string; options: readonly Option<T>[]; value: T[]; onChange: (value: T[]) => void
 }) {
   return (
-    <fieldset aria-describedby={error ? `${name}-error` : undefined}>
+    <fieldset>
       <legend>{legend}</legend>
       <div className="chips">
         {options.map(([v, label]) => (
           <label key={v} className="chip">
-            <input type="checkbox" checked={value.includes(v)} aria-invalid={error ? true : undefined}
+            <input type="checkbox" checked={value.includes(v)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${name}-error` : undefined}
               onChange={(e) => onChange(e.target.checked ? [...value, v] : value.filter((x) => x !== v))} />
             <span>{label}</span>
           </label>

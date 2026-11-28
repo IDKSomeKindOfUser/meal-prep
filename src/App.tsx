@@ -10,6 +10,7 @@ import { makeCatalog } from './app/catalog'
 import { useCloud } from './app/cloud'
 import { EMPTY_RECIPE, recipeDraft, unfitDishes, type OwnProduct } from './app/own'
 import { PricesScreen } from './app/PricesScreen'
+import { BackLink } from './app/parts'
 import { CreditsScreen } from './app/CreditsScreen'
 import { CookScreen } from './app/CookScreen'
 import { SLOT } from './app/labels'
@@ -225,7 +226,7 @@ export function App() {
           </a>
         ))}
       </nav>
-      <main ref={main}>
+      <main ref={main} aria-busy={busy || undefined}>
         <div className="toasts" role="status">
           <Toast value={message}>{(message) => (
             <>
@@ -274,7 +275,7 @@ export function App() {
             <DishesScreen catalog={catalog} today={today} filter={dishFilter} onFilter={setDishFilter} query={dishQuery} onQuery={setDishQuery} />
           ) : route.screen === 'card' ? (
             card ? <CardScreen key={card.id} recipe={card} catalog={catalog} isOwn={state.own.recipes.some((r) => r.id === card.id)} />
-              : <><div className="top"><a className="back" href="#dishes">Назад к рецептам</a></div><header><h1 tabIndex={-1}>Рецепт не найден</h1><p className="sub">Возможно, его удалили.</p></header></>
+              : <><div className="top"><BackLink href="#dishes">Назад к рецептам</BackLink></div><header><h1 tabIndex={-1}>Рецепт не найден</h1><p className="sub">Возможно, его удалили.</p></header></>
           ) : route.screen === 'recipes' ? (
             <RecipesScreen own={state.own} busy={busy} onProduct={saveProduct}
               onDeleteProduct={(id) => setState((s) => ({
@@ -343,7 +344,7 @@ export function App() {
             : route.screen === 'cook' ? <CookSide plan={plan} day={route.day} />
             : route.screen === 'dish' ? null
             : screen === 'shopping' ? <ShoppingSide plan={plan} report={report} week={Math.min(shopWeek, plan.settings.weeks - 1)} />
-            : screen === 'today' ? <TodaySide plan={plan} report={report} day={day} onDay={setChosenDay} />
+            : screen === 'today' ? <TodaySide plan={plan} report={report} catalog={catalog} day={day} onDay={setChosenDay} />
             : null}
         </div>
       </main>

@@ -15,20 +15,25 @@ export const yields: Record<string, number> = yieldsJson
 export interface ProductPrice {
   /** Usual pack in grams; `null` for products sold by weight. */
   packGrams: number | null
+  /** Grams of product in a can without the liquid; the rest of `packGrams` is poured off. */
+  usableGrams?: number
+  /** Smallest piece sold, for products sold by weight: a head of cabbage, a piece of meat. */
+  minGrams?: number
   records: PriceRecord[]
 }
 /** Collected by hand, not produced by `npm run extract`. Water has no price. */
 export const prices = pricesJson as Record<string, ProductPrice>
 
 /** `null` for water, which is never bought. `pack` is `null` for products sold by weight. */
-export function getPrice(id: string): (AveragePrice & { pack: { grams: number; price: number } | null }) | null {
+export function getPrice(id: string): (AveragePrice & { pack: { grams: number; price: number; usable?: number } | null; minGrams?: number }) | null {
   const { place } = getIngredient(id)
   if (place === null) return null
   const found = prices[id]
   if (!found) throw new Error(`No price for ingredient: ${id}`)
   const average = averagePrice(place, found.records)
   const grams = found.packGrams
-  return { ...average, pack: grams === null ? null : { grams, price: (average.perKg * grams) / 1000 } }
+  const pack = grams === null ? null : { grams, price: (average.perKg * grams) / 1000, ...(found.usableGrams && { usable: found.usableGrams }) }
+  return { ...average, pack, ...(found.minGrams && { minGrams: found.minGrams }) }
 }
 
 export function getIngredient(id: string): Ingredient {

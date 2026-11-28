@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useModal } from './modal'
 import { ALLERGENS } from '../data/types'
 import { Checks, Choice, Field } from './fields'
 import { ALLERGEN } from './labels'
@@ -13,16 +14,13 @@ interface Props {
 
 const ALLERGEN_OPTIONS = ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)
 
-/** Opens when mounted. The focus returns to the opening control by itself. */
+/** Opens when mounted. On closing it fades out, then the focus returns to the opening control. */
 export function ProductDialog({ product, onSave, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const start = product ? productDraft(product) : EMPTY_PRODUCT
   const [draft, setDraft] = useState<ProductDraft>(start)
   const [submitted, setSubmitted] = useState(false)
-  useEffect(() => {
-    const dialog = ref.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
+  const close = useModal(ref, onClose)
 
   const read = readProduct(draft, product?.id ?? '')
   const errors = submitted && !read.ok ? read.errors : {}
@@ -34,7 +32,7 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
   const mayLeave = () => JSON.stringify(draft) === JSON.stringify(start) || confirm('Закрыть без сохранения? Введённое пропадёт.')
 
   return (
-    <dialog ref={ref} className="product" aria-labelledby="product-title" onClose={onClose}
+    <dialog ref={ref} className="product" aria-labelledby="product-title" onClose={close}
       onCancel={(e) => { if (!mayLeave()) e.preventDefault() }}>
       <form noValidate onSubmit={(e) => {
         e.preventDefault()

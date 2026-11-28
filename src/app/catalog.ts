@@ -30,7 +30,9 @@ export function makeCatalog(overrides: PriceOverrides, own: Own = EMPTY_OWN): Ca
       const mine = overrides[id]
       if (!base || !mine) return base
       const perKg = (mine.price / mine.grams) * 1000
-      return { ...base, perKg, pack: base.pack ? { grams: mine.grams, price: mine.price } : null }
+      // Своя банка другого веса: доля продукта без жидкости та же.
+      const pack = base.pack ? { grams: mine.grams, price: mine.price, ...(base.pack.usable && { usable: Math.round((base.pack.usable / base.pack.grams) * mine.grams) }) } : null
+      return { ...base, perKg, pack }
     },
   }
 }

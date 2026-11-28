@@ -10,7 +10,9 @@ const catalog: Catalog = {
     ({
       rice: { perKg: 100, pack: { grams: 800, price: 80 } },
       egg: { perKg: 200, pack: { grams: 550, price: 110 } },
-      chicken: { perKg: 600, pack: null },
+      chicken: { perKg: 600, pack: null, minGrams: 1000 },
+      corn: { perKg: 400, pack: { grams: 340, price: 136, usable: 275 } },
+      cabbage: { perKg: 50, pack: null, minGrams: 1000 },
       garlic: { perKg: 400, pack: null },
       lemon: { perKg: 200, pack: null },
       apple: { perKg: 100, pack: null },
@@ -28,11 +30,20 @@ test('the rest of a pack is used the next week', () => {
   expect(list.weeks.map((w) => w.store[0]?.units ?? 0)).toEqual([1, 0, 1])
   expect(list.total).toBe(160)
 })
-test('meat goes to the market by weight, rounded up to 10 g', () => {
+test('meat goes to the market by weight, at least a kilo, rounded up to 10 g', () => {
   const list = buy({ chicken: 491 })
   expect(list.weeks[0]!.store).toEqual([])
-  expect(list.weeks[0]!.market[0]).toMatchObject({ grams: 500, unit: 'weight' })
-  expect(list.weeks[0]!.marketCost).toBeCloseTo(300)
+  expect(list.weeks[0]!.market[0]).toMatchObject({ grams: 1000, unit: 'weight' })
+  expect(list.weeks[0]!.marketCost).toBeCloseTo(600)
+  expect(buy({ chicken: 1231 }).weeks[0]!.market[0]).toMatchObject({ grams: 1240 })
+})
+test('the rest of a minimum purchase is used the next week', () => {
+  const list = buy({ cabbage: 400 }, { cabbage: 400 }, { cabbage: 400 })
+  expect(list.weeks.map((w) => w.store[0]?.grams ?? 0)).toEqual([1000, 0, 1000])
+})
+test('a can counts only the product without the liquid', () => {
+  const list = buy({ corn: 300 })
+  expect(list.weeks[0]!.store[0]).toMatchObject({ units: 2, unit: 'pack', grams: 680, cost: 272 })
 })
 test('fruit is bought in whole pieces', () => {
   expect(buy({ apple: 190 }).weeks[0]!.store[0]).toMatchObject({ units: 2, unit: 'piece', grams: 360, cost: 36 })
@@ -45,6 +56,6 @@ test('garlic is bought in heads and lemons whole, the rest is used the next week
 })
 test('water is not bought, sections add up to the total', () => {
   const list = buy({ water: 500, rice: 10, chicken: 100 })
-  expect(list.weeks[0]!.storeCost + list.weeks[0]!.marketCost).toBeCloseTo(140)
-  expect(list.total).toBeCloseTo(140)
+  expect(list.weeks[0]!.storeCost + list.weeks[0]!.marketCost).toBeCloseTo(680)
+  expect(list.total).toBeCloseTo(680)
 })

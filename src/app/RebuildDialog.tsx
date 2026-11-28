@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useModal } from './modal'
 import type { Kind, Meat } from '../planner/prefer'
 import { Checks, Choice, options } from './fields'
 import { dayMonth, weekdayShort } from './dates'
@@ -32,14 +33,11 @@ const isEmpty = (a: Answers) => a.meats.length === 0 && a.kinds.length === 0 && 
 export function RebuildDialog({ milk, budget, cookDay, onBuild, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const [answers, setAnswers] = useState(EMPTY)
-  useEffect(() => {
-    const dialog = ref.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
+  const close = useModal(ref, onClose)
   const set = <K extends keyof Answers>(key: K) => (value: Answers[K]) => setAnswers((a) => ({ ...a, [key]: value }))
 
   return (
-    <dialog ref={ref} className="product" aria-labelledby="rebuild-title" onClose={onClose}
+    <dialog ref={ref} className="product" aria-labelledby="rebuild-title" onClose={close}
       onClick={(e) => {
         // A click on the backdrop lands on the dialog itself, but outside its box.
         const r = e.currentTarget.getBoundingClientRect()

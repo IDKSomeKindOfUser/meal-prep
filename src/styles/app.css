@@ -12,7 +12,7 @@ body { -webkit-tap-highlight-color: transparent;
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 h1:focus { outline: none; }
 a, button, summary, label, select { touch-action: manipulation; }
-.skip { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); z-index: 10; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-button); background: var(--accent); color: var(--on-accent); font-weight: 700; transform: translateY(-200%); }
+.skip { position: fixed; inset-block-start: var(--space-2); inset-inline: 0; inline-size: fit-content; margin-inline: auto; z-index: 10; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-button); background: var(--accent); color: var(--on-accent); font-weight: 700; transform: translateY(-200%); }
 .skip:focus-visible { transform: none; }
 h1 { font-size: var(--text-xl); font-weight: 800; line-height: 1.1; text-wrap: balance; }
 h2, h3 { font-size: var(--text-l); font-weight: 800; line-height: 1.12; text-wrap: balance; }
@@ -379,7 +379,7 @@ section:has(> .buy) { max-width: 720px; }
 
 /* Цены */
 .priced { max-width: 720px; }
-.priced li { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.priced li { content-visibility: auto; contain-intrinsic-size: auto 120px; display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 .priced .what { flex: 1 1 100%; }
 .priced .name { display: block; font-weight: 600; }
 .priced label { display: block; flex: 1 1 110px; }
@@ -888,3 +888,11 @@ nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-b
 }
 @media (prefers-reduced-motion: no-preference) { .meals .dish[data-tinted] .facts > li:first-child { animation: tag-flow 6s ease-in-out infinite alternate; } }
 @keyframes tag-flow { to { background-position: 100% 0; } }
+
+/* Продукты ближайшей готовки: свёрнутый список с цветом отдела. */
+.cook-products summary { cursor: pointer; color: var(--muted); padding-block: var(--space-1); }
+.cook-products ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-s); }
+.cook-products li { display: flex; justify-content: space-between; gap: var(--space-2); padding-inline-start: var(--space-3); position: relative; }
+.cook-products li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: .55em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--cat); }
+.cook-products b { font-weight: 500; white-space: nowrap; }
+.aisle::before { content: ''; display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: var(--space-2); border-radius: 50%; background: var(--cat, var(--control)); vertical-align: .1em; }

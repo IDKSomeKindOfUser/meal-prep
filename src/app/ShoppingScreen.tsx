@@ -1,10 +1,10 @@
 import { Copy, Check, Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
 import type { Catalog } from '../planner/types'
 import { addDays, dayMonth } from './dates'
-import { count, num, rub } from './labels'
+import { aisleColor, count, num, rub, vegPieces } from './labels'
 import { WeekTabs } from './parts'
 import { celebrate } from './confetti'
 import type { SavedPlan } from './storage'
@@ -40,6 +40,8 @@ export function buyAmount({ id, unit, units, grams }: ShoppingItem, pieceGrams: 
 /** Second line: packs and the amount the recipes need, shown only when it adds something. */
 function detail(item: ShoppingItem): string {
   const parts: string[] = []
+  const pieces = vegPieces(item.id, item.grams)
+  if (pieces) parts.push(pieces)
   if (item.unit === 'pack') parts.push(count(item.units, 'пачка', 'пачки', 'пачек'))
   const need = Math.round(item.need)
   if (Math.abs(item.grams - need) / Math.max(need, 1) > 0.05) parts.push(`по рецептам нужно ${num(need)} г`)
@@ -83,7 +85,7 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
       <div className="sum"><h2>{title}</h2><b>{rub(cost)}</b></div>
       {cats.map((cat) => (
         <div key={cat}>
-          <h3 className="aisle">{cat}</h3>
+          <h3 className="aisle" style={{ '--cat': aisleColor(cat) } as CSSProperties}>{cat}</h3>
           <ul className="buy">{items.filter((i) => catalog.ingredient(i.id).category === cat).sort(byName).map(row)}</ul>
         </div>
       ))}

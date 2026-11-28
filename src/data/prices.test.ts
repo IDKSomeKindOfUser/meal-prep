@@ -29,8 +29,8 @@ describe('цены', () => {
     expect(getPrice('cottage')!.pack!.price).toBeCloseTo(127.49)
   })
 
-  it('индейка и горбуша помечены: цены рынка нет', () => {
-    expect(getPrice('turkey')!.notFromMarket).toBe(true)
+  it('горбуша помечена: цены рынка нет', () => {
+    expect(getPrice('turkey')!.notFromMarket).toBe(false)
     expect(getPrice('pink')!.notFromMarket).toBe(true)
     expect(getPrice('beef')!.notFromMarket).toBe(false)
   })

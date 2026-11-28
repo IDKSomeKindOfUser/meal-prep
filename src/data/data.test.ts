@@ -38,6 +38,20 @@ test.each(recipes)('$id: ккал и БЖУ сходятся с составом
   }
 })
 
+describe('приборы', () => {
+  const air = recipes.filter((r) => r.tools.includes('аэрогриль'))
+  it('с аэрогрилем не больше 35 рецептов', () => {
+    expect(air.length).toBeLessThanOrEqual(35)
+  })
+  it('в шагах аэрогриля нет силиконовых форм', () => {
+    expect(air.filter((r) => r.steps.some((s) => /силикон/i.test(s))).map((r) => r.id)).toEqual([])
+  })
+  it('подробные шаги: 4 и больше, без готовки хотя бы 2', () => {
+    const short = recipes.filter((r) => r.steps.length < (r.tools.some((t) => t !== 'без готовки') ? 4 : 2))
+    expect(short.map((r) => r.id)).toEqual([])
+  })
+})
+
 describe('аллергены', () => {
   it('таблица «содержит» зафиксирована', () => {
     const table = Object.fromEntries(

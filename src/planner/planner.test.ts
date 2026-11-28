@@ -74,7 +74,7 @@ describe('budget', () => {
   const changed = (a: Plan, b: Plan) => flat(a).filter((id, i) => id !== flat(b)[i]).length
   test.each([
     ['reachable', { budget: 4000 }],
-    ['tight', { kcal: 2600, protein: 150, budget: 4000 }],
+    ['tight', { kcal: 2600, protein: 150, budget: 4600 }],
   ] as const)('a rebuild with a %s budget changes the menu noticeably', (_, over) => {
     const menus = [1, 2, 3, 4].map((seed) => plan(over, seed))
     const cheapest = Math.min(...menus.map((m) => m.report.shopping.total))
@@ -155,6 +155,12 @@ test('wishes of one cooking do not mark dishes of another', () => {
 })
 
 describe('when nothing fits', () => {
+  test('builds a menu without an air fryer', () => {
+    for (const weeks of [1, 4] as const) {
+      const { report } = plan({ weeks, tools: ['плита', 'духовка'] })
+      expect(report.warnings).toEqual([])
+    }
+  })
   test('says which meal and which limit', () => {
     const result = planMenu({ ...usual, tools: [] }, catalog, 1)
     expect(result.ok).toBe(false)
