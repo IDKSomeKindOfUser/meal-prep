@@ -502,6 +502,8 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 @media (min-width: 1180px) {
   main { max-width: 1240px; }
+  /* Длинный список продуктов не должен уходить за экран: колонка липкая, поэтому прокручиваем её саму. */
+  .side.cook-side { max-block-size: calc(100dvh - 2 * var(--space-5)); overflow-y: auto; }
   .page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); align-items: start; }
   /* Без боковой панели (экран блюда и другие) колонка под неё не нужна. */
   .page:not(:has(> .side)) { grid-template-columns: minmax(0, 1fr); }

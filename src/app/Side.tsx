@@ -9,6 +9,7 @@ import { GoIcon } from './parts'
 import { aisleColor, AISLES, amount, COOK, count, num, rub, SLOT } from './labels'
 import { cookingMinutes } from './cookOrder'
 import { cookHash } from './route'
+import { Ingredients } from './DishScreen'
 import { checkKey } from './ShoppingScreen'
 import { cookingKeys, type SavedPlan } from './storage'
 
@@ -112,14 +113,19 @@ export function cookingProducts(report: Report, day: number): { id: string; gram
   return [...sum].map(([id, grams]) => ({ id, grams }))
 }
 
-/** What the next cooking needs, grouped like the shopping list. Hidden behind a summary: it is long. */
-function CookingProducts({ report, day, catalog }: { report: Report; day: number; catalog: Catalog }) {
+/** Bought products of one cooking, in the order of the shopping list: by aisle, then by name. Water is left out. */
+function cookingList(report: Report, day: number, catalog: Catalog) {
   const items = cookingProducts(report, day).filter((i) => catalog.ingredient(i.id).place !== null)
   const rank = (id: string) => {
     const at = AISLES.findIndex(([name]) => name === catalog.ingredient(id).category)
     return at < 0 ? AISLES.length : at
   }
-  items.sort((a, b) => rank(a.id) - rank(b.id) || catalog.ingredient(a.id).name.localeCompare(catalog.ingredient(b.id).name, 'ru'))
+  return items.sort((a, b) => rank(a.id) - rank(b.id) || catalog.ingredient(a.id).name.localeCompare(catalog.ingredient(b.id).name, 'ru'))
+}
+
+/** What the next cooking needs, grouped like the shopping list. Hidden behind a summary: it is long. */
+function CookingProducts({ report, day, catalog }: { report: Report; day: number; catalog: Catalog }) {
+  const items = cookingList(report, day, catalog)
   if (items.length === 0) return null
   return (
     <details className="cook-products">
@@ -139,13 +145,24 @@ function CookingProducts({ report, day, catalog }: { report: Report; day: number
 }
 
 /** Right column of the cooking screen. */
-export function CookSide({ plan, day }: { plan: SavedPlan; day: number }) {
+export function CookSide({ plan, report, catalog, day }: { plan: SavedPlan; report: Report; catalog: Catalog; day: number }) {
+  const items = cookingList(report, day, catalog).map(({ id, grams }) => {
+    const product = catalog.ingredient(id)
+    return { id, name: product.name, text: amount(product, grams) }
+  })
   return (
-    <aside className="side widgets" aria-label="Сводка готовки">
+    <aside className="side widgets cook-side" aria-label="Сводка готовки">
       <section className="widget">
         <h2>Эта готовка</h2>
         <CookedRing plan={plan} cookDay={day} />
       </section>
+      {items.length > 0 && (
+        <section className="widget">
+          <h2>Продукты</h2>
+          <p className="hint">Вес сырых продуктов на всю готовку. Нажмите на продукт, чтобы отметить его.</p>
+          <Ingredients key={day} items={items} />
+        </section>
+      )}
     </aside>
   )
 }
