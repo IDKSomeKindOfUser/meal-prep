@@ -3,20 +3,22 @@ import type { CSSProperties } from 'react'
 import { frozenDays } from '../planner/schedule'
 import { DishPicture } from './DishPicture'
 import type { Report } from '../planner'
-import { SLOTS } from '../planner/types'
-import { cookOrder } from './cookOrder'
+import { SLOTS, type Catalog } from '../planner/types'
+import { cookOrder, sumBatches } from './cookOrder'
+import { Ingredients } from './DishScreen'
 import { addDays, dayMonth, weekday, weekdayShort } from './dates'
-import { count, daysCount, SLOT } from './labels'
+import { amount, count, daysCount, SLOT } from './labels'
 import { dishHash } from './route'
 import type { SavedPlan } from './storage'
 
 interface Props {
   plan: SavedPlan
   report: Report
+  catalog: Catalog
   day: number
 }
 
-export function CookScreen({ plan, report, day }: Props) {
+export function CookScreen({ plan, report, catalog, day }: Props) {
   const date = addDays(plan.start, day)
   const rows = report.blocks
     .map((b, index) => ({ ...b, index }))
@@ -31,6 +33,11 @@ export function CookScreen({ plan, report, day }: Props) {
   const longest =Math.max(1, ...rows.map((r) => r.minutes))
   const portions = rows.reduce((sum, r) => sum + r.block.days, 0)
   const frozen = rows.reduce((sum, r) => sum + frozenDays(r.dish.recipe, r.block).length, 0)
+  // Water is not bought, so it is left out, as in the shopping list. Same category stays together.
+  const products = sumBatches(rows.map((r) => r.dish.batch))
+    .filter(({ id }) => catalog.price(id) !== null)
+    .map(({ id, grams }) => ({ product: catalog.ingredient(id), grams }))
+    .sort((a, b) => a.product.category.localeCompare(b.product.category, 'ru') || a.product.name.localeCompare(b.product.name, 'ru'))
 
   const row = ({ block, index, slot, dish }: (typeof rows)[number], when?: string) => {
     const frozen = frozenDays(dish.recipe, block)
@@ -63,6 +70,13 @@ export function CookScreen({ plan, report, day }: Props) {
         <h1 tabIndex={-1}>Готовка: {weekday(date)}, {dayMonth(date)}</h1>
         <p className="sub">Примерно {order.minutes} минут{tools.length > 1 && `, если ${tools.slice(0, -1).join(', ')} и ${tools.at(-1)} работают одновременно`}.</p>
       </header>
+      {products.length > 0 && (
+        <section>
+          <h2>Продукты</h2>
+          <p>Всё, что уйдёт в эту готовку, вес сырых продуктов. Нажмите на продукт, чтобы отметить его.</p>
+          <Ingredients key={day} items={products.map(({ product, grams }) => ({ id: product.id, name: product.name, text: amount(product, grams) }))} />
+        </section>
+      )}
       {order.steps.length > 0 && (
         <section>
           <h2>По порядку</h2>

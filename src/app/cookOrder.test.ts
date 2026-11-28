@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cookOrder, cookingMinutes } from './cookOrder'
+import { cookOrder, cookingMinutes, sumBatches } from './cookOrder'
 
 const dish = (name: string, minutes: number, ...tools: string[]) => ({ name, minutes, tools })
 
@@ -37,4 +37,14 @@ it('cookingMinutes counts parallel tools once', () => {
     { recipe: { minutes: 40, tools: ['плита'] } },
   ]
   expect(cookingMinutes(dishes)).toBe(60)
+})
+
+describe('sumBatches', () => {
+  it('adds up the same product from all dishes of a cooking, first seen first', () => {
+    const total = sumBatches([
+      [{ id: 'rice', grams: 300 }, { id: 'onion', grams: 100 }],
+      [{ id: 'onion', grams: 50 }, { id: 'egg', grams: 240 }],
+    ])
+    expect(total).toEqual([{ id: 'rice', grams: 300 }, { id: 'onion', grams: 150 }, { id: 'egg', grams: 240 }])
+  })
 })
