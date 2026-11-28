@@ -1,6 +1,6 @@
 import { SLOTS, type Slot } from '../planner/types'
 
-export const MAIN_SCREENS = ['today', 'week', 'shopping', 'dishes', 'settings'] as const
+export const MAIN_SCREENS = ['today', 'shopping', 'dishes', 'settings'] as const
 export type MainScreen = (typeof MAIN_SCREENS)[number]
 export type Route =
   | { screen: MainScreen | 'prices' | 'recipes' | 'credits' }
