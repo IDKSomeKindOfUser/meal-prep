@@ -21,7 +21,6 @@ interface Props {
   isOwn: (recipeId: string) => boolean
   block: number
   slot: Slot
-  origin: 'today' | 'week'
   onSwap: () => void
   onCooked: (key: string, cooked: boolean) => void
 }
@@ -51,7 +50,7 @@ export function Ingredients({ items }: { items: { id: string; name: string; text
   )
 }
 
-export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, origin, onSwap, onCooked }: Props) {
+export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, onSwap, onCooked }: Props) {
   const { block, day } = report.blocks[index]!
   const dish = day.dishes[SLOTS.indexOf(slot)]!
   const { recipe } = dish
@@ -69,7 +68,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const last = session.every((k) => k === key || plan.cooked?.includes(k))
   return (
     <article className="recipe">
-      <div className="top"><BackLink href={`#${origin}`}>{origin === 'today' ? 'Назад к меню дня' : 'Назад к меню недели'}</BackLink></div>
+      <div className="top"><BackLink href="#today">Назад к меню дня</BackLink></div>
       <div className="dish hero" data-slot={slot}>
         <h1 tabIndex={-1}>{recipe.name}</h1>
         <p>{SLOT[slot]}, {blockDays(plan.start, block)}</p>

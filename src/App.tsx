@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, CalendarDays, ShoppingCart, SlidersHorizontal, Sun } from 'lucide-react'
+import { BookOpen, CookingPot, ShoppingCart, SlidersHorizontal, Sun } from 'lucide-react'
 import { buildMenu } from './app/buildMenu'
 import { addDays, dayOfPlan, toIso } from './app/dates'
 import { blocks } from './planner/schedule'
@@ -20,7 +20,7 @@ import { RecipeScreen, clearDraft } from './app/RecipeScreen'
 import { RecipesScreen } from './app/RecipesScreen'
 import { CardScreen, DishesScreen } from './app/DishesScreen'
 import type { DishFilter } from './app/dishes'
-import { MAIN_SCREENS, cardHash, dishHash, parseHash, swapHash, type MainScreen } from './app/route'
+import { cardHash, cookHash, dishHash, parseHash, swapHash, type MainScreen } from './app/route'
 import { SettingsScreen } from './app/SettingsScreen'
 import { ShoppingScreen } from './app/ShoppingScreen'
 import { cookedKey, loadState, saveState, type SavedPlan, type SavedState } from './app/storage'
@@ -30,12 +30,13 @@ import { CookSide, SettingsSide, ShoppingSide, SwapSide, TodaySide } from './app
 import { SwapScreen } from './app/SwapScreen'
 import { Today } from './app/Today'
 import { Toast } from './app/Toast'
-import { Week } from './app/Week'
 import { Welcome } from './app/Welcome'
 import { cardPhoto, heroPhoto, transition } from './app/transition'
 import { describeMenu, replaceDish, type Missing } from './planner'
 import { SLOTS, type Settings, type Slot } from './planner/types'
-const NAV_ICONS: Record<MainScreen, typeof Sun> = { today: Sun, week: CalendarDays, shopping: ShoppingCart, dishes: BookOpen, settings: SlidersHorizontal }
+/** Разделы в меню. «Готовка» ведёт на ближайшую готовку, отдельного экрана у неё нет. */
+const NAV = ['today', 'cook', 'shopping', 'dishes', 'settings'] as const
+const NAV_ICONS: Record<(typeof NAV)[number], typeof Sun> = { today: Sun, cook: CookingPot, shopping: ShoppingCart, dishes: BookOpen, settings: SlidersHorizontal }
 
 const length = (plan: SavedPlan) => plan.settings.weeks * 7
 
@@ -69,8 +70,6 @@ export function App() {
   /** Loads the new version of the app. */
   const [update, setUpdate] = useState<(() => void) | null>(null)
   const [unsaved, setUnsaved] = useState(false)
-  /** The screen a dish was opened from. */
-  const [origin, setOrigin] = useState<'today' | 'week'>(wanted.screen === 'week' ? 'week' : 'today')
   const current = useRef(wanted)
   /** Where the origin screen was scrolled to. */
   const left = useRef(0)
@@ -87,7 +86,7 @@ export function App() {
     history.scrollRestoration = 'manual'
     const update = () => {
       const next = parseHash(location.hash)
-      if (['today', 'week', 'dishes'].includes(current.current.screen)) left.current = scrollY
+      if (['today', 'dishes'].includes(current.current.screen)) left.current = scrollY
       current.current = next
       const before = shown.current
       if (next.screen !== 'swap') swapFromDish.current = false
@@ -95,10 +94,7 @@ export function App() {
       const photo = next.screen === 'dish' && 'block' in next ? { before: cardPhoto(dishHash(next.block, next.slot)), after: heroPhoto }
         : before.screen === 'dish' && 'block' in before ? { before: heroPhoto(), after: () => cardPhoto(dishHash(before.block, before.slot)) }
           : undefined
-      transition(() => {
-        setWanted(next)
-        if (next.screen === 'today' || next.screen === 'week') setOrigin(next.screen)
-      }, photo)
+      transition(() => setWanted(next), photo)
     }
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
@@ -116,7 +112,7 @@ export function App() {
     if (JSON.stringify(before) === JSON.stringify(route)) return
     shown.current = route
     // Back from a dish: return to its place in the list.
-    const back = 'block' in before && screen === origin ? dishHash(before.block, before.slot)
+    const back = 'block' in before && screen === 'today' ? dishHash(before.block, before.slot)
       : before.screen === 'card' && screen === 'dishes' ? cardHash(before.id) : null
     const link = back ? main.current?.querySelector<HTMLElement>(`a[href="${back}"]`) : null
     scrollTo(0, link ? left.current : 0)
@@ -125,6 +121,8 @@ export function App() {
   })
   const place = plan && dayOfPlan(plan.start, length(plan), today)
   const day = plan && place ? Math.min(chosenDay ?? place.day, length(plan) - 1) : 0
+  // The cooking of the chosen day or the next one, the last one once all are past.
+  const nextCook = report ? (report.cookings.find((c) => c.day >= day) ?? report.cookings.at(-1))?.day ?? 0 : 0
   const start = plan && place?.state !== 'ended' ? plan.start : today
   // «Собрать меню заново» на экране дня меняет только готовку, из которой еда этого дня.
   // С одной готовкой на всё меню пересобирается всё меню.
@@ -198,12 +196,11 @@ export function App() {
   }
   const edited = route.screen === 'recipe' ? state.own.recipes.find((r) => r.id === route.id) : undefined
 
-  const period = plan?.settings.weeks === 4 ? 'Месяц' : 'Неделя'
   const card = route.screen === 'card' ? catalog.recipes.find((r) => r.id === route.id) : undefined
-  const titles: Record<MainScreen | 'prices' | 'recipes' | 'recipe' | 'credits' | 'card', string> = {
-    dishes: 'Рецепты', card: card?.name ?? 'Рецепты', recipes: 'Свои рецепты', recipe: edited?.name ?? 'Новый рецепт', today: 'Сегодня', week: period, shopping: 'Покупки', prices: 'Цены', credits: 'Авторы фото', settings: 'Настройки',
+  const titles: Record<MainScreen | 'cook' | 'prices' | 'recipes' | 'recipe' | 'credits' | 'card', string> = {
+    dishes: 'Рецепты', card: card?.name ?? 'Рецепты', recipes: 'Свои рецепты', recipe: edited?.name ?? 'Новый рецепт', today: 'Сегодня', cook: 'Готовка', shopping: 'Покупки', prices: 'Цены', credits: 'Авторы фото', settings: 'Настройки',
   }
-  const links = plan ? MAIN_SCREENS : MAIN_SCREENS.filter((s) => s === 'today' || s === 'dishes' || s === 'settings')
+  const links = plan ? NAV : NAV.filter((s) => s === 'today' || s === 'dishes' || s === 'settings')
   useEffect(() => { document.title = `${route.screen === 'cook' ? 'Готовка' : 'block' in route && report ? `${route.screen === 'swap' ? 'Замена: ' : ''}${report.blocks[route.block]!.day.dishes[SLOTS.indexOf(route.slot)]!.recipe.name}` : titles[screen as keyof typeof titles]} · Prepka` })
 
   return (
@@ -219,7 +216,7 @@ export function App() {
       </a>
       <nav aria-label="Разделы">
         {links.map((s) => (
-          <a key={s} href={`#${s}`} aria-current={s === screen ? 'page' : ('block' in route && s === origin) || ((screen === 'recipes' || screen === 'recipe') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' : undefined}
+          <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={s === screen ? 'page' : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' : undefined}
             onClick={() => { if (s === 'today') setChosenDay(null) }}>
             {(() => { const Icon = NAV_ICONS[s]; return <Icon aria-hidden="true" /> })()}
             {titles[s]}
@@ -306,7 +303,7 @@ export function App() {
           ) : !plan || !report ? (
             <Welcome />
           ) : route.screen === 'dish' ? (
-            <DishScreen plan={plan} report={report} catalog={catalog} isOwn={(id) => state.own.recipes.some((r) => r.id === id)} block={route.block} slot={route.slot} origin={origin}
+            <DishScreen plan={plan} report={report} catalog={catalog} isOwn={(id) => state.own.recipes.some((r) => r.id === id)} block={route.block} slot={route.slot}
               onSwap={() => { swapFromDish.current = true }}
               onCooked={(key, cooked) => setState((s) => s.plan ? { ...s, plan: { ...s.plan, cooked: cooked ? [...new Set([...(s.plan.cooked ?? []), key])] : (s.plan.cooked ?? []).filter((k) => k !== key) } } : s)} />
           ) : route.screen === 'swap' ? (
@@ -325,9 +322,6 @@ export function App() {
               onCheck={(key, bought) => setState((s) => s.plan && {
                 ...s, plan: { ...s.plan, checked: bought ? [...new Set([...(s.plan.checked ?? []), key])] : (s.plan.checked ?? []).filter((k) => k !== key) },
               } || s)} />
-          ) : screen === 'week' ? (
-            <Week plan={plan} report={report} today={today} day={day} onDay={setChosenDay}
-              onOpenDay={(d) => { setChosenDay(d); location.hash = 'today' }} />
           ) : (
             <Today plan={plan} report={report} today={today} day={day} onDay={setChosenDay} busy={busy} onShuffle={() => setAsking(true)} />
           )}

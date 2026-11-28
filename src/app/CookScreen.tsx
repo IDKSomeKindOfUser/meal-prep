@@ -1,11 +1,12 @@
+import type { CSSProperties } from 'react'
 import { BackLink, DishField } from './parts'
 import { frozenDays } from '../planner/schedule'
 import type { Report } from '../planner'
 import { SHOWN_SLOTS, SLOTS } from '../planner/types'
 import { cookOrder } from './cookOrder'
-import { addDays, dayMonth, weekday } from './dates'
-import { count } from './labels'
-import { dishHash } from './route'
+import { addDays, dayMonth, weekday, weekdayShort } from './dates'
+import { count, daysCount } from './labels'
+import { cookHash, dishHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
 
 interface Props {
@@ -28,6 +29,8 @@ export function CookScreen({ plan, report, day }: Props) {
   const tools = [...new Set(order.steps.map((s) => s.tool))]
   const portions = rows.reduce((sum, r) => sum + r.block.days, 0)
   const frozen = rows.reduce((sum, r) => sum + frozenDays(r.dish.recipe, r.block).length, 0)
+  // The other cookings of the same week, to switch between them without going back.
+  const week = report.cookings.filter((c) => Math.floor(c.day / 7) === Math.floor(day / 7))
 
   // Same card as on the "Сегодня" screen; the note says when to start and what to do with the portions.
   const row = ({ block, index, slot, dish }: (typeof rows)[number], when?: string) => {
@@ -44,6 +47,20 @@ export function CookScreen({ plan, report, day }: Props) {
       <header>
         <h1 tabIndex={-1}>Готовка: {weekday(date)}, {dayMonth(date)}</h1>
         <p className="sub">Примерно {order.minutes} минут{tools.length > 1 && `, если ${tools.slice(0, -1).join(', ')} и ${tools.at(-1)} работают одновременно`}.</p>
+        {week.length > 1 && (
+          <div className="tabs cooks" role="group" aria-label="Готовка недели" style={{ '--n': week.length } as CSSProperties}>
+            {week.map((c) => {
+              const iso = addDays(plan.start, c.day)
+              const covered = new Set(c.dishes.flatMap((d) => d.days)).size
+              return (
+                <button key={c.day} type="button" aria-pressed={c.day === day} aria-label={`${weekday(iso)}, ${dayMonth(iso)}, на ${daysCount(covered)}`}
+                  onClick={() => { if (c.day !== day) location.replace(cookHash(c.day)) }}>
+                  {weekdayShort(iso)[0]!.toUpperCase() + weekdayShort(iso).slice(1)}, на {daysCount(covered)}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </header>
       {order.steps.length > 0 && (
         <section>

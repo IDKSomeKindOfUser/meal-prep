@@ -84,6 +84,8 @@ nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--acce
 .tabs button { font-weight: 600; }
 @media (max-width: 479px) { .tabs .wide { display: none; } }
 .tabs.two { grid-template-columns: repeat(2, 1fr); max-width: 360px; }
+/* Готовки недели на экране готовки: по кнопке на каждую. */
+.tabs.cooks { grid-template-columns: repeat(var(--n), 1fr); max-width: calc(var(--n) * 180px); margin: var(--space-3) 0 0; }
 @media (min-width: 480px) { .tabs .short { display: none; } }
 
 /* Карточки блюд */
@@ -147,6 +149,9 @@ section > .meals { padding-inline: 0; }
 .hero h1 { font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.01em; overflow-wrap: break-word; hyphens: auto; }
 .hero p { margin-top: var(--space-2); }
 .hero h1 + p { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); color: var(--muted); font-size: var(--text-s); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+/* В карточке блюда ритм задаёт gap сетки, свои отступы у детей не складываются с ним. */
+.dish.hero > :not(.art) { margin-top: 0; }
+.dish.hero > h1 + p:not(.art) { margin-top: calc(var(--space-3) - var(--space-4)); }
 .hero h1 + p::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--mark); }
 .macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--space-4) 0 0; padding-block: var(--space-3); border-block: 1px solid var(--line); }
 .macros div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding-inline: clamp(var(--space-2), 2vw, var(--space-3)); }
@@ -176,6 +181,7 @@ section > .meals { padding-inline: 0; }
 .panel h2 { display: flex; align-items: center; gap: var(--space-2); margin-top: 0; }
 .panel h2 svg { flex: none; width: 1.2em; height: 1.2em; color: var(--accent); }
 .cols { display: grid; gap: var(--space-5); padding-inline: var(--space-5); }
+.cols > .panel { margin-top: 0; }
 .cols[data-slot-mark='breakfast'] { --mark: var(--breakfast); --on-mark: var(--on-breakfast); }
 .cols[data-slot-mark='lunch'] { --mark: var(--lunch); --on-mark: var(--on-lunch); }
 .cols[data-slot-mark='dinner'] { --mark: var(--dinner); --on-mark: var(--on-dinner); }
@@ -226,18 +232,7 @@ section > .meals { padding-inline: 0; }
 @media (hover: hover) { .options button:hover { border-color: var(--ink); } }
 .options button:disabled { cursor: progress; color: var(--muted); }
 
-/* Готовка и чек */
-.cookings { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-3); }
-.cookings li { position: relative; background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-card); padding: var(--space-3); }
-/* Обводка поверх заливки ссылки: при наведении не пропадает. */
-.cookings [data-now]::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; }
-.cookings b, .cookings span { display: block; }
-/* Ближайшая готовка уже есть в боковой колонке рядом. */
-@media (min-width: 1180px) {
-  .cookings [data-next] { display: none; }
-  section:has(> .cookings):not(:has(li:not([data-next]))) { display: none; }
-}
-.cookings span { color: var(--muted); font-size: var(--text-s); }
+/* Чек */
 .sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
 .sum b { font-size: var(--text-l); }
 .go {
@@ -335,13 +330,11 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   .hero h1 { hyphens: manual; }
   .actions .go { flex: 0 1 260px; }
   /* Продукты и рецепт рядом, чтобы правая часть экрана не пустовала. */
-  .recipe .cols { column-gap: var(--space-6); grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); max-width: calc(960px + 2 * var(--space-5)); }
+  .recipe .cols { align-items: start; column-gap: var(--space-6); grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); max-width: calc(960px + 2 * var(--space-5)); }
   .cols section { max-width: none; }
 }
 
 /* Покупки и готовка */
-.cookings a { display: block; color: inherit; text-decoration: none; margin: calc(-1 * var(--space-3)); padding: var(--space-3); border-radius: var(--radius-card); min-height: 48px; }
-@media (hover: hover) { .cookings a:hover { background: color-mix(in oklab, var(--surface), var(--ink) 6%); } }
 .total { margin-top: var(--space-3); max-width: 520px; }
 .total b { font-size: var(--text-l); }
 .buy li { border-bottom: 1px solid var(--line); }
@@ -396,14 +389,15 @@ section:has(> .buy) { max-width: 720px; }
 .tonal { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--accent) 11%, transparent); color: var(--accent); font-weight: 600; text-decoration: none; transition: background-color .2s var(--ease), scale .1s var(--ease); }
 .tonal:active { scale: .97; }
 .actions-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.total + .hint, .actions-row + .hint { margin-top: var(--space-2); }
 /* Стрелка в карточке-ссылке и подъём при наведении. */
 .go-icon { display: inline-block; vertical-align: -0.15em; width: 1.1em; height: 1.1em; margin-left: 2px; color: var(--accent); opacity: .85; transition: translate .2s var(--ease); }
 @media (hover: hover) {
-  .dish:hover .go-icon, .cookings li:hover .go-icon { translate: 3px 0; }
-  .dish, .cookings li { transition: scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
-  .dish:hover, .cookings li:hover { translate: 0 -2px; }
+  .dish:hover .go-icon { translate: 3px 0; }
+  .dish { transition: scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
+  .dish:hover { translate: 0 -2px; }
 }
-@media (prefers-reduced-motion: reduce) { .go-icon, .dish, .cookings li { transition: none; } .dish:hover, .cookings li:hover { translate: none; } }
+@media (prefers-reduced-motion: reduce) { .go-icon, .dish { transition: none; } .dish:hover { translate: none; } }
 .sub a, .hint a { color: var(--accent); }
 
 /* Свои рецепты и продукты */
@@ -506,52 +500,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .side { position: sticky; top: var(--space-5); margin: var(--space-5) var(--space-5) 0 0; }
 }
 
-/* Неделя: день одной строкой, четыре миниатюры */
-.wk { list-style: none; margin: var(--space-3) 0 0; padding: 0 var(--space-5); display: grid; gap: var(--space-2); }
-.wkrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
-.wkrow[aria-current] { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-card); }
-.wkday { display: grid; justify-items: center; min-height: 48px; padding: var(--space-1); border: 0; border-radius: var(--radius-s); background: none; color: var(--ink); font-size: var(--text-s); transition: background-color 0.2s var(--ease), scale 0.15s var(--ease); }
-@media (hover: hover) { .wkday:hover { background: color-mix(in oklab, var(--surface), var(--ink) 8%); } }
-.wkday:active { scale: 0.94; }
-.wkday b { font-size: var(--text-m); line-height: 1.1; }
-.wkday small { color: var(--muted); }
-.wkrow.wkcook .wkday small { color: var(--accent); font-weight: 700; }
-.wkdishes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); max-width: 360px; }
-.wkdishes [data-slot] { background: none; box-shadow: none; padding: 0; }
-.wkdishes a { display: block; color: inherit; text-decoration: none; border-radius: var(--radius-thumb); transition: scale 0.15s var(--ease); }
-.wkdishes a:active { scale: 0.94; }
-.wkdishes a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.wkdishes .art { width: 100%; height: auto; aspect-ratio: 1; }
-.wkkcal { margin: 0; font-weight: 700; text-align: right; }
-.wkkcal small { display: block; font-weight: 400; color: var(--muted); }
-.wkday .wkfor { display: block; font-weight: 400; }
-.wkname { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: var(--space-1); font-size: 0.75rem; line-height: 1.25; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; hyphens: auto; }
-.wkdishes .art { transition: scale 0.3s var(--ease); }
-@media (max-width: 899px) {
-  .wkrow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'day kcal' 'dishes dishes'; row-gap: var(--space-2); }
-  .wkday { grid-area: day; display: flex; align-items: baseline; justify-content: start; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-2); }
-  .wkday .wkfor { display: inline; }
-  .wkdishes { grid-area: dishes; max-width: none; }
-  .wkkcal { grid-area: kcal; }
-  .wkkcal small { display: inline; }
-  .wkkcal small + small::before { content: ' · '; }
-}
-@media (min-width: 900px) {
-  .wkrow { grid-template-columns: 136px minmax(0, 1fr); grid-template-areas: 'day dishes' 'kcal dishes'; align-items: start; column-gap: var(--space-4); padding: var(--space-3); }
-  .wkday { grid-area: day; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: start; gap: 0 var(--space-2); min-height: 0; padding: var(--space-1) var(--space-2); text-align: start; }
-  .wkday > span { text-transform: capitalize; }
-  .wkday small { flex-basis: 100%; }
-  .wkday .wkfor { display: inline; }
-  .wkkcal { grid-area: kcal; align-self: end; padding: 0 var(--space-2) var(--space-1); text-align: start; }
-  .wkkcal small:first-of-type { display: inline; }
-  .wkdishes { grid-area: dishes; max-width: none; align-self: center; }
-}
-@media (min-width: 1180px) {
-  .wkdishes a { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
-  .wkdishes .art { width: 72px; }
-  .wkname { margin-top: 0; -webkit-line-clamp: 3; line-clamp: 3; font-size: var(--text-s); }
-}
-
 /* Шаги: галочка и таймер */
 .steps label { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-2); align-items: start; min-height: 48px; cursor: pointer; }
 .steps input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
@@ -577,10 +525,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .back:hover, .timer:hover { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
   .go:hover:not(:disabled) { box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent); }
   .chip:hover span { border-color: var(--accent); }
-  .wkdishes a:hover .art { scale: 1.05; }
-  .wkdishes a:hover .wkname { color: var(--accent); }
 }
-@media (prefers-reduced-motion: reduce) { .wkdishes a:hover .art { scale: none; } }
 
 /* Главный экран: приветствие, следующий приём, виджеты справа (этап 18д) */
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
@@ -617,10 +562,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .page { grid-template-columns: minmax(0, 1fr) 340px; }
 }
 
-/* Приготовлено: метка в карточке дня и галочка на миниатюре недели. */
+/* Приготовлено: метка в карточке дня. */
 .facts .cooked { color: var(--accent); font-weight: 600; }
-.wkdishes [data-cooked] a { position: relative; }
-.wkdishes [data-cooked] a::after { content: '✓'; position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); font-size: 13px; font-weight: 700; }
 button.tonal[data-on] { background: var(--accent); color: var(--on-accent, #fff); }
 
 /* Скелетон, пока фото грузится. */
@@ -630,10 +573,10 @@ button.tonal[data-on] { background: var(--accent); color: var(--on-accent, #fff)
 .empty-art { inline-size: 56px; block-size: 56px; color: var(--accent); }
 
 /* Мягкий отклик нажатий: быстрое проседание, на отпускании пружина. */
-:is(nav a, .days button, .tabs button, .back, .tonal, .go, .priced button, .textbtn, button.link, .timer, .wkday, .wkdishes a, .options button) {
+:is(nav a, .days button, .tabs button, .back, .tonal, .go, .priced button, .textbtn, button.link, .timer, .options button) {
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .45s var(--spring);
 }
-:is(nav a, .days button, .tabs button, .back, .tonal, .go, .priced button, .textbtn, button.link, .timer, .wkday, .wkdishes a, .options button):active {
+:is(nav a, .days button, .tabs button, .back, .tonal, .go, .priced button, .textbtn, button.link, .timer, .options button):active {
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .12s var(--ease);
 }
 
@@ -681,15 +624,6 @@ nav { view-transition-name: nav; background: color-mix(in oklab, var(--surface) 
 /* Иконка раздела отзывается при выборе: у каждой своё движение. */
 nav svg > * { transform-box: view-box; transform-origin: 50% 50%; }
 nav [href='#today'][aria-current='page'] svg > * { animation: nav-spin .6s var(--spring); }
-/* Календарь: кольца вставляются сверху, потом по очереди проступают дни. */
-nav [href='#week'][aria-current='page'] svg > :is(:nth-child(1), :nth-child(2)) { animation: nav-ring .5s var(--spring); }
-nav [href='#week'][aria-current='page'] svg > :nth-child(n+5) { transform-box: fill-box; animation: nav-day .35s var(--spring) backwards; }
-nav [href='#week'][aria-current='page'] svg > :nth-child(5) { animation-delay: .08s; }
-nav [href='#week'][aria-current='page'] svg > :nth-child(6) { animation-delay: .12s; }
-nav [href='#week'][aria-current='page'] svg > :nth-child(7) { animation-delay: .16s; }
-nav [href='#week'][aria-current='page'] svg > :nth-child(8) { animation-delay: .2s; }
-nav [href='#week'][aria-current='page'] svg > :nth-child(9) { animation-delay: .24s; }
-nav [href='#week'][aria-current='page'] svg > :nth-child(10) { animation-delay: .28s; }
 /* Корзина: подъезжает одним целым, на остановке клюёт вперёд на переднем колесе и выравнивается. */
 nav [href='#shopping'][aria-current='page'] svg > * { transform-origin: 18px 22px; animation: nav-cart .6s var(--ease); }
 /* Настройки: ползунки по очереди сдвигаются и возвращаются, дорожки тянутся следом за ручками. */
@@ -704,8 +638,6 @@ nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(5), :nth-child(
 nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(5), :nth-child(8), :nth-child(9)) { animation-delay: .07s; }
 nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(4), :nth-child(6)) { animation-delay: .14s; }
 @keyframes nav-spin { from { rotate: -90deg; scale: .7; } }
-@keyframes nav-ring { from { translate: 0 -6px; opacity: 0; } }
-@keyframes nav-day { from { scale: 0; opacity: 0; } }
 @keyframes nav-cart { 0% { translate: -7px 0; opacity: 0; } 45% { translate: 0 0; opacity: 1; rotate: 0deg; } 65% { rotate: 9deg; } 85% { rotate: -2deg; } }
 @keyframes nav-knob { 45% { translate: var(--d) 0; } }
 @keyframes nav-track { 45% { scale: var(--s) 1; } }
@@ -735,15 +667,15 @@ nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(
 .timer[data-on] { animation: ticking 1.6s ease-in-out infinite; }
 @keyframes ticking { 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 25%, transparent); } }
 
-/* Строки недели и варианты замены появляются друг за другом. */
+/* Варианты замены появляются друг за другом. */
 @media (prefers-reduced-motion: no-preference) {
-  .wk > li, .options > li { animation: rise .4s var(--ease) backwards; }
-  :is(.wk, .options) > li:nth-child(2) { animation-delay: 30ms; }
-  :is(.wk, .options) > li:nth-child(3) { animation-delay: 60ms; }
-  :is(.wk, .options) > li:nth-child(4) { animation-delay: 90ms; }
-  :is(.wk, .options) > li:nth-child(5) { animation-delay: 120ms; }
-  :is(.wk, .options) > li:nth-child(6) { animation-delay: 150ms; }
-  :is(.wk, .options) > li:nth-child(n+7) { animation-delay: 180ms; }
+  .options > li { animation: rise .4s var(--ease) backwards; }
+  .options > li:nth-child(2) { animation-delay: 30ms; }
+  .options > li:nth-child(3) { animation-delay: 60ms; }
+  .options > li:nth-child(4) { animation-delay: 90ms; }
+  .options > li:nth-child(5) { animation-delay: 120ms; }
+  .options > li:nth-child(6) { animation-delay: 150ms; }
+  .options > li:nth-child(n+7) { animation-delay: 180ms; }
 }
 @media (prefers-reduced-motion: reduce) {
   nav svg, nav svg > *, .chip :checked + span::before, .timer[data-on] { animation: none !important; }
@@ -758,12 +690,21 @@ nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(
 @keyframes dice { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .shuffle svg { animation: none !important; transition: none; } }
 
-/* Пересборка меню внизу «Сегодня»: возможность, а не первое, что видно. */
-.rebuild { display: grid; gap: var(--space-2); justify-items: start; }
+/* Пересборка меню на «Сегодня»: пунктирная плашка, другое действие, а не ещё одна карточка. */
+.reroll { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 64px; padding: var(--space-3) var(--space-4); border: 2px dashed color-mix(in oklab, var(--accent) 55%, var(--line)); border-radius: var(--radius-card); background: none; color: var(--ink); font: inherit; text-align: start; transition: background-color .2s var(--ease), border-color .2s var(--ease), scale .15s var(--ease); }
+.reroll svg { flex: none; inline-size: 28px; block-size: 28px; color: var(--accent); }
+.reroll b { display: block; }
+.reroll small { display: block; color: var(--muted); font-size: var(--text-s); }
+.reroll:active:not(:disabled) { scale: .98; }
+@media (hover: hover) { .reroll:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 7%, transparent); } }
 
 /* Рецепты: при выборе книга плавно раскрывается от корешка, корешок стоит на месте. */
 nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-book .8s var(--ease); }
 @keyframes nav-book { from { scale: .08 1; opacity: .4; } 55% { opacity: 1; } }
+/* Готовка: крышка кастрюли подпрыгивает от пара и садится на место, кастрюля стоит. */
+nav [href^='#cook'] svg > :is(:nth-child(3), :nth-child(4)) { transform-origin: 20px 5px; }
+nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease); }
+@keyframes nav-lid { 25% { translate: 0 -3px; rotate: -12deg; } 50% { translate: 0 0; rotate: 0deg; } 70% { translate: 0 -1px; rotate: -4deg; } }
 
 /* Список всех рецептов: заголовок с поиском справа, фильтры по типу. */
 .title-row { display: flex; align-items: start; justify-content: space-between; gap: var(--space-3); min-height: 48px; }
