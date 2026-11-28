@@ -38,9 +38,3 @@ export function cookingMinutes(dishes: { recipe: { minutes: number; tools: strin
   return cookOrder(dishes.map((d) => ({ minutes: d.recipe.minutes, tools: d.recipe.tools }))).minutes
 }
 
-/** All products of one cooking: the same product from several dishes is added up. */
-export function sumBatches(batches: readonly (readonly { id: string; grams: number }[])[]): { id: string; grams: number }[] {
-  const total = new Map<string, number>()
-  for (const { id, grams } of batches.flat()) total.set(id, (total.get(id) ?? 0) + grams)
-  return [...total].map(([id, grams]) => ({ id, grams }))
-}
