@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BackLink } from './parts'
+import { BackLink, tintProps } from './parts'
+import { dishTints } from './tints'
 import { Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
 import { recipeAllergens } from '../data'
 import type { Report } from '../planner'
@@ -69,7 +70,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   return (
     <article className="recipe">
       <div className="top"><BackLink href="#today">Назад к меню дня</BackLink></div>
-      <div className="dish hero" data-slot={slot}>
+      <div className="dish hero" data-slot={slot} {...tintProps(dishTints(recipe))}>
         <h1 tabIndex={-1}>{recipe.name}</h1>
         <p>{SLOT[slot]}, {blockDays(plan.start, block)}</p>
         <dl className="macros" aria-label="Одна порция">
