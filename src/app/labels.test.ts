@@ -17,6 +17,10 @@ test('amounts use the units of the kitchen', () => {
   expect(of('egg', 330)).toBe('6 шт. (330 г)')
   expect(of('lemon', 37.5)).toBe('3 дольки')
   expect(of('garlic', 25)).toBe('5 зубчиков')
+  expect(of('potato', 300)).toBe('300 г (≈ 2 шт.)')
+  expect(of('onion', 50)).toBe('50 г (≈ ½ шт.)')
+  expect(of('carrot', 180)).toBe('180 г (≈ 1½ шт.)')
+  expect(of('onion', 10)).toBe('10 г')
 })
 
 test('differences have a sign', () => {

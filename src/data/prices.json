@@ -3,13 +3,13 @@
   "packGrams": null,
   "records": [
    {
-    "price": 600,
+    "price": 580,
     "grams": 1000,
     "shop": "market",
-    "date": "2026-11-25",
+    "date": "2026-11-28",
     "url": null,
     "status": "estimate",
-    "note": "Примерная цена со слов покупателя."
+    "note": "Цена рынка со слов покупателя."
    },
    {
     "price": 449.99,
@@ -33,13 +33,13 @@
   "packGrams": null,
   "records": [
    {
-    "price": 600,
+    "price": 620,
     "grams": 1000,
     "shop": "market",
-    "date": "2026-11-25",
+    "date": "2026-11-28",
     "url": null,
     "status": "estimate",
-    "note": "Примерная цена со слов покупателя."
+    "note": "Цена рынка со слов покупателя."
    },
    {
     "price": 599.99,
@@ -56,6 +56,15 @@
   "packGrams": null,
   "records": [
    {
+    "price": 1200,
+    "grams": 1000,
+    "shop": "market",
+    "date": "2026-11-28",
+    "url": null,
+    "status": "estimate",
+    "note": "Цена рынка со слов покупателя. Грудка."
+   },
+   {
     "price": 499.99,
     "grams": 500,
     "shop": "spar",
@@ -70,13 +79,13 @@
   "packGrams": null,
   "records": [
    {
-    "price": 925,
+    "price": 950,
     "grams": 1000,
     "shop": "market",
-    "date": "2026-11-25",
+    "date": "2026-11-28",
     "url": null,
     "status": "estimate",
-    "note": "Примерная цена со слов покупателя. Названо 900–950 ₽."
+    "note": "Цена рынка со слов покупателя. Мякоть."
    }
   ]
  },
@@ -84,13 +93,13 @@
   "packGrams": null,
   "records": [
    {
-    "price": 925,
+    "price": 1000,
     "grams": 1000,
     "shop": "market",
-    "date": "2026-11-25",
+    "date": "2026-11-28",
     "url": null,
     "status": "estimate",
-    "note": "Примерная цена со слов покупателя. Названо 900–950 ₽."
+    "note": "Примерная цена со слов покупателя: около 1000 ₽."
    }
   ]
  },
@@ -124,6 +133,7 @@
  },
  "salmon": {
   "packGrams": null,
+  "minGrams": 1000,
   "records": [
    {
     "price": 2700,
@@ -138,6 +148,7 @@
  },
  "pink": {
   "packGrams": null,
+  "minGrams": 1000,
   "records": [
    {
     "price": 599.99,
@@ -622,6 +633,7 @@
  },
  "cabbage": {
   "packGrams": null,
+  "minGrams": 1000,
   "records": [
    {
     "price": 79.98,
@@ -852,6 +864,7 @@
  },
  "ctomato": {
   "packGrams": 400,
+  "usableGrams": 240,
   "records": [
    {
     "price": 139.99,
@@ -878,6 +891,7 @@
  },
  "beans": {
   "packGrams": 400,
+  "usableGrams": 220,
   "records": [
    {
     "price": 129.99,
@@ -892,6 +906,7 @@
  },
  "corn": {
   "packGrams": 340,
+  "usableGrams": 275,
   "records": [
    {
     "price": 129.99,
@@ -906,6 +921,7 @@
  },
  "chickpea": {
   "packGrams": 400,
+  "usableGrams": 240,
   "records": [
    {
     "price": 130,

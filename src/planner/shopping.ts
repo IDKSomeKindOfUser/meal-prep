@@ -26,23 +26,29 @@ const WEIGHT_STEP = 10
 /** Recipes count garlic in cloves, shops sell heads of about ten. */
 const GARLIC_HEAD = 50
 
-/** The smallest amount of a product that can be bought. `null` for water. */
+/**
+ * The smallest amount of a product that can be bought. `null` for water.
+ * `grams` is what the unit weighs in the shop, `usable` what the recipes get from it: a can loses its liquid.
+ * `min` is the fewest units one purchase can have.
+ */
 export function buyingUnit(
   product: Ingredient, price: Catalog['price'],
-): { unit: ShoppingItem['unit']; grams: number; cost: number } | null {
+): { unit: ShoppingItem['unit']; grams: number; usable: number; min: number; cost: number } | null {
   const found = price(product.id)
   if (found === null) return null
   const piece = product.id === 'garlic' ? GARLIC_HEAD : product.pieceGrams
   const grams = found.pack?.grams ?? piece ?? WEIGHT_STEP
   const unit = found.pack ? 'pack' : piece ? 'piece' : 'weight'
-  return { unit, grams, cost: found.pack?.price ?? (found.perKg * grams) / 1000 }
+  const min = found.minGrams ? Math.ceil(found.minGrams / grams) : 1
+  return { unit, grams, usable: found.pack?.usable ?? grams, min, cost: found.pack?.price ?? (found.perKg * grams) / 1000 }
 }
 
-/** Units to buy each week; what is left over is used in the following weeks. */
-export function unitsPerWeek(needs: ArrayLike<number>, unitGrams: number): number[] {
+/** Units to buy each week; what is left over is used in the following weeks. A purchase has at least `min` units. */
+export function unitsPerWeek(needs: ArrayLike<number>, unitGrams: number, min = 1): number[] {
   let left = 0
   return Array.from(needs, (need) => {
-    const units = Math.max(0, Math.ceil((need - left) / unitGrams - 1e-9))
+    let units = Math.max(0, Math.ceil((need - left) / unitGrams - 1e-9))
+    if (units > 0) units = Math.max(units, min)
     left += units * unitGrams - need
     return units
   })
@@ -55,7 +61,7 @@ export function shoppingList(needs: readonly ReadonlyMap<string, number>[], cata
     const buying = buyingUnit(product, catalog.price)
     if (!buying) continue
     const perWeek = needs.map((w) => w.get(id) ?? 0)
-    unitsPerWeek(perWeek, buying.grams).forEach((units, i) => {
+    unitsPerWeek(perWeek, buying.usable, buying.min).forEach((units, i) => {
       if (units === 0) return
       const week = weeks[i]!
       // Строку чека округляем до рубля, итоги суммируют уже округлённое: на экране всё сходится.

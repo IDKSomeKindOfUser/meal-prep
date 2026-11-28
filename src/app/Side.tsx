@@ -1,10 +1,12 @@
+import type { CSSProperties } from 'react'
 import type { Report } from '../planner'
+import type { Catalog } from '../planner/types'
 import { SLOTS, type Slot } from '../planner/types'
 import { addDays, dayMonth, weekday } from './dates'
 import { DayChart } from './DayChart'
 import { DishPicture } from './DishPicture'
 import { GoIcon } from './parts'
-import { COOK, count, num, rub, SLOT } from './labels'
+import { aisleColor, AISLES, amount, COOK, count, num, rub, SLOT } from './labels'
 import { cookingMinutes } from './cookOrder'
 import { cookHash } from './route'
 import { checkKey } from './ShoppingScreen'
@@ -31,41 +33,95 @@ function Bought({ plan, report, week }: { plan: SavedPlan; report: Report; week:
   return <Meter label="Куплено продуктов" value={done} goal={all.length} unit="" />
 }
 
-/** Progress as a ring with the numbers beside it. With `parts`, each done part is its own arc in the colour of its meal. */
-function Ring({ done, all, label, parts }: { done: number; all: number; label: string; parts?: { slot: Slot; done: boolean }[] }) {
-  const share = all > 0 ? (done / all) * 100 : 0
-  const arc = parts && parts.length > 0 ? 100 / parts.length : 0
-  const gap = parts && parts.length > 1 ? 2 : 0
+/** One coloured arc of a ring, in percent of the circle. */
+interface Arc { color: string; from: number; length: number }
+
+/** Progress as a ring with the numbers beside it. Each arc has its own colour. */
+function Ring({ done, all, label, arcs }: { done: number; all: number; label: string; arcs: Arc[] }) {
   return (
     <div className="ring-row">
       <svg className="ring" viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="20" pathLength="100" />
-        {parts ? parts.map((p, i) => p.done && (
-          <circle key={i} cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${arc - gap} 100`}
-            strokeDashoffset={-(i * arc + gap / 2)} style={{ stroke: `var(--${p.slot})` }} />
-        )) : <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${share} 100`} />}
+        {done >= all && all > 0 && arcs.length === 1
+          // Целое кольцо рисуем без пунктира: иначе на стыке остаётся щель.
+          ? <circle cx="24" cy="24" r="20" style={{ stroke: arcs[0]!.color }} />
+          : arcs.map((a, i) => (
+            <circle key={i} cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${a.length} 100`}
+              strokeDashoffset={-a.from} style={{ stroke: a.color }} />
+          ))}
       </svg>
       <p><b>{done} из {all}</b> <span className="hint">{label}</span></p>
     </div>
   )
 }
 
-/** Share of the week's products already ticked. */
-function BoughtRing({ plan, report, week }: { plan: SavedPlan; report: Report; week: number }) {
+/** Share of the week's products already ticked, coloured by aisle. Arcs touch, so a full ring is closed. */
+function BoughtRing({ plan, report, week, catalog }: { plan: SavedPlan; report: Report; week: number; catalog: Catalog }) {
   const list = report.shopping.weeks[week]!
   const all = [...list.market, ...list.store]
   const checked = new Set(plan.checked ?? [])
-  const done = all.filter((i) => checked.has(checkKey(week, i.id))).length
-  return <Ring done={done} all={all.length} label="куплено" />
+  const bought = all.filter((i) => checked.has(checkKey(week, i.id)))
+  const step = all.length > 0 ? 100 / all.length : 0
+  const arcs: Arc[] = []
+  let from = 0
+  for (const color of new Set([...AISLES.map(([, c]) => c), 'var(--control)'])) {
+    const n = bought.filter((i) => aisleColor(catalog.ingredient(i.id).category) === color).length
+    if (n === 0) continue
+    // Дуга чуть заходит на следующую, чтобы между цветами не было щели.
+    arcs.push({ color, from, length: n * step + 0.5 })
+    from += n * step
+  }
+  if (arcs.length > 0) arcs[arcs.length - 1]!.length -= 0.5
+  if (bought.length === all.length && arcs.length > 1) arcs[arcs.length - 1]!.length += 0.5
+  return <Ring done={bought.length} all={all.length} label="куплено" arcs={arcs} />
 }
 
 /** Dishes of one cooking marked as cooked: the ring fills up in one go, not over the week. */
 function CookedRing({ plan, cookDay }: { plan: SavedPlan; cookDay: number }) {
   const keys = cookingKeys(plan.settings.cookTimes, plan.settings.weeks, cookDay)
   const cooked = new Set(plan.cooked ?? [])
+  const arc = keys.length > 0 ? 100 / keys.length : 0
+  const gap = keys.length > 1 ? 2 : 0
   // Keys go meal by meal in SLOTS order, so the index gives the meal.
-  const parts = keys.map((k, i) => ({ slot: SLOTS[i % SLOTS.length]!, done: cooked.has(k) }))
-  return <Ring done={parts.filter((p) => p.done).length} all={keys.length} label="блюд этой готовки приготовлено" parts={parts} />
+  const parts = keys.map((k, i) => ({ slot: SLOTS[i % SLOTS.length]!, done: cooked.has(k), i }))
+  const arcs = parts.filter((p) => p.done).map((p) => ({ color: `var(--${p.slot})`, from: p.i * arc + gap / 2, length: arc - gap }))
+  return <Ring done={arcs.length} all={keys.length} label="блюд этой готовки приготовлено" arcs={arcs} />
+}
+
+/** Raw products of every dish cooked on `day`, summed over the batches. */
+export function cookingProducts(report: Report, day: number): { id: string; grams: number }[] {
+  const sum = new Map<string, number>()
+  for (const { block, day: portioned } of report.blocks) {
+    if (block.cookDay !== day) continue
+    for (const dish of portioned.dishes) for (const { id, grams } of dish.batch) sum.set(id, (sum.get(id) ?? 0) + grams)
+  }
+  return [...sum].map(([id, grams]) => ({ id, grams }))
+}
+
+/** What the next cooking needs, grouped like the shopping list. Hidden behind a summary: it is long. */
+function CookingProducts({ report, day, catalog }: { report: Report; day: number; catalog: Catalog }) {
+  const items = cookingProducts(report, day).filter((i) => catalog.ingredient(i.id).place !== null)
+  const rank = (id: string) => {
+    const at = AISLES.findIndex(([name]) => name === catalog.ingredient(id).category)
+    return at < 0 ? AISLES.length : at
+  }
+  items.sort((a, b) => rank(a.id) - rank(b.id) || catalog.ingredient(a.id).name.localeCompare(catalog.ingredient(b.id).name, 'ru'))
+  if (items.length === 0) return null
+  return (
+    <details className="cook-products">
+      <summary>Продукты: {count(items.length, 'позиция', 'позиции', 'позиций')}</summary>
+      <ul>
+        {items.map(({ id, grams }) => {
+          const product = catalog.ingredient(id)
+          return (
+            <li key={id} style={{ '--cat': aisleColor(product.category) } as CSSProperties}>
+              <span>{product.name}</span> <b>{amount(product, grams)}</b>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
 }
 
 /** Right column of the cooking screen. */
@@ -93,7 +149,7 @@ function Split({ marketCost, storeCost }: { marketCost: number; storeCost: numbe
   )
 }
 
-export function TodaySide({ plan, report, day, onDay }: { plan: SavedPlan; report: Report; day: number; onDay: (day: number) => void }) {
+export function TodaySide({ plan, report, catalog, day, onDay }: { plan: SavedPlan; report: Report; catalog: Catalog; day: number; onDay: (day: number) => void }) {
   const { settings, start } = plan
   const week = Math.floor(day / 7)
   const next = report.cookings.find((c) => c.day >= day)
@@ -107,12 +163,13 @@ export function TodaySide({ plan, report, day, onDay }: { plan: SavedPlan; repor
           <p><b>{next.day === day ? 'Сегодня' : `${capital(weekday(addDays(start, next.day)))}, ${dayMonth(addDays(start, next.day))}`}</b></p>
           <p className="hint">{count(next.dishes.length, 'блюдо', 'блюда', 'блюд')}, около {num(cookingMinutes(next.dishes))} мин</p>
           <CookedRing plan={plan} cookDay={next.day} />
+          <CookingProducts report={report} day={next.day} catalog={catalog} />
           <a className="tonal" href={cookHash(next.day)}>Начать готовку<GoIcon /></a>
         </section>
       )}
       <section className="widget">
         <h2>Покупки</h2>
-        <BoughtRing plan={plan} report={report} week={week} />
+        <BoughtRing plan={plan} report={report} week={week} catalog={catalog} />
         <a className="tonal" href="#shopping">К списку<GoIcon /></a>
       </section>
       <section className="widget">

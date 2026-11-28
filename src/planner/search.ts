@@ -26,7 +26,7 @@ export function randomFrom(seed: number): () => number {
 /** Keeps the total cost up to date while single blocks change. */
 class Cost {
   total = 0
-  #rows = new Map<string, { needs: number[]; unit: { grams: number; cost: number } | null; cost: number }>()
+  #rows = new Map<string, { needs: number[]; unit: { usable: number; min: number; cost: number } | null; cost: number }>()
   constructor(private catalog: Catalog, private weeks: number) {}
 
   change(week: number, before: PortionedDay | null, after: PortionedDay): void {
@@ -45,7 +45,7 @@ class Cost {
       }
       row.needs[week]! += grams
       if (!row.unit) continue
-      const cost = unitsPerWeek(row.needs, row.unit.grams).reduce((a, b) => a + b, 0) * row.unit.cost
+      const cost = unitsPerWeek(row.needs, row.unit.usable, row.unit.min).reduce((a, b) => a + b, 0) * row.unit.cost
       this.total += cost - row.cost
       row.cost = cost
     }

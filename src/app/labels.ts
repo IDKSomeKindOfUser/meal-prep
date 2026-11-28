@@ -51,10 +51,29 @@ export function signed(n: number): string {
   return r === 0 ? '0' : `${r > 0 ? '+' : '−'}${num(Math.abs(r))}`
 }
 
+/** Usual weight of one vegetable sold by weight: the count in brackets helps to pick them by eye. */
+export const VEG_PIECE: Record<string, number> = {
+  potato: 150, onion: 100, carrot: 120, pepper: 150, tomato: 120, cucumber: 120,
+  zucchini: 300, broccoli: 400, daikon: 500,
+}
+
+/** `≈ 1½ шт.` for a vegetable sold by weight, or an empty string for less than a quarter or another product. */
+export function vegPieces(id: string, grams: number): string {
+  const piece = VEG_PIECE[id]
+  if (!piece) return ''
+  const halves = Math.round((grams / piece) * 2)
+  if (halves === 0) return ''
+  const whole = Math.floor(halves / 2)
+  return `≈ ${whole > 0 ? num(whole) : ''}${halves % 2 ? '½' : ''} шт.`
+}
+
 /** An amount in a recipe. A lemon is counted in wedges and garlic in cloves. */
 export function amount(product: Ingredient, grams: number): string {
   const { id, pieceGrams } = product
-  if (pieceGrams === null) return `${num(grams)} г`
+  if (pieceGrams === null) {
+    const pieces = vegPieces(id, grams)
+    return pieces ? `${num(grams)} г (${pieces})` : `${num(grams)} г`
+  }
   if (id === 'lemon') return count(Math.round((grams * LEMON_WEDGES) / pieceGrams), 'долька', 'дольки', 'долек')
   const pieces = Math.round(grams / pieceGrams)
   if (id === 'garlic') return count(pieces, 'зубчик', 'зубчика', 'зубчиков')
@@ -73,3 +92,11 @@ export function proteinTone(before: number, after: number, goal: number): '' | '
   if (after > before) return before < goal ? 'up' : ''
   return ''
 }
+
+/** Shopping aisles in the order of the list, and the colour of each in the ring. */
+export const AISLES: [string, string][] = [
+  ['Овощи', 'var(--t-leaf)'], ['Фрукты', 'var(--t-berry)'], ['Мясо', 'var(--t-chili)'],
+  ['Рыба и креветки', 'var(--t-sea)'], ['Яйца и молочное', 'var(--breakfast)'], ['Крупы и хлеб', 'var(--t-spice)'],
+  ['Консервы', 'var(--t-olive)'], ['Бакалея и соусы', 'var(--i-dairy)'],
+]
+export const aisleColor = (category: string) => AISLES.find(([name]) => name === category)?.[1] ?? 'var(--control)'

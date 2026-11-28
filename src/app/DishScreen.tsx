@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BackLink } from './parts'
-import { Check, ChefHat, Clock, Pencil, Refrigerator, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
+import { Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
 import { recipeAllergens } from '../data'
 import type { Report } from '../planner'
 import { frozenDays, type Block } from '../planner/schedule'
@@ -57,6 +57,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const { recipe } = dish
   const frozen = frozenDays(recipe, block)
   const percent = Math.round(dish.scale * 100)
+  const portion = Math.round((recipe.cookedGrams * dish.scale) / 10) * 10
   const { contains, may } = recipeAllergens(recipe, catalog.ingredient)
   const names = (list: typeof may) => list.map((a) => ALLERGEN[a].toLowerCase()).join(', ')
   const source = recipe.source as { name: string; url: string } | null
@@ -81,6 +82,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
         <DishPicture recipe={recipe} />
         <ul className="chips-info" aria-label="Коротко о блюде">
           <li className="mins"><Clock aria-hidden="true" />около {recipe.minutes}&nbsp;мин.</li>
+          <li className="mins"><Scale aria-hidden="true" />порция ≈&nbsp;{num(portion)}&nbsp;г</li>
           <li className="keep"><Refrigerator aria-hidden="true" />в холодильнике {daysCount(recipe.keepDays)}</li>
           {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />можно заморозить</li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
@@ -101,7 +103,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
       <div className="cols" data-slot-mark={slot}>
       <section className="panel">
         <h2><ShoppingBasket aria-hidden="true" />Продукты</h2>
-        <p>На {count(block.days, 'порцию', 'порции', 'порций')}, вес сырых продуктов. Нажмите на продукт, чтобы отметить его.</p>
+        <p>На {count(block.days, 'порцию', 'порции', 'порций')}, вес сырых продуктов. Готовое блюдо разделите на {block.days} {block.days === 1 ? 'порцию' : 'равные порции'} по ≈&nbsp;{num(portion)}&nbsp;г. Нажмите на продукт, чтобы отметить его.</p>
         <Ingredients key={`${index}${slot}${recipe.id}`} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: product.name, text: amount(product, grams) } })} />
         {recipe.spices && <p className="note">Специи: {recipe.spices}.</p>}
       </section>
@@ -112,6 +114,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
         )}
         {recipe.steps.length === 0 && <p>Шаги не записаны.</p>}
         <Steps key={`${index}${slot}${recipe.id}`} steps={recipe.steps} />
+        <p className="note">Всего выйдет ≈&nbsp;{num(portion * block.days)}&nbsp;г готового блюда: на {count(block.days, 'порцию', 'порции', 'порций')} по ≈&nbsp;{num(portion)}&nbsp;г.</p>
         {source && <p className="note">Источник: <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></p>}
       </section>
       </div>

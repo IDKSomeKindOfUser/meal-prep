@@ -5,8 +5,11 @@ import type { Prefer } from './prefer'
 export interface Catalog {
   recipes: readonly Recipe[]
   ingredient: (id: string) => Ingredient
-  /** `null` for water. */
-  price: (id: string) => { perKg: number; pack: { grams: number; price: number } | null } | null
+  /**
+   * `null` for water. `usable` is what a can holds without the liquid, the part recipes count.
+   * `minGrams` is the smallest piece a product sold by weight comes in, such as a head of cabbage.
+   */
+  price: (id: string) => { perKg: number; pack: { grams: number; price: number; usable?: number } | null; minGrams?: number } | null
 }
 
 /** Limits that a menu never breaks. Storage time is the remaining one and depends on the cooking schedule. */
