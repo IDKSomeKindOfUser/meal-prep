@@ -25,12 +25,31 @@ function Meter({ label, value, goal, unit }: { label: string; value: number; goa
   )
 }
 
-function Bought({ plan, report, week }: { plan: SavedPlan; report: Report; week: number }) {
+/** Ticked products of the week counted per aisle colour, in aisle order. */
+function boughtByAisle(plan: SavedPlan, report: Report, week: number, catalog: Catalog) {
   const list = report.shopping.weeks[week]!
   const all = [...list.market, ...list.store]
   const checked = new Set(plan.checked ?? [])
-  const done = all.filter((i) => checked.has(checkKey(week, i.id))).length
-  return <Meter label="Куплено продуктов" value={done} goal={all.length} unit="" />
+  const bought = all.filter((i) => checked.has(checkKey(week, i.id)))
+  const parts: { color: string; n: number }[] = []
+  for (const color of new Set([...AISLES.map(([, c]) => c), 'var(--control)'])) {
+    const n = bought.filter((i) => aisleColor(catalog.ingredient(i.id).category) === color).length
+    if (n > 0) parts.push({ color, n })
+  }
+  return { parts, done: bought.length, all: all.length }
+}
+
+/** Bought products as one bar: a segment per aisle, in the aisle's colour. */
+function Bought({ plan, report, week, catalog }: { plan: SavedPlan; report: Report; week: number; catalog: Catalog }) {
+  const { parts, done, all } = boughtByAisle(plan, report, week, catalog)
+  return (
+    <div className="meter">
+      <p><span>Куплено продуктов</span> <b>{num(done)}</b> из {num(all)}</p>
+      <div className="bar" aria-hidden="true">
+        {parts.map(({ color, n }) => <i key={color} style={{ inlineSize: `${(n / all) * 100}%`, background: color }} />)}
+      </div>
+    </div>
+  )
 }
 
 /** One coloured arc of a ring, in percent of the circle. */
@@ -57,23 +76,18 @@ function Ring({ done, all, label, arcs }: { done: number; all: number; label: st
 
 /** Share of the week's products already ticked, coloured by aisle. Arcs touch, so a full ring is closed. */
 function BoughtRing({ plan, report, week, catalog }: { plan: SavedPlan; report: Report; week: number; catalog: Catalog }) {
-  const list = report.shopping.weeks[week]!
-  const all = [...list.market, ...list.store]
-  const checked = new Set(plan.checked ?? [])
-  const bought = all.filter((i) => checked.has(checkKey(week, i.id)))
-  const step = all.length > 0 ? 100 / all.length : 0
+  const { parts, done, all } = boughtByAisle(plan, report, week, catalog)
+  const step = all > 0 ? 100 / all : 0
   const arcs: Arc[] = []
   let from = 0
-  for (const color of new Set([...AISLES.map(([, c]) => c), 'var(--control)'])) {
-    const n = bought.filter((i) => aisleColor(catalog.ingredient(i.id).category) === color).length
-    if (n === 0) continue
+  for (const { color, n } of parts) {
     // Дуга чуть заходит на следующую, чтобы между цветами не было щели.
     arcs.push({ color, from, length: n * step + 0.5 })
     from += n * step
   }
   if (arcs.length > 0) arcs[arcs.length - 1]!.length -= 0.5
-  if (bought.length === all.length && arcs.length > 1) arcs[arcs.length - 1]!.length += 0.5
-  return <Ring done={bought.length} all={all.length} label="куплено" arcs={arcs} />
+  if (done === all && arcs.length > 1) arcs[arcs.length - 1]!.length += 0.5
+  return <Ring done={done} all={all} label="куплено" arcs={arcs} />
 }
 
 /** Dishes of one cooking marked as cooked: the ring fills up in one go, not over the week. */
@@ -189,12 +203,12 @@ export function TodaySide({ plan, report, catalog, day, onDay }: { plan: SavedPl
   )
 }
 
-export function ShoppingSide({ plan, report, week }: { plan: SavedPlan; report: Report; week: number }) {
+export function ShoppingSide({ plan, report, week, catalog }: { plan: SavedPlan; report: Report; week: number; catalog: Catalog }) {
   const { marketCost, storeCost } = report.shopping.weeks[week]!
   return (
     <aside className="side" aria-label="Сводка покупок">
       <h2>Сводка покупок</h2>
-      <Bought plan={plan} report={report} week={week} />
+      <Bought plan={plan} report={report} week={week} catalog={catalog} />
       <Split marketCost={marketCost} storeCost={storeCost} />
       {plan.settings.budget !== null && (
         <Meter label="Бюджет" value={Math.ceil(report.shopping.total)} goal={plan.settings.budget} unit="₽" />

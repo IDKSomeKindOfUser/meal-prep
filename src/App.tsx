@@ -319,7 +319,7 @@ export function App() {
                 setMessage({ text: 'Пожелания сброшены, блюда идут по близости к норме.', previous: null })
               }} />
           ) : route.screen === 'cook' ? (
-            <CookScreen plan={plan} report={report} day={route.day} />
+            <CookScreen plan={plan} report={report} catalog={catalog} day={route.day} />
           ) : screen === 'shopping' ? (
             <ShoppingScreen plan={plan} report={report} catalog={catalog} week={Math.min(shopWeek, plan.settings.weeks - 1)} onWeek={setShopWeek}
               onCheck={(key, bought) => setState((s) => s.plan && {
@@ -343,7 +343,7 @@ export function App() {
             : route.screen === 'swap' ? <SwapSide report={report} block={route.block} slot={route.slot} />
             : route.screen === 'cook' ? <CookSide plan={plan} day={route.day} />
             : route.screen === 'dish' ? null
-            : screen === 'shopping' ? <ShoppingSide plan={plan} report={report} week={Math.min(shopWeek, plan.settings.weeks - 1)} />
+            : screen === 'shopping' ? <ShoppingSide plan={plan} report={report} week={Math.min(shopWeek, plan.settings.weeks - 1)} catalog={catalog} />
             : screen === 'today' ? <TodaySide plan={plan} report={report} catalog={catalog} day={day} onDay={setChosenDay} />
             : null}
         </div>
