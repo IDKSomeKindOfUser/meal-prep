@@ -263,7 +263,8 @@ export function App() {
           <div>
           {screen === 'settings' ? (
             <SettingsScreen form={form} own={state.own} onForm={(f) => { setMissing([]); setState((s) => ({ ...s, form: f })) }} start={start} changed={changed}
-              busy={busy} missing={missing} onBuild={build} cloud={cloud} unsent={pending(state)} wizard={plan === null} />
+              busy={busy} missing={missing} onBuild={build} cloud={cloud} unsent={pending(state)} wizard={plan === null}
+              menuStart={plan?.start} onShift={(days) => { setChosenDay(null); setState((s) => s.plan ? { ...s, plan: { ...s.plan, start: addDays(s.plan.start, days) } } : s) }} />
           ) : route.screen === 'prices' ? (
             <PricesScreen overrides={state.prices} onChange={(prices) => setState((s) => ({ ...s, prices }))} />
           ) : route.screen === 'credits' ? (
@@ -323,8 +324,7 @@ export function App() {
                 ...s, plan: { ...s.plan, checked: bought ? [...new Set([...(s.plan.checked ?? []), key])] : (s.plan.checked ?? []).filter((k) => k !== key) },
               } || s)} />
           ) : (
-            <Today plan={plan} report={report} today={today} day={day} onDay={setChosenDay} busy={busy} onShuffle={() => setAsking(true)}
-              onShift={(days) => { setChosenDay(null); setState((s) => s.plan ? { ...s, plan: { ...s.plan, start: addDays(s.plan.start, days) } } : s) }} />
+            <Today plan={plan} report={report} today={today} day={day} onDay={setChosenDay} busy={busy} onShuffle={() => setAsking(true)} />
           )}
           {asking && plan && (
             <RebuildDialog budget={plan.settings.budget !== null}

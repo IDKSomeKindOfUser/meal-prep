@@ -18,8 +18,6 @@ interface Props {
   onDay: (day: number) => void
   busy: boolean
   onShuffle: () => void
-  /** Moves the whole menu by `days` without rebuilding it. */
-  onShift: (days: number) => void
 }
 
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
@@ -27,7 +25,7 @@ const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
 // Каскад карточек играет только при первом показе «Сегодня» за сессию, не при смене дня.
 let cascaded = false
 
-export function Today({ plan, report, today, day, onDay, busy, onShuffle, onShift }: Props) {
+export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Props) {
   const [cascade] = useState(() => !cascaded)
   useEffect(() => { cascaded = true }, [])
   const { settings, start } = plan
@@ -58,11 +56,6 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle, onShif
             )
           })}
         </div>
-        <p className="shift">
-          <span>Меню с {dayMonth(start)}.</span>
-          <button type="button" className="textbtn" onClick={() => onShift(-1)}>На день раньше</button>
-          <button type="button" className="textbtn" onClick={() => onShift(1)}>На день позже</button>
-        </p>
       </header>
       <ul className={cascade ? 'meals cascade' : 'meals'} aria-label="Блюда дня">
         {SHOWN_SLOTS.map((slot) => [slot, SLOTS.indexOf(slot)] as const).map(([slot, i]) => (
