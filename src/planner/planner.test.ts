@@ -267,3 +267,12 @@ test('is fast enough', () => {
     expect(ms).toBeLessThan(weeks === 1 ? 1000 : 5000)
   }
 }, 60_000)
+
+test('cooking and shopping grow with the number of people, the per-person norm stays', () => {
+  const { menu } = plan()
+  const one = describeMenu(menu, usual, catalog)
+  const two = describeMenu(menu, { ...usual, people: 2 }, catalog)
+  expect(two.days[0]!.kcal).toBeCloseTo(one.days[0]!.kcal)
+  expect(two.cookings[0]!.dishes[0]!.portions).toBe(one.cookings[0]!.dishes[0]!.portions * 2)
+  expect(two.shopping.total).toBeGreaterThan(one.shopping.total * 1.5)
+})

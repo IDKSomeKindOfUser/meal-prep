@@ -246,13 +246,13 @@ export function SettingsSide({ plan }: { plan: SavedPlan | null }) {
       <p className="hint">Заполните настройки и нажмите «Собрать меню»: здесь появится итог.</p>
     </aside>
   )
-  const { kcal, protein, weeks, cookTimes, budget } = plan.settings
+  const { kcal, protein, weeks, cookTimes, budget, people = 1 } = plan.settings
   return (
     <aside className="side" aria-label="Текущая норма">
       <h2>Текущая норма</h2>
       <p className="big-num"><b>{num(kcal)}</b> ккал и <b>{num(protein)}</b> г белка в день</p>
       <ul className="facts-list">
-        <li>Меню на {weeks === 1 ? 'неделю' : '4 недели'}, готовка {COOK[cookTimes].toLowerCase()}{cookTimes === 7 ? '' : ' в неделю'}.</li>
+        <li>Меню на {weeks === 1 ? 'неделю' : '4 недели'}, готовка {COOK[cookTimes].toLowerCase()}{cookTimes === 7 ? '' : ' в неделю'}{people > 1 && `, на ${count(people, 'человека', 'человека', 'человек')}`}.</li>
         <li>Блюда подбираются так, чтобы день отличался от нормы не больше чем на 5% по калориям, а белка было не меньше 90%.</li>
         <li>{budget === null ? 'Бюджет не задан: меню ищет дешёвые блюда, но не ограничено суммой.' : `Бюджет ${rub(budget)} за весь срок.`}</li>
       </ul>

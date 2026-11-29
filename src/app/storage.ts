@@ -5,7 +5,7 @@ import { blocks } from '../planner/schedule'
 import { SLOTS, TOOLS, type Catalog, type Settings } from '../planner/types'
 import { makeCatalog, parseOverrides, type PriceOverrides } from './catalog'
 import { isIsoDate } from './dates'
-import { EMPTY_FORM, type Form } from './form'
+import { EMPTY_FORM, PEOPLE, type Form } from './form'
 import { EMPTY_OWN, parseOwn, type Own } from './own'
 import { parseSync, type SyncMarks } from './sync'
 
@@ -53,7 +53,7 @@ const CHECKS: { [K in keyof Form]: (x: unknown) => boolean } = {
   activity: oneOf('low', 'light', 'medium', 'high', 'veryHigh'), goal: oneOf('lose', 'keep', 'gain'),
   allergens: listOf(oneOf(...ALLERGENS)), excluded: listOf(text), tools: listOf(oneOf(...TOOLS)),
   spicy: oneOf(true, false), lactose: oneOf('none', 'low', 'yes'),
-  cookTimes: oneOf(1, 2, 3, 7), weeks: oneOf(1, 4), maxMinutes: oneOf('', '30', '45', '60'),
+  cookTimes: oneOf(1, 2, 3, 7), weeks: oneOf(1, 4), people: oneOf(...PEOPLE), maxMinutes: oneOf('', '30', '45', '60'),
   prefer: isPrefer,
 }
 
@@ -73,6 +73,7 @@ function parsePlan(saved: unknown, catalog: Catalog): SavedPlan | null {
     if (!isIsoDate(plan.start)) return null
     if (!Array.isArray(plan.checked) || !plan.checked.every((x) => typeof x === 'string')) delete plan.checked
     if (!Array.isArray(plan.cooked) || !plan.cooked.every((x) => typeof x === 'string')) delete plan.cooked
+    if (plan.settings.people !== undefined && !(PEOPLE as readonly unknown[]).includes(plan.settings.people)) delete plan.settings.people
     if (plan.settings.prefer !== undefined && !isPrefer(plan.settings.prefer)) delete plan.settings.prefer
     const at = plan.settings.preferAt as Record<string, unknown> | undefined
     if (at !== undefined && !(typeof at === 'object' && at !== null && Object.values(at).every(isPrefer))) delete plan.settings.preferAt

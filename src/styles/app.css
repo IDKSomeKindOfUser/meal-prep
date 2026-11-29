@@ -74,6 +74,7 @@ nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--acce
 .days button, .tabs button { transition: background-color 0.2s var(--ease), scale 0.15s var(--ease); }
 @media (hover: hover) { .days button:not([aria-pressed='true']):hover, .tabs button:not([aria-pressed='true']):hover { background: var(--surface); } }
 .days button:active, .tabs button:active { scale: 0.94; }
+.shift { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); color: var(--muted); font-size: var(--text-s); }
 .days b { display: block; font-size: var(--text-m); }
 .days [aria-current] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .days [aria-pressed='true'], .tabs [aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }

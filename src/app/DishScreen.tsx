@@ -58,6 +58,8 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const frozen = frozenDays(recipe, block)
   const percent = Math.round(dish.scale * 100)
   const portion = Math.round((recipe.cookedGrams * dish.scale) / 10) * 10
+  // A portion for every day and every person.
+  const served = block.days * (plan.settings.people ?? 1)
   const { contains, may } = recipeAllergens(recipe, catalog.ingredient)
   const names = (list: typeof may) => list.map((a) => ALLERGEN[a].toLowerCase()).join(', ')
   const source = recipe.source as { name: string; url: string } | null
@@ -103,7 +105,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
       <div className="cols" data-slot-mark={slot}>
       <section className="panel">
         <h2><ShoppingBasket aria-hidden="true" />Продукты</h2>
-        <p>На {count(block.days, 'порцию', 'порции', 'порций')}, вес сырых продуктов. Готовое блюдо разделите на {block.days} {block.days === 1 ? 'порцию' : 'равные порции'} по ≈&nbsp;{num(portion)}&nbsp;г. Нажмите на продукт, чтобы отметить его.</p>
+        <p>На {count(served, 'порцию', 'порции', 'порций')}, вес сырых продуктов. Готовое блюдо разделите на {served} {served === 1 ? 'порцию' : 'равные порции'} по ≈&nbsp;{num(portion)}&nbsp;г. Нажмите на продукт, чтобы отметить его.</p>
         <Ingredients key={`${index}${slot}${recipe.id}`} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: product.name, text: amount(product, grams) } })} />
         {recipe.spices && <p className="note">Специи: {recipe.spices}.</p>}
       </section>
@@ -114,7 +116,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
         )}
         {recipe.steps.length === 0 && <p>Шаги не записаны.</p>}
         <Steps key={`${index}${slot}${recipe.id}`} steps={recipe.steps} />
-        <p className="note">Всего выйдет ≈&nbsp;{num(portion * block.days)}&nbsp;г готового блюда: на {count(block.days, 'порцию', 'порции', 'порций')} по ≈&nbsp;{num(portion)}&nbsp;г.</p>
+        <p className="note">Всего выйдет ≈&nbsp;{num(portion * served)}&nbsp;г готового блюда: на {count(served, 'порцию', 'порции', 'порций')} по ≈&nbsp;{num(portion)}&nbsp;г.</p>
         {source && <p className="note">Источник: <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></p>}
       </section>
       </div>

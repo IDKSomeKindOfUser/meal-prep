@@ -34,7 +34,9 @@ export interface Settings extends Limits {
   protein: number
   weeks: 1 | 4
   cookTimes: CookTimes
-  /** Rubles for the whole period. */
+  /** How many people eat the menu; each gets the same portions. Absent in plans saved before it existed: one. */
+  people?: number
+  /** Rubles for the whole period, for everyone. */
   budget: number | null
   /** Preferred longest cooking time of one dish. */
   maxMinutes: number | null
