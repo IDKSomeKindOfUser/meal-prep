@@ -6,7 +6,7 @@ import type { Missing } from '../planner'
 import { TOOLS, type Settings } from '../planner/types'
 import { AccountForm } from './AccountForm'
 import { cloudReady, type Cloud } from './cloud'
-import { dayMonth, isIsoDate, weekday } from './dates'
+import { addDays, dayMonth, isIsoDate, weekday } from './dates'
 import { Checks, Choice, Field, options } from './fields'
 import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
 import { ACTIVITY, ALLERGEN, COOK, GOAL, LACTOSE, missingLines, num } from './labels'
@@ -30,6 +30,10 @@ interface Props {
   unsent: boolean
   /** No menu yet: the questions go one step at a time. */
   wizard: boolean
+  /** First day of the current menu, absent without one. */
+  menuStart?: string
+  /** Moves the current menu by `days` without rebuilding it. */
+  onShift: (days: number) => void
 }
 
 const builtIn = recipes.flatMap((r) => r.ingredients.map((i) => i.id))
@@ -38,7 +42,7 @@ const Group = ({ title, count, children }: { title: string; count?: string; chil
   <section className="group"><h2 tabIndex={-1}>{count && <><span className="count">{count}</span>{' '}</>}{title}</h2>{children}</section>
 )
 
-export function SettingsScreen({ form, own, onForm, start: suggested, changed, busy, missing, onBuild, cloud, unsent, wizard }: Props) {
+export function SettingsScreen({ form, own, onForm, start: suggested, changed, busy, missing, onBuild, cloud, unsent, wizard, menuStart, onShift }: Props) {
   const [start, setStart] = useState(suggested)
   const [submitted, setSubmitted] = useState(false)
   const [theme, setTheme] = useState<Theme>(currentTheme)
@@ -153,6 +157,11 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         {shows('cook') && <Group title="Готовка" count={count('cook')}>
           <Choice name="weeks" legend="На сколько" value={form.weeks} onChange={set('weeks')} options={[[1, 'Неделя'], [4, '4 недели']]} />
           <Field label="Первый день" type="date" value={start} error={startError} hint={!startError && isIsoDate(start) ? `${weekday(start)}, ${dayMonth(start)}` : undefined} onChange={(e) => setStart(e.target.value)} />
+          {menuStart && <div className="shift">
+            <p>Текущее меню идёт с {dayMonth(menuStart)}. Не успели доесть — сдвиньте его, блюда останутся прежними.</p>
+            <button type="button" className="textbtn" onClick={() => { onShift(-1); setStart(addDays(menuStart, -1)) }}>На день раньше</button>
+            <button type="button" className="textbtn" onClick={() => { onShift(1); setStart(addDays(menuStart, 1)) }}>На день позже</button>
+          </div>}
           <Choice name="people" legend="На сколько человек" value={form.people} onChange={set('people')}
             options={PEOPLE.map((n) => [n, String(n)] as const)} hint="Порции у всех одинаковые, по вашей норме. Покупки и бюджет на всех." />
           <Choice name="cookTimes" legend="Готовить в неделю" value={form.cookTimes} onChange={set('cookTimes')}
