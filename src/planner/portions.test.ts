@@ -48,3 +48,9 @@ test('every real recipe alone lands near its scaled size', () => {
   for (const r of recipes) for (const k of [0.7, 1, 1.5])
     expect(Math.abs(day([r], 3, r.kcal * k).kcal / (r.kcal * k) - 1), `${r.id} ${k}`).toBeLessThan(0.15)
 })
+test('the batch feeds every person with the same portion', () => {
+  const one = portionDay([dish('a', [['egg', 110], ['chicken', 300]])], 3, 700, getIngredient)
+  const three = portionDay([dish('a', [['egg', 110], ['chicken', 300]])], 3, 700, getIngredient, 3)
+  expect(three.kcal).toBeCloseTo(one.kcal)
+  expect(three.dishes[0]!.batch).toEqual(one.dishes[0]!.batch.map(({ id, grams }) => ({ id, grams: grams * 3 })))
+})

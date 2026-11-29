@@ -41,7 +41,7 @@ export function describeMenu(menu: Menu, settings: Settings, catalog: Catalog): 
   if (menu.length !== schedule.length) throw new Error('The menu does not match the cooking schedule')
   const sized = schedule.map((block, i) => {
     const dishes = SLOTS.map((s) => recipeById(catalog, menu[i]![s]))
-    return { block, day: portionDay(dishes, block.days, settings.kcal, catalog.ingredient) }
+    return { block, day: portionDay(dishes, block.days, settings.kcal, catalog.ingredient, settings.people) }
   })
 
   const needs = Array.from({ length: settings.weeks }, () => new Map<string, number>())
@@ -51,10 +51,11 @@ export function describeMenu(menu: Menu, settings: Settings, catalog: Catalog): 
     cookings.set(block.cookDay, cooking)
     const need = needs[block.week]!
     for (const { recipe, batch } of day.dishes) {
-      const frozen = frozenDays(recipe, block).length
+      const people = settings.people ?? 1
+      const frozen = frozenDays(recipe, block).length * people
       cooking.minutes += recipe.minutes
       cooking.dishes.push({
-        recipe, portions: block.days, frozen, fridge: block.days - frozen,
+        recipe, portions: block.days * people, frozen, fridge: block.days * people - frozen,
         days: Array.from({ length: block.days }, (_, i) => block.firstDay + i),
       })
       for (const { id, grams } of batch) need.set(id, (need.get(id) ?? 0) + grams)

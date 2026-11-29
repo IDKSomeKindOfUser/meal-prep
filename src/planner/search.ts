@@ -117,7 +117,7 @@ export function search(
 ): Found {
   const picks = start.map((row) => [...row])
   const size = (row: readonly Recipe[], i: number) =>
-    portionDay(row, schedule[i]!.days, settings.kcal, catalog.ingredient)
+    portionDay(row, schedule[i]!.days, settings.kcal, catalog.ingredient, settings.people)
   const days = picks.map(size)
   const cost = new Cost(catalog, settings.weeks)
   days.forEach((d, i) => cost.change(schedule[i]!.week, null, d))

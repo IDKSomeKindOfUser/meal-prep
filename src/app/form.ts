@@ -3,6 +3,9 @@ import { dailyNorm, type Profile } from '../planner/norm'
 import type { Prefer } from '../planner/prefer'
 import { TOOLS, type CookTimes, type Settings } from '../planner/types'
 
+export const PEOPLE = [1, 2, 3, 4, 5, 6] as const
+export type Person = (typeof PEOPLE)[number]
+
 /** What is typed on the settings screen. Numbers stay text until the form is read. */
 export interface Form {
   normBy: 'profile' | 'manual'
@@ -21,6 +24,8 @@ export interface Form {
   lactose: Lactose
   cookTimes: CookTimes
   weeks: 1 | 4
+  /** How many people the food is cooked for. */
+  people: Person
   maxMinutes: string
   budget: string
   /** Wishes from the questions before a rebuild. */
@@ -31,7 +36,7 @@ export const EMPTY_FORM: Form = {
   normBy: 'profile', sex: '', age: '', height: '', weight: '', activity: 'light', goal: 'keep',
   kcal: '', protein: '',
   allergens: [], excluded: [], spicy: true, tools: [...TOOLS], lactose: 'yes',
-  cookTimes: 2, weeks: 1, maxMinutes: '', budget: '',
+  cookTimes: 2, weeks: 1, people: 1, maxMinutes: '', budget: '',
   prefer: { meats: [], kinds: [] },
 }
 
@@ -94,6 +99,7 @@ export function readForm(form: Form): { ok: true; settings: Settings } | { ok: f
       ...goal, budget,
       allergens: form.allergens, excluded: form.excluded, spicy: form.spicy, tools: form.tools, lactose: form.lactose,
       weeks: form.weeks, cookTimes: form.cookTimes,
+      ...(form.people > 1 && { people: form.people }),
       maxMinutes: form.maxMinutes === '' ? null : Number(form.maxMinutes),
       ...(form.prefer.meats.length + form.prefer.kinds.length > 0 && { prefer: form.prefer }),
     },

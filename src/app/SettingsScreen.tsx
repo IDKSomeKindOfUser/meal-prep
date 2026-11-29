@@ -8,7 +8,7 @@ import { AccountForm } from './AccountForm'
 import { cloudReady, type Cloud } from './cloud'
 import { dayMonth, isIsoDate, weekday } from './dates'
 import { Checks, Choice, Field, options } from './fields'
-import { norm, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
+import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
 import { ACTIVITY, ALLERGEN, COOK, GOAL, LACTOSE, missingLines, num } from './labels'
 import type { Own } from './own'
 import { applyTheme, currentTheme, type Theme } from './theme'
@@ -153,6 +153,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         {shows('cook') && <Group title="Готовка" count={count('cook')}>
           <Choice name="weeks" legend="На сколько" value={form.weeks} onChange={set('weeks')} options={[[1, 'Неделя'], [4, '4 недели']]} />
           <Field label="Первый день" type="date" value={start} error={startError} hint={!startError && isIsoDate(start) ? `${weekday(start)}, ${dayMonth(start)}` : undefined} onChange={(e) => setStart(e.target.value)} />
+          <Choice name="people" legend="На сколько человек" value={form.people} onChange={set('people')}
+            options={PEOPLE.map((n) => [n, String(n)] as const)} hint="Порции у всех одинаковые, по вашей норме. Покупки и бюджет на всех." />
           <Choice name="cookTimes" legend="Готовить в неделю" value={form.cookTimes} onChange={set('cookTimes')}
             options={([1, 2, 3, 7] as const).map((n) => [n, COOK[n]] as const)} />
           <Checks legend="Техника" value={form.tools} onChange={set('tools')}

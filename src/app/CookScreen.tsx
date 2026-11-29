@@ -27,15 +27,17 @@ export function CookScreen({ plan, report, day }: Props) {
       }))
   const order = cookOrder(rows)
   const tools = [...new Set(order.steps.map((s) => s.tool))]
-  const portions = rows.reduce((sum, r) => sum + r.block.days, 0)
-  const frozen = rows.reduce((sum, r) => sum + frozenDays(r.dish.recipe, r.block).length, 0)
+  // Each person gets a container for every day.
+  const people = plan.settings.people ?? 1
+  const portions = rows.reduce((sum, r) => sum + r.block.days, 0) * people
+  const frozen = rows.reduce((sum, r) => sum + frozenDays(r.dish.recipe, r.block).length, 0) * people
   // The other cookings of the same week, to switch between them without going back.
   const week = report.cookings.filter((c) => Math.floor(c.day / 7) === Math.floor(day / 7))
 
   // Same card as on the "Сегодня" screen; the note says when to start and what to do with the portions.
   const row = ({ block, index, slot, dish }: (typeof rows)[number], when?: string) => {
     const frozen = frozenDays(dish.recipe, block)
-    const note = [when, count(block.days, 'порция', 'порции', 'порций'), frozen.length > 0 && `в морозилку ${frozen.length} из ${block.days}`]
+    const note = [when, count(block.days * people, 'порция', 'порции', 'порций'), frozen.length > 0 && `в морозилку ${frozen.length * people} из ${block.days * people}`]
       .filter(Boolean).join(' · ')
     return <DishField key={`${index}-${slot}`} slot={slot} dish={dish} href={dishHash(index, slot)} note={note}
       cooked={plan.cooked?.includes(cookedKey(index, slot))} />
