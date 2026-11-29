@@ -3,9 +3,9 @@ import type { Report } from '../planner'
 import { blocks } from '../planner/schedule'
 import { SHOWN_SLOTS, SLOTS } from '../planner/types'
 import { useEffect, useState } from 'react'
-import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, mealNow, nextMeal, weekday, weekdayShort } from './dates'
-import { daysCount, num, rub, SLOT } from './labels'
-import { DishField, GoIcon, portionNote, Warnings, WeekTabs } from './parts'
+import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, weekday, weekdayShort } from './dates'
+import { daysCount, num, rub } from './labels'
+import { DishField, portionNote, Warnings, WeekTabs } from './parts'
 import { dishHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
 import { swap } from './transition'
@@ -22,17 +22,6 @@ interface Props {
 
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
 
-function useHour(): number {
-  const [hour, setHour] = useState(() => new Date().getHours())
-  useEffect(() => {
-    const update = () => setHour(new Date().getHours())
-    const timer = setInterval(update, 60_000)
-    document.addEventListener('visibilitychange', update)
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update) }
-  }, [])
-  return hour
-}
-
 // Каскад карточек играет только при первом показе «Сегодня» за сессию, не при смене дня.
 let cascaded = false
 
@@ -47,20 +36,11 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
   const schedule = blocks(settings.cookTimes, settings.weeks)
   const blockIndex = schedule.findIndex((b) => day >= b.firstDay && day < b.firstDay + b.days)
   const block = schedule[blockIndex]!
-  const hour = useHour()
-  const now = date === today ? mealNow(hour) : null
-  const next = date === today ? nextMeal(hour) : null
   return (
     <>
       <header>
         <h1 tabIndex={-1}>{date === today ? `Сегодня, ${weekday(date)}` : `${capital(weekday(date))}, ${dayMonth(date)}`}</h1>
         <p className="sub">{num(menu.kcal)} ккал, белка {num(menu.protein)} г{day === block.cookDay && ', готовим в этот день'}</p>
-        {next && (
-          <p className="next">
-            <span>Следующий приём: {SLOT[next.slot].toLowerCase()} в {next.time}</span>
-            <a className="tonal" href={dishHash(blockIndex, next.slot)}>Открыть рецепт<GoIcon /></a>
-          </p>
-        )}
         {place.state === 'before' && <p className="note">Меню начинается {dayMonth(start)}, через {daysCount(daysBetween(today, start))}.</p>}
         {place.state === 'ended' && <p className="note">Это меню закончилось {dayMonth(addDays(start, report.days.length - 1))}. Соберите новое, оно начнётся с сегодняшнего дня.</p>}
         <WeekTabs weeks={settings.weeks} week={week} onChange={(w) => onDay(w * 7 + (day % 7))} />
@@ -79,7 +59,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
       </header>
       <ul className={cascade ? 'meals cascade' : 'meals'} aria-label="Блюда дня">
         {SHOWN_SLOTS.map((slot) => [slot, SLOTS.indexOf(slot)] as const).map(([slot, i]) => (
-          <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} now={slot === now} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))} />
+          <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))} />
         ))}
       </ul>
       <section className="rebuild">

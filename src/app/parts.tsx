@@ -33,13 +33,13 @@ export const tintProps = (tints: Tint[]) => tints.length === 0 ? {} : {
   style: { '--tint-1': `var(--t-${tints[0]})`, '--tint-2': `var(--t-${tints[1] ?? tints[0]})` } as CSSProperties,
 }
 
-export function DishField({ slot, dish, href, note, big, now, cooked }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; now?: boolean; cooked?: boolean }) {
+export function DishField({ slot, dish, href, note, big, cooked }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; cooked?: boolean }) {
   return (
-    <li className={`dish${big ? ' big' : ''}`} data-slot={slot} data-now={now || undefined} {...tintProps(dishTints(dish.recipe))}>
+    <li className={`dish${big ? ' big' : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))}>
       <div>
         <h2><a href={href}>{dish.recipe.name}<GoIcon /></a></h2>
         <ul className="facts">
-          <li>{SLOT[slot]}{now && ' · сейчас'}</li>
+          <li>{SLOT[slot]}</li>
           <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} />
           {cooked && <li className="cooked">Приготовлено</li>}
         </ul>
