@@ -7,8 +7,8 @@ import type { Settings } from '../planner/types'
 export interface PlanRequest { settings: Settings; seed: number; prices: PriceOverrides; own: Own; previous?: Menu; onlyCookDay?: number }
 export type PlanAnswer = { ok: true; menu: Menu } | { ok: false; missing: Missing[] }
 
-self.onmessage = ({ data }: MessageEvent<PlanRequest>) => {
-  const result = planMenu(data.settings, makeCatalog(data.prices, data.own), data.seed, data.previous, undefined, data.onlyCookDay)
+self.onmessage = ({ data: { id, request } }: MessageEvent<{ id: number; request: PlanRequest }>) => {
+  const result = planMenu(request.settings, makeCatalog(request.prices, request.own), request.seed, request.previous, undefined, request.onlyCookDay)
   const answer: PlanAnswer = result.ok ? { ok: true, menu: result.menu } : result
-  self.postMessage(answer)
+  self.postMessage({ id, answer })
 }
