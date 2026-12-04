@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, CookingPot, ShoppingCart, SlidersHorizontal, Sun } from 'lucide-react'
 import { buildMenu } from './app/buildMenu'
 import { addDays, dayOfPlan, toIso } from './app/dates'
@@ -9,19 +9,20 @@ import { RebuildDialog } from './app/RebuildDialog'
 import { makeCatalog } from './app/catalog'
 import { useCloud } from './app/cloud'
 import { EMPTY_RECIPE, recipeDraft, unfitDishes, type OwnProduct } from './app/own'
-import { PricesScreen } from './app/PricesScreen'
+// Rarely opened screens load on demand, so the first visit downloads less.
+const PricesScreen = lazy(() => import('./app/PricesScreen').then((m) => ({ default: m.PricesScreen })))
 import { BackLink } from './app/parts'
-import { CreditsScreen } from './app/CreditsScreen'
-import { CookScreen } from './app/CookScreen'
+const CreditsScreen = lazy(() => import('./app/CreditsScreen').then((m) => ({ default: m.CreditsScreen })))
+const CookScreen = lazy(() => import('./app/CookScreen').then((m) => ({ default: m.CookScreen })))
 import { SLOT } from './app/labels'
 import { watchUpdates } from './app/offline'
 import { blockDays, DishScreen } from './app/DishScreen'
 import { RecipeScreen, clearDraft } from './app/RecipeScreen'
-import { RecipesScreen } from './app/RecipesScreen'
+const RecipesScreen = lazy(() => import('./app/RecipesScreen').then((m) => ({ default: m.RecipesScreen })))
 import { CardScreen, DishesScreen } from './app/DishesScreen'
 import type { DishFilter } from './app/dishes'
 import { cardHash, cookHash, dishHash, parseHash, swapHash, type MainScreen } from './app/route'
-import { SettingsScreen } from './app/SettingsScreen'
+const SettingsScreen = lazy(() => import('./app/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 import { ShoppingScreen } from './app/ShoppingScreen'
 import { cookedKey, loadState, saveState, type SavedPlan, type SavedState } from './app/storage'
 import { pending, stamp } from './app/sync'
@@ -262,24 +263,24 @@ export function App() {
         <div className="page">
           <div>
           {screen === 'settings' ? (
-            <SettingsScreen form={form} own={state.own} onForm={(f) => { setMissing([]); setState((s) => ({ ...s, form: f })) }} start={start} changed={changed}
+            <Suspense fallback={null}><SettingsScreen form={form} own={state.own} onForm={(f) => { setMissing([]); setState((s) => ({ ...s, form: f })) }} start={start} changed={changed}
               busy={busy} missing={missing} onBuild={build} cloud={cloud} unsent={pending(state)} wizard={plan === null}
-              menuStart={plan?.start} onShift={(days) => { setChosenDay(null); setState((s) => s.plan ? { ...s, plan: { ...s.plan, start: addDays(s.plan.start, days) } } : s) }} />
+              menuStart={plan?.start} onShift={(days) => { setChosenDay(null); setState((s) => s.plan ? { ...s, plan: { ...s.plan, start: addDays(s.plan.start, days) } } : s) }} /></Suspense>
           ) : route.screen === 'prices' ? (
-            <PricesScreen overrides={state.prices} onChange={(prices) => setState((s) => ({ ...s, prices }))} />
+            <Suspense fallback={null}><PricesScreen overrides={state.prices} onChange={(prices) => setState((s) => ({ ...s, prices }))} /></Suspense>
           ) : route.screen === 'credits' ? (
-            <CreditsScreen />
+            <Suspense fallback={null}><CreditsScreen /></Suspense>
           ) : route.screen === 'dishes' ? (
             <DishesScreen catalog={catalog} today={today} filter={dishFilter} onFilter={setDishFilter} query={dishQuery} onQuery={setDishQuery} />
           ) : route.screen === 'card' ? (
             card ? <CardScreen key={card.id} recipe={card} catalog={catalog} isOwn={state.own.recipes.some((r) => r.id === card.id)} />
               : <><div className="top"><BackLink href="#dishes">Назад к рецептам</BackLink></div><header><h1 tabIndex={-1}>Рецепт не найден</h1><p className="sub">Возможно, его удалили.</p></header></>
           ) : route.screen === 'recipes' ? (
-            <RecipesScreen own={state.own} busy={busy} onProduct={saveProduct}
+            <Suspense fallback={null}><RecipesScreen own={state.own} busy={busy} onProduct={saveProduct}
               onDeleteProduct={(id) => setState((s) => ({
                 ...s, own: { ...s.own, products: s.own.products.filter((p) => p.id !== id) },
                 form: { ...s.form, excluded: s.form.excluded.filter((x) => x !== id) },
-              }))} />
+              }))} /></Suspense>
           ) : route.screen === 'recipe' ? (
             <RecipeScreen key={route.id} id={route.id} exists={edited !== undefined} own={state.own} catalog={catalog} busy={busy}
               saved={edited ? recipeDraft(edited, catalog.ingredient) : EMPTY_RECIPE}
@@ -317,7 +318,7 @@ export function App() {
                 setMessage({ text: 'Пожелания сброшены, блюда идут по близости к норме.', previous: null })
               }} />
           ) : route.screen === 'cook' ? (
-            <CookScreen plan={plan} report={report} day={route.day} />
+            <Suspense fallback={null}><CookScreen plan={plan} report={report} day={route.day} /></Suspense>
           ) : screen === 'shopping' ? (
             <ShoppingScreen plan={plan} report={report} catalog={catalog} week={Math.min(shopWeek, plan.settings.weeks - 1)} onWeek={setShopWeek}
               onCheck={(key, bought) => setState((s) => s.plan && {
