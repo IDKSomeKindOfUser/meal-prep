@@ -1,4 +1,4 @@
-import type { Recipe } from '../data/types'
+import type { Ingredient, Recipe } from '../data/types'
 import type { Catalog } from './types'
 
 export interface PortionedDish {
@@ -25,19 +25,39 @@ const MAX_SCALE = 2
 /** A lemon is cut into eight wedges. */
 export const LEMON_WEDGES = 8
 
+/** An ingredient of a recipe with its product, looked up once per catalog: the search sizes the same dishes thousands of times. */
+interface Part { id: string; grams: number; product: Ingredient; piece: number | null }
+const partCache = new WeakMap<Catalog['ingredient'], WeakMap<Recipe, Part[]>>()
+function partsOf(recipe: Recipe, lookup: Catalog['ingredient']): Part[] {
+  let byRecipe = partCache.get(lookup)
+  if (!byRecipe) partCache.set(lookup, (byRecipe = new WeakMap()))
+  let parts = byRecipe.get(recipe)
+  if (!parts) {
+    parts = recipe.ingredients.map(({ id, grams }) => {
+      const product = lookup(id)
+      const whole = product.pieceGrams
+      return { id, grams, product, piece: whole !== null && id === 'lemon' ? whole / LEMON_WEDGES : whole }
+    })
+    byRecipe.set(recipe, parts)
+  }
+  return parts
+}
+
+/** Raw grams of one ingredient for the whole batch: whole pieces stay whole. */
+function batchGrams({ grams, piece }: Part, portions: number, scale: number): number {
+  const wanted = grams * scale
+  if (piece === null) return Math.round(wanted) * portions
+  if (wanted >= piece * 0.75) return Math.round(wanted / piece) * piece * portions
+  return Math.max(1, Math.round((wanted * portions) / piece)) * piece
+}
+
 /** `portions` is days times people: everyone eats the same portion. */
 function portionDish(recipe: Recipe, portions: number, scale: number, lookup: Catalog['ingredient']): PortionedDish {
   const out: PortionedDish = { recipe, scale, batch: [], kcal: 0, protein: 0, fat: 0, carbs: 0 }
-  for (const { id, grams } of recipe.ingredients) {
-    const product = lookup(id)
-    const whole = product.pieceGrams
-    const piece = whole !== null && id === 'lemon' ? whole / LEMON_WEDGES : whole
-    const wanted = grams * scale
-    let total: number
-    if (piece === null) total = Math.round(wanted) * portions
-    else if (wanted >= piece * 0.75) total = Math.round(wanted / piece) * piece * portions
-    else total = Math.max(1, Math.round((wanted * portions) / piece)) * piece
-    out.batch.push({ id, grams: total })
+  for (const part of partsOf(recipe, lookup)) {
+    const { product } = part
+    const total = batchGrams(part, portions, scale)
+    out.batch.push({ id: part.id, grams: total })
     const share = total / portions / 100
     out.kcal += product.kcal * share
     out.protein += product.protein * share
@@ -53,21 +73,56 @@ function dayAt(recipes: readonly Recipe[], portions: number, scale: number, look
   return { dishes, kcal: sum('kcal'), protein: sum('protein'), fat: sum('fat'), carbs: sum('carbs') }
 }
 
+/** Calories and protein of `dayAt`, added up in the same order, without building the dishes. */
+export interface DayTotals { kcal: number; protein: number }
+function totalsAt(recipes: readonly Recipe[], portions: number, scale: number, lookup: Catalog['ingredient'], protein: boolean): DayTotals {
+  let dayKcal = 0
+  let dayProtein = 0
+  for (const recipe of recipes) {
+    let kcal = 0
+    let prot = 0
+    for (const part of partsOf(recipe, lookup)) {
+      const share = batchGrams(part, portions, scale) / portions / 100
+      kcal += part.product.kcal * share
+      if (protein) prot += part.product.protein * share
+    }
+    dayKcal += kcal
+    dayProtein += prot
+  }
+  return { kcal: dayKcal, protein: dayProtein }
+}
+
+/** Whole pieces make calories jump, so the scale is corrected a few times and the closest result is kept. */
+function bestScale(recipes: readonly Recipe[], portions: number, kcal: number, lookup: Catalog['ingredient']): number {
+  const baseKcal = totalsAt(recipes, portions, 1, lookup, false).kcal
+  const clamp = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
+  let scale = clamp(kcal / baseKcal)
+  let best = 1
+  let bestKcal = baseKcal
+  for (let i = 0; i < 4; i++) {
+    const nextKcal = totalsAt(recipes, portions, scale, lookup, false).kcal
+    if (Math.abs(nextKcal - kcal) < Math.abs(bestKcal - kcal)) {
+      best = scale
+      bestKcal = nextKcal
+    }
+    if (Math.abs(bestKcal / kcal - 1) < 0.01) break
+    scale = clamp((scale * kcal) / nextKcal)
+  }
+  return best
+}
+
+/** Calories and protein per day of `portionDay`, for the search, which needs nothing else when money does not count. */
+export function portionTotals(
+  recipes: readonly Recipe[], days: number, kcal: number, lookup: Catalog['ingredient'], people = 1,
+): DayTotals {
+  const portions = days * people
+  return totalsAt(recipes, portions, bestScale(recipes, portions, kcal, lookup), lookup, true)
+}
+
 /** Sizes the dishes of one day, eaten `days` days in a row by `people`, to the calorie target of one person. */
 export function portionDay(
   recipes: readonly Recipe[], days: number, kcal: number, lookup: Catalog['ingredient'], people = 1,
 ): PortionedDay {
   const portions = days * people
-  const base = dayAt(recipes, portions, 1, lookup)
-  const clamp = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
-  let scale = clamp(kcal / base.kcal)
-  let best = base
-  // Whole pieces make calories jump, so correct the scale a few times and keep the closest result.
-  for (let i = 0; i < 4; i++) {
-    const next = dayAt(recipes, portions, scale, lookup)
-    if (Math.abs(next.kcal - kcal) < Math.abs(best.kcal - kcal)) best = next
-    if (Math.abs(best.kcal / kcal - 1) < 0.01) break
-    scale = clamp((scale * kcal) / next.kcal)
-  }
-  return best
+  return dayAt(recipes, portions, bestScale(recipes, portions, kcal, lookup), lookup)
 }

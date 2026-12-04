@@ -1,8 +1,8 @@
 import type { Recipe } from '../data/types'
-import { portionDay, type PortionedDay } from './portions'
+import { portionDay, portionTotals, type DayTotals, type PortionedDay } from './portions'
 import { KCAL_TOLERANCE, PROTEIN_MIN } from './report'
 import type { Block } from './schedule'
-import { buyingUnit, unitsPerWeek } from './shopping'
+import { buyingUnit } from './shopping'
 import type { Catalog, Settings } from './types'
 
 /** One recipe per slot, in the order of `SLOTS`, for every block. */
@@ -23,36 +23,85 @@ export function randomFrom(seed: number): () => number {
   }
 }
 
-/** Keeps the total cost up to date while single blocks change. */
+interface CostRow {
+  needs: Float64Array
+  /** `usable` is 0 for products never bought, such as water. */
+  usable: number
+  min: number
+  price: number
+  cost: number
+  /** Change of the current `change` call; `mark` tells which call it belongs to. */
+  delta: number
+  mark: number
+}
+
+/** Keeps the total cost up to date while single blocks change. It runs on every search step, so it allocates nothing. */
 class Cost {
   total = 0
-  #rows = new Map<string, { needs: number[]; unit: { usable: number; min: number; cost: number } | null; cost: number }>()
+  #rows = new Map<string, CostRow>()
+  /** Rows in the order of a recipe's ingredients, the order its batch has. */
+  #recipeRows = new Map<Recipe, CostRow[]>()
+  #touched: CostRow[] = []
+  #mark = 0
   constructor(private catalog: Catalog, private weeks: number) {}
 
-  change(week: number, before: PortionedDay | null, after: PortionedDay): void {
-    const delta = new Map<string, number>()
-    const collect = (day: PortionedDay, sign: number) => {
-      for (const d of day.dishes) for (const i of d.batch) delta.set(i.id, (delta.get(i.id) ?? 0) + sign * i.grams)
+  #row(id: string): CostRow {
+    let row = this.#rows.get(id)
+    if (!row) {
+      const unit = buyingUnit(this.catalog.ingredient(id), this.catalog.price)
+      row = { needs: new Float64Array(this.weeks), usable: unit?.usable ?? 0, min: unit?.min ?? 1, price: unit?.cost ?? 0, cost: 0, delta: 0, mark: 0 }
+      this.#rows.set(id, row)
     }
-    if (before) collect(before, -1)
-    collect(after, 1)
-    for (const [id, grams] of delta) {
-      if (grams === 0) continue
-      let row = this.#rows.get(id)
-      if (!row) {
-        const unit = buyingUnit(this.catalog.ingredient(id), this.catalog.price)
-        this.#rows.set(id, (row = { needs: Array<number>(this.weeks).fill(0), unit, cost: 0 }))
+    return row
+  }
+
+  #collect(day: PortionedDay, sign: number): void {
+    for (const d of day.dishes) {
+      let rows = this.#recipeRows.get(d.recipe)
+      if (!rows) this.#recipeRows.set(d.recipe, (rows = d.batch.map((i) => this.#row(i.id))))
+      for (let k = 0; k < rows.length; k++) {
+        const row = rows[k]!
+        if (row.mark !== this.#mark) {
+          row.mark = this.#mark
+          row.delta = 0
+          this.#touched.push(row)
+        }
+        row.delta += sign * d.batch[k]!.grams
       }
-      row.needs[week]! += grams
-      if (!row.unit) continue
-      const cost = unitsPerWeek(row.needs, row.unit.usable, row.unit.min).reduce((a, b) => a + b, 0) * row.unit.cost
+    }
+  }
+
+  change(week: number, before: PortionedDay | null, after: PortionedDay): void {
+    this.#mark++
+    this.#touched.length = 0
+    if (before) this.#collect(before, -1)
+    this.#collect(after, 1)
+    for (const row of this.#touched) {
+      if (row.delta === 0) continue
+      row.needs[week]! += row.delta
+      if (row.usable === 0) continue
+      const cost = unitsTotal(row.needs, row.usable, row.min) * row.price
       this.total += cost - row.cost
       row.cost = cost
     }
   }
 }
 
-function dayPenalty(day: PortionedDay, s: Settings): number {
+/** The sum of `unitsPerWeek` without building the array. */
+function unitsTotal(needs: Float64Array, unitGrams: number, min: number): number {
+  let left = 0
+  let total = 0
+  for (let w = 0; w < needs.length; w++) {
+    const need = needs[w]!
+    let units = Math.max(0, Math.ceil((need - left) / unitGrams - 1e-9))
+    if (units > 0) units = Math.max(units, min)
+    left += units * unitGrams - need
+    total += units
+  }
+  return total
+}
+
+function dayPenalty(day: DayTotals, s: Settings): number {
   const off = Math.abs(day.kcal / s.kcal - 1)
   const short = s.protein > 0 ? Math.max(0, 1 - day.protein / s.protein) : 0
   // Aim slightly inside the accepted range.
@@ -62,25 +111,96 @@ function dayPenalty(day: PortionedDay, s: Settings): number {
 }
 
 /** Основа блюда: первое слово названия («плов», «паста», «суп»). */
-export const dishFamily = (r: Recipe): string => r.name.split(' ')[0]!.toLowerCase()
+export function dishFamily(r: Recipe): string {
+  let family = families.get(r)
+  if (family === undefined) families.set(r, (family = r.name.split(' ')[0]!.toLowerCase()))
+  return family
+}
+const families = new WeakMap<Recipe, string>()
+
+/** Weeks a dish was already seen in during one `comfortPenalty` call; reused so that the search allocates nothing. */
+interface Seen { mark: number; weeks: number[] }
+const seenOf = new WeakMap<Recipe, Seen>()
+let comfortMark = 0
 
 function comfortPenalty(picks: Picks, schedule: readonly Block[], s: Settings): number {
-  const weeksOf = new Map<string, number[]>()
+  const mark = ++comfortMark
   let penalty = 0
-  picks.forEach((row, i) => {
+  for (let i = 0; i < picks.length; i++) {
+    const row = picks[i]!
     if (row[LUNCH] === row[DINNER]) penalty += 10
     else if (dishFamily(row[LUNCH]!) === dishFamily(row[DINNER]!)) penalty += 6
+    const week = schedule[i]!.week
     for (const r of row) {
-      const seen = weeksOf.get(r.id)
-      const week = schedule[i]!.week
-      if (seen) {
-        for (const w of seen) penalty += w === week ? 3 : 1
-        seen.push(week)
-      } else weeksOf.set(r.id, [week])
+      let seen = seenOf.get(r)
+      if (!seen) seenOf.set(r, (seen = { mark: 0, weeks: [] }))
+      if (seen.mark === mark) {
+        for (const w of seen.weeks) penalty += w === week ? 3 : 1
+        seen.weeks.push(week)
+      } else {
+        seen.mark = mark
+        seen.weeks.length = 0
+        seen.weeks.push(week)
+      }
       if (s.maxMinutes !== null) penalty += 4 * Math.max(0, r.minutes / s.maxMinutes - 1)
     }
-  })
+  }
   return penalty / picks.length
+}
+
+const familyPenalty = (row: readonly Recipe[]): number =>
+  row[LUNCH] === row[DINNER] ? 10 : dishFamily(row[LUNCH]!) === dishFamily(row[DINNER]!) ? 6 : 0
+
+/**
+ * `comfortPenalty` kept up to date one dish at a time. Only for menus without a time limit:
+ * then every part is a whole number and the order of adding does not change the sum.
+ */
+class Comfort {
+  #counts = new Map<Recipe, number[]>()
+  #families: number[]
+  #family = 0
+  #repeats = 0
+  constructor(picks: Picks, private schedule: readonly Block[], private weeks: number) {
+    this.#families = picks.map(familyPenalty)
+    this.#family = this.#families.reduce((a, b) => a + b, 0)
+    picks.forEach((row, i) => { for (const r of row) this.#add(r, schedule[i]!.week) })
+  }
+
+  /** Per week, and the total in the last cell. */
+  #countsOf(r: Recipe): number[] {
+    let c = this.#counts.get(r)
+    if (!c) this.#counts.set(r, (c = Array<number>(this.weeks + 1).fill(0)))
+    return c
+  }
+
+  /** Each earlier serving of the dish costs 3 in the same week and 1 in another. */
+  #add(r: Recipe, week: number): void {
+    const c = this.#countsOf(r)
+    this.#repeats += 3 * c[week]! + (c[this.weeks]! - c[week]!)
+    c[week]!++
+    c[this.weeks]!++
+  }
+
+  #remove(r: Recipe, week: number): void {
+    const c = this.#countsOf(r)
+    c[week]!--
+    c[this.weeks]!--
+    this.#repeats -= 3 * c[week]! + (c[this.weeks]! - c[week]!)
+  }
+
+  /** Row `i` of `picks` already holds `next` instead of `old`. */
+  replace(picks: Picks, i: number, old: Recipe, next: Recipe): void {
+    const week = this.schedule[i]!.week
+    this.#remove(old, week)
+    this.#add(next, week)
+    const family = familyPenalty(picks[i]!)
+    this.#family += family - this.#families[i]!
+    this.#families[i] = family
+  }
+
+  value(rows: number): number {
+    return (this.#family + this.#repeats) / rows
+  }
 }
 
 export interface Found {
@@ -90,11 +210,6 @@ export interface Found {
 
 /** A cooking left exactly as in the previous menu: a rebuild should change every one of them. */
 const SAME_AS_BEFORE = 30
-
-function repeatPenalty(picks: Picks, previous: readonly (readonly string[])[] | undefined): number {
-  if (!previous || previous.length !== picks.length) return 0
-  return picks.reduce((sum, row, i) => sum + (row.every((r, j) => r.id === previous[i]![j]) ? SAME_AS_BEFORE : 0), 0)
-}
 
 /** How strongly the seed's random liking of dishes can outweigh comfort; small next to the norm and the budget. */
 const TASTE = 2
@@ -118,25 +233,54 @@ export function search(
   const picks = start.map((row) => [...row])
   const size = (row: readonly Recipe[], i: number) =>
     portionDay(row, schedule[i]!.days, settings.kcal, catalog.ingredient, settings.people)
-  const days = picks.map(size)
-  const cost = new Cost(catalog, settings.weeks)
-  days.forEach((d, i) => cost.change(schedule[i]!.week, null, d))
+  const costOf = (all: readonly PortionedDay[]) => {
+    const cost = new Cost(catalog, settings.weeks)
+    all.forEach((d, i) => cost.change(schedule[i]!.week, null, d))
+    return cost
+  }
+  // Without a budget the balanced score ignores money: the search sizes only calories and protein,
+  // and the cost is counted once, for the menu found. Otherwise `days` holds whole days for `Cost`.
+  const tracked = goal === 'cheapest' || settings.budget !== null
+  const measure: (row: readonly Recipe[], i: number) => DayTotals = tracked ? size
+    : (row, i) => portionTotals(row, schedule[i]!.days, settings.kcal, catalog.ingredient, settings.people)
+  const days = picks.map(measure)
+  const cost = tracked ? costOf(days as PortionedDay[]) : null
   const totalDays = schedule.reduce((a, b) => a + b.days, 0)
   const penalties = days.map((d, i) => (dayPenalty(d, settings) * schedule[i]!.days) / totalDays)
 
+  // Parts of the score kept per row, so that a step recounts only the row it changed.
+  const balanced = goal === 'balanced'
+  const compared = previous?.length === picks.length
+  const sameAsBefore = (i: number) => compared && picks[i]!.every((r, j) => r.id === previous[i]![j])
+  const same = picks.map((_, i) => sameAsBefore(i))
+  let sameCount = same.filter(Boolean).length
+  // Taste is only asked for in the balanced search: its random liking is drawn on the first ask.
+  const tasteOf = (row: readonly Recipe[]) => row.reduce((a, r) => a + taste(r), 0)
+  const tastes = balanced ? picks.map(tasteOf) : []
+  const comfort = balanced && settings.maxMinutes === null ? new Comfort(picks, schedule, settings.weeks) : null
+  const update = (i: number, old: Recipe, next: Recipe) => {
+    if (compared) {
+      const now = sameAsBefore(i)
+      sameCount += Number(now) - Number(same[i])
+      same[i] = now
+    }
+    if (balanced) tastes[i] = tasteOf(picks[i]!)
+    comfort?.replace(picks, i, old, next)
+  }
+
   const score = () => {
     const daily = penalties.reduce((a, b) => a + b, 0)
-    const repeat = repeatPenalty(picks, previous)
-    if (goal === 'cheapest') return daily + repeat + cost.total / totalDays / 10
+    const repeat = sameCount * SAME_AS_BEFORE
+    if (!balanced) return daily + repeat + cost!.total / totalDays / 10
     const { budget } = settings
-    const over = budget !== null && cost.total > budget ? 20 + (50 * (cost.total - budget)) / budget : 0
-    const liking = picks.reduce((sum, row) => sum + row.reduce((a, r) => a + taste(r), 0), 0) / picks.length
-    return daily + repeat + over + comfortPenalty(picks, schedule, settings) + liking
+    const over = budget !== null && cost!.total > budget ? 20 + (50 * (cost!.total - budget)) / budget : 0
+    const liking = tastes.reduce((a, b) => a + b, 0) / picks.length
+    return daily + repeat + over + (comfort ? comfort.value(picks.length) : comfortPenalty(picks, schedule, settings)) + liking
   }
 
   let current = score()
   let bestScore = current
-  let best: Found = { picks: picks.map((row) => [...row]), cost: cost.total }
+  let best: Found = { picks: picks.map((row) => [...row]), cost: cost?.total ?? 0 }
   for (let step = 0; step < steps; step++) {
     if (step % 64 === 0 && performance.now() > deadline) break
     const temperature = 2 * 0.002 ** (step / steps)
@@ -155,23 +299,25 @@ export function search(
     const oldPenalty = penalties[i]!
     const { week, days: length } = schedule[i]!
     picks[i]![slot] = next
-    const nextDay = size(picks[i]!, i)
+    const nextDay = measure(picks[i]!, i)
     days[i] = nextDay
     penalties[i] = (dayPenalty(nextDay, settings) * length) / totalDays
-    cost.change(week, oldDay, nextDay)
+    cost?.change(week, oldDay as PortionedDay, nextDay as PortionedDay)
+    update(i, old, next)
     const after = score()
     if (after <= current || random() < Math.exp((current - after) / temperature)) {
       current = after
       if (after < bestScore - 1e-9) {
         bestScore = after
-        best = { picks: picks.map((row) => [...row]), cost: cost.total }
+        best = { picks: picks.map((row) => [...row]), cost: cost?.total ?? 0 }
       }
     } else {
       picks[i]![slot] = old
       days[i] = oldDay
       penalties[i] = oldPenalty
-      cost.change(week, nextDay, oldDay)
+      cost?.change(week, nextDay as PortionedDay, oldDay as PortionedDay)
+      update(i, next, old)
     }
   }
-  return best
+  return tracked ? best : { picks: best.picks, cost: costOf(best.picks.map(size)).total }
 }
