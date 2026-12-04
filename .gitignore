@@ -16,3 +16,6 @@ HISTORY.md
 
 tsconfig.tsbuildinfo
 photo-review/
+
+# Замеры скорости и эталон меню, только локально
+bench/

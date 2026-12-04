@@ -33,6 +33,9 @@ interface CostRow {
   /** Change of the current `change` call; `mark` tells which call it belongs to. */
   delta: number
   mark: number
+  /** Need of the changed week and cost before the last `change`, for `undo`. */
+  oldNeed: number
+  oldCost: number
 }
 
 /** Keeps the total cost up to date while single blocks change. It runs on every search step, so it allocates nothing. */
@@ -43,13 +46,15 @@ class Cost {
   #recipeRows = new Map<Recipe, CostRow[]>()
   #touched: CostRow[] = []
   #mark = 0
+  #week = 0
+  #oldTotal = 0
   constructor(private catalog: Catalog, private weeks: number) {}
 
   #row(id: string): CostRow {
     let row = this.#rows.get(id)
     if (!row) {
       const unit = buyingUnit(this.catalog.ingredient(id), this.catalog.price)
-      row = { needs: new Float64Array(this.weeks), usable: unit?.usable ?? 0, min: unit?.min ?? 1, price: unit?.cost ?? 0, cost: 0, delta: 0, mark: 0 }
+      row = { needs: new Float64Array(this.weeks), usable: unit?.usable ?? 0, min: unit?.min ?? 1, price: unit?.cost ?? 0, cost: 0, delta: 0, mark: 0, oldNeed: 0, oldCost: 0 }
       this.#rows.set(id, row)
     }
     return row
@@ -74,16 +79,30 @@ class Cost {
   change(week: number, before: PortionedDay | null, after: PortionedDay): void {
     this.#mark++
     this.#touched.length = 0
+    this.#week = week
+    this.#oldTotal = this.total
     if (before) this.#collect(before, -1)
     this.#collect(after, 1)
     for (const row of this.#touched) {
       if (row.delta === 0) continue
+      row.oldNeed = row.needs[week]!
+      row.oldCost = row.cost
       row.needs[week]! += row.delta
       if (row.usable === 0) continue
       const cost = unitsTotal(row.needs, row.usable, row.min) * row.price
       this.total += cost - row.cost
       row.cost = cost
     }
+  }
+
+  /** Takes back the last `change` exactly, without recounting. */
+  undo(): void {
+    for (const row of this.#touched) {
+      if (row.delta === 0) continue
+      row.needs[this.#week] = row.oldNeed
+      row.cost = row.oldCost
+    }
+    this.total = this.#oldTotal
   }
 }
 
@@ -315,7 +334,7 @@ export function search(
       picks[i]![slot] = old
       days[i] = oldDay
       penalties[i] = oldPenalty
-      cost?.change(week, nextDay as PortionedDay, oldDay as PortionedDay)
+      cost?.undo()
       update(i, next, old)
     }
   }
