@@ -92,9 +92,26 @@ function totalsAt(recipes: readonly Recipe[], portions: number, scale: number, l
   return { kcal: dayKcal, protein: dayProtein }
 }
 
+/** Calories of one portion of a recipe at its own size, which only depends on the number of portions. */
+const baseCache = new WeakMap<Part[], Map<number, number>>()
+function baseKcalOf(recipe: Recipe, portions: number, lookup: Catalog['ingredient']): number {
+  const parts = partsOf(recipe, lookup)
+  let byPortions = baseCache.get(parts)
+  if (!byPortions) baseCache.set(parts, (byPortions = new Map()))
+  let kcal = byPortions.get(portions)
+  if (kcal === undefined) {
+    kcal = 0
+    for (const part of parts) kcal += part.product.kcal * (batchGrams(part, portions, 1) / portions / 100)
+    byPortions.set(portions, kcal)
+  }
+  return kcal
+}
+
 /** Whole pieces make calories jump, so the scale is corrected a few times and the closest result is kept. */
 function bestScale(recipes: readonly Recipe[], portions: number, kcal: number, lookup: Catalog['ingredient']): number {
-  const baseKcal = totalsAt(recipes, portions, 1, lookup, false).kcal
+  // The same sum as `totalsAt(recipes, portions, 1, …).kcal`, in the same order.
+  let baseKcal = 0
+  for (const recipe of recipes) baseKcal += baseKcalOf(recipe, portions, lookup)
   const clamp = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
   let scale = clamp(kcal / baseKcal)
   let best = 1
