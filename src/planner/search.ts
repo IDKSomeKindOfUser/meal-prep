@@ -28,6 +28,8 @@ interface CostRow {
   /** `usable` is 0 for products never bought, such as water. */
   usable: number
   min: number
+  /** Grams at home before the first week. */
+  home: number
   price: number
   cost: number
   /** Change of the current `change` call; `mark` tells which call it belongs to. */
@@ -48,14 +50,17 @@ class Cost {
   #mark = 0
   #week = 0
   #oldTotal = 0
-  constructor(private catalog: Catalog, private weeks: number) {}
+  /** Rows of products that are at home. */
+  #homeRows: CostRow[] = []
+  constructor(private catalog: Catalog, private weeks: number, private home: Record<string, number> = {}) {}
 
   #row(id: string): CostRow {
     let row = this.#rows.get(id)
     if (!row) {
       const unit = buyingUnit(this.catalog.ingredient(id), this.catalog.price)
-      row = { needs: new Float64Array(this.weeks), usable: unit?.usable ?? 0, min: unit?.min ?? 1, price: unit?.cost ?? 0, cost: 0, delta: 0, mark: 0, oldNeed: 0, oldCost: 0 }
+      row = { needs: new Float64Array(this.weeks), usable: unit?.usable ?? 0, min: unit?.min ?? 1, home: this.home[id] ?? 0, price: unit?.cost ?? 0, cost: 0, delta: 0, mark: 0, oldNeed: 0, oldCost: 0 }
       this.#rows.set(id, row)
+      if (row.home > 0) this.#homeRows.push(row)
     }
     return row
   }
@@ -89,10 +94,21 @@ class Cost {
       row.oldCost = row.cost
       row.needs[week]! += row.delta
       if (row.usable === 0) continue
-      const cost = unitsTotal(row.needs, row.usable, row.min) * row.price
+      const cost = unitsTotal(row.needs, row.usable, row.min, row.home) * row.price
       this.total += cost - row.cost
       row.cost = cost
     }
+  }
+
+  /** How much of what is at home the menu uses: 1 for every product used up. */
+  homeUsed(): number {
+    let used = 0
+    for (const row of this.#homeRows) {
+      let need = 0
+      for (let w = 0; w < row.needs.length; w++) need += row.needs[w]!
+      used += Math.min(1, need / row.home)
+    }
+    return used
   }
 
   /** Takes back the last `change` exactly, without recounting. */
@@ -107,8 +123,8 @@ class Cost {
 }
 
 /** The sum of `unitsPerWeek` without building the array. */
-function unitsTotal(needs: Float64Array, unitGrams: number, min: number): number {
-  let left = 0
+function unitsTotal(needs: Float64Array, unitGrams: number, min: number, home: number): number {
+  let left = home
   let total = 0
   for (let w = 0; w < needs.length; w++) {
     const need = needs[w]!
@@ -230,6 +246,9 @@ export interface Found {
 /** A cooking left exactly as in the previous menu: a rebuild should change every one of them. */
 const SAME_AS_BEFORE = 30
 
+/** How much using up one product from home is worth; like a wish, it does not break the norm or the budget. */
+const USE_HOME = 3
+
 /** How strongly the seed's random liking of dishes can outweigh comfort; small next to the norm and the budget. */
 const TASTE = 2
 
@@ -253,13 +272,14 @@ export function search(
   const size = (row: readonly Recipe[], i: number) =>
     portionDay(row, schedule[i]!.days, settings.kcal, catalog.ingredient, settings.people)
   const costOf = (all: readonly PortionedDay[]) => {
-    const cost = new Cost(catalog, settings.weeks)
+    const cost = new Cost(catalog, settings.weeks, settings.home)
     all.forEach((d, i) => cost.change(schedule[i]!.week, null, d))
     return cost
   }
-  // Without a budget the balanced score ignores money: the search sizes only calories and protein,
+  const atHome = Object.values(settings.home ?? {}).some((grams) => grams > 0)
+  // Without a budget and products at home the balanced score ignores money: the search sizes only calories and protein,
   // and the cost is counted once, for the menu found. Otherwise `days` holds whole days for `Cost`.
-  const tracked = goal === 'cheapest' || settings.budget !== null
+  const tracked = goal === 'cheapest' || settings.budget !== null || atHome
   const measure: (row: readonly Recipe[], i: number) => DayTotals = tracked ? size
     : (row, i) => portionTotals(row, schedule[i]!.days, settings.kcal, catalog.ingredient, settings.people)
   const days = picks.map(measure)
@@ -294,7 +314,8 @@ export function search(
     const { budget } = settings
     const over = budget !== null && cost!.total > budget ? 20 + (50 * (cost!.total - budget)) / budget : 0
     const liking = tastes.reduce((a, b) => a + b, 0) / picks.length
-    return daily + repeat + over + (comfort ? comfort.value(picks.length) : comfortPenalty(picks, schedule, settings)) + liking
+    const home = atHome ? (USE_HOME * cost!.homeUsed()) / picks.length : 0
+    return daily + repeat + over - home + (comfort ? comfort.value(picks.length) : comfortPenalty(picks, schedule, settings)) + liking
   }
 
   let current = score()

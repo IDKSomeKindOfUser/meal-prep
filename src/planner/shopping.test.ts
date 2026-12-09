@@ -59,3 +59,18 @@ test('water is not bought, sections add up to the total', () => {
   expect(list.weeks[0]!.storeCost + list.weeks[0]!.marketCost).toBeCloseTo(680)
   expect(list.total).toBeCloseTo(680)
 })
+
+const buyWith = (home: Record<string, number>, ...weeks: Record<string, number>[]) =>
+  shoppingList(weeks.map((w) => new Map(Object.entries(w))), catalog, home)
+test('what is at home is not bought', () => {
+  expect(buyWith({ apple: 500 }, { apple: 1040 }).weeks[0]!.store[0]).toMatchObject({ need: 1040, units: 3 })
+  expect(buyWith({ lemon: 500 }, { lemon: 800 }).weeks[0]!.store[0]).toMatchObject({ need: 800, grams: 300 })
+  expect(buyWith({ rice: 900 }, { rice: 800 }).total).toBe(0)
+})
+test('a pack is bought when home is short by a little', () => {
+  expect(buyWith({ rice: 500 }, { rice: 501 }).weeks[0]!.store[0]).toMatchObject({ units: 1, grams: 800 })
+})
+test('what is at home lasts into the next weeks', () => {
+  const list = buyWith({ rice: 700 }, { rice: 400 }, { rice: 400 })
+  expect(list.weeks.map((w) => w.store[0]?.units ?? 0)).toEqual([0, 1])
+})

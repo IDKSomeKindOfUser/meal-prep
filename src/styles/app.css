@@ -421,6 +421,10 @@ textarea { min-height: 144px; padding-block: var(--space-3); resize: vertical; }
   .rows li { grid-template-columns: minmax(0, 1fr) 3.8em 44px; }
   .rows select { grid-column: 1 / -1; }
 }
+.rows.home li { grid-template-columns: minmax(0, 1fr) 80px 3.8em 44px; }
+.rows.home .hint { display: block; margin: 0; }
+.add-home { display: flex; gap: var(--space-3); align-items: end; }
+.add-home .field { flex: 1; min-width: 0; }
 .own .textbtn, .group .textbtn, .build .textbtn, .product .textbtn, .own + .textbtn { margin-right: var(--space-2); }
 .textbtn:disabled { color: var(--muted); background: color-mix(in oklab, var(--muted) 12%, transparent); cursor: progress; }
 .product {

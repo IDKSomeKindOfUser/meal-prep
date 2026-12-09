@@ -6,6 +6,8 @@ import { blocks } from './planner/schedule'
 import { readForm, type Form } from './app/form'
 import { answersFrom, applyToForm, applyToSettings, canDropMilk } from './app/questions'
 import { RebuildDialog } from './app/RebuildDialog'
+import { HomeDialog } from './app/HomeDialog'
+import { leftovers } from './app/leftovers'
 import { makeCatalog } from './app/catalog'
 import { useCloud } from './app/cloud'
 import { EMPTY_RECIPE, recipeDraft, unfitDishes, type OwnProduct } from './app/own'
@@ -68,6 +70,8 @@ export function App() {
   /** `previous` is the menu to bring back, `after` the menu it was replaced with. */
   const [message, setMessage] = useState<{ text: string; previous: SavedPlan | null; keepChecked?: boolean; after?: string; form?: Form } | null>(null)
   const [asking, setAsking] = useState(false)
+  /** A rebuild that waits for the user to confirm what is left at home. */
+  const [home, setHome] = useState<{ left: Record<string, number>; settings: Settings; first: string; form?: Form } | null>(null)
   /** Loads the new version of the app. */
   const [update, setUpdate] = useState<(() => void) | null>(null)
   const [unsaved, setUnsaved] = useState(false)
@@ -131,7 +135,7 @@ export function App() {
   const ownCook = schedule.find((b) => day >= b.firstDay && day < b.firstDay + b.days)?.cookDay
   const rebuildCookDay = place?.state !== 'ended' && schedule.some((b) => b.cookDay !== ownCook) ? ownCook : undefined
   const read = readForm(form)
-  const changed = plan !== null && read.ok && JSON.stringify(read.settings) !== JSON.stringify(plan.settings)
+  const changed = plan !== null && read.ok && JSON.stringify(read.settings) !== JSON.stringify({ ...plan.settings, home: undefined })
   const shownPlan = useMemo(() => planKey(plan), [plan])
   useEffect(() => {
     if (!message) return
@@ -158,7 +162,7 @@ export function App() {
     try {
       const answer = await buildMenu({ settings, seed, prices: state.prices, own: state.own, previous: plan?.menu, onlyCookDay })
       if (answer.ok) {
-        const next: SavedPlan = { settings, menu: answer.menu, seed, start: first }
+        const next: SavedPlan = { settings, menu: answer.menu, seed, start: first, built: onlyCookDay === undefined ? today : plan?.built }
         transition(() => setState((s) => ({ ...s, form: form ?? s.form, plan: next })))
         // The new menu is known now, so the check for later changes does not take the old one for it.
         setMessage({ text: onlyCookDay === undefined ? 'Меню собрано.' : 'Готовка собрана заново.', previous: plan, after: planKey(next), ...(form && { form: state.form }) })
@@ -176,6 +180,13 @@ export function App() {
     } finally {
       setBusy(false)
     }
+  }
+
+  /** Before the whole menu is rebuilt, shows what should be left at home. */
+  function rebuild({ home: _, ...settings }: Settings, first: string, form?: Form) {
+    const left = plan && report ? leftovers(plan, report, catalog, today) : {}
+    if (Object.keys(left).length > 0) setHome({ left, settings, first, ...(form && { form }) })
+    else void build(settings, first, form)
   }
 
   function replace(block: number, slot: Slot, recipeId: string) {
@@ -264,7 +275,7 @@ export function App() {
           <div>
           {screen === 'settings' ? (
             <Suspense fallback={null}><SettingsScreen form={form} own={state.own} onForm={(f) => { setMissing([]); setState((s) => ({ ...s, form: f })) }} start={start} changed={changed}
-              busy={busy} missing={missing} onBuild={build} cloud={cloud} unsent={pending(state)} wizard={plan === null}
+              busy={busy} missing={missing} onBuild={rebuild} cloud={cloud} unsent={pending(state)} wizard={plan === null}
               menuStart={plan?.start} onShift={(days) => { setChosenDay(null); setState((s) => s.plan ? { ...s, plan: { ...s.plan, start: addDays(s.plan.start, days) } } : s) }} /></Suspense>
           ) : route.screen === 'prices' ? (
             <Suspense fallback={null}><PricesScreen overrides={state.prices} onChange={(prices) => setState((s) => ({ ...s, prices }))} /></Suspense>
@@ -331,7 +342,21 @@ export function App() {
             <RebuildDialog budget={plan.settings.budget !== null}
               milk={plan.settings.allergens.includes('milk') ? 'banned' : canDropMilk(plan.settings, catalog) ? 'ok' : 'impossible'} onClose={() => setAsking(false)}
               cookDay={rebuildCookDay === undefined ? undefined : addDays(plan.start, rebuildCookDay)}
-              onBuild={(answers) => void build(applyToSettings(plan.settings, answers, rebuildCookDay), start, applyToForm(state.form, answers, rebuildCookDay), rebuildCookDay)} />
+              onBuild={(answers) => {
+                const settings = applyToSettings(plan.settings, answers, rebuildCookDay)
+                const form = applyToForm(state.form, answers, rebuildCookDay)
+                if (rebuildCookDay === undefined) rebuild(settings, start, form)
+                else void build(settings, start, form, rebuildCookDay)
+              }} />
+          )}
+          {home && !asking && (
+            <HomeDialog left={home.left} catalog={catalog} own={state.own}
+              onClose={() => {
+                setHome(null)
+                // The button that led here may be gone together with its dialog.
+                if (document.activeElement === document.body) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
+              }}
+              onBuild={(left) => void build({ ...home.settings, ...(Object.keys(left).length > 0 && { home: left }) }, home.first, home.form)} />
           )}
           </div>
           {screen === 'settings' ? <SettingsSide plan={plan} />

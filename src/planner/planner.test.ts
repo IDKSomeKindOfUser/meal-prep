@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { ALLERGENS } from '../data/types'
 import { ingredients, recipeAllergens, recipeLactose, recipes } from '../data'
-import { alternatives, defaultCatalog as catalog, describeMenu, planMenu, replaceDish, type Plan } from './index'
+import { alternatives, defaultCatalog as catalog, describeMenu, planMenu, replaceDish, type Menu, type Plan } from './index'
 import { dishFamily } from './search'
 import { kindsOf } from './prefer'
 import { NO_LIMITS, SLOTS, TOOLS, type Settings } from './types'
@@ -275,4 +275,32 @@ test('cooking and shopping grow with the number of people, the per-person norm s
   expect(two.days[0]!.kcal).toBeCloseTo(one.days[0]!.kcal)
   expect(two.cookings[0]!.dishes[0]!.portions).toBe(one.cookings[0]!.dishes[0]!.portions * 2)
   expect(two.shopping.total).toBeGreaterThan(one.shopping.total * 1.5)
+})
+
+describe('what is at home', () => {
+  const uses = (menu: Menu, id: string) =>
+    menu.reduce((n, row) => n + SLOTS.filter((s) => catalog.recipes.find((r) => r.id === row[s])!.ingredients.some((i) => i.id === id)).length, 0)
+  const total = (over: Partial<Settings>, id: string) =>
+    [1, 2, 3, 4, 5, 6].reduce((n, seed) => n + uses(plan(over, seed).menu, id), 0)
+
+  test('its products are cooked more often, without a budget too', () => {
+    expect(total({ home: { pink: 600 } }, 'pink')).toBeGreaterThan(total({}, 'pink'))
+  })
+  test('it makes the bill smaller', () => {
+    const { menu } = plan({}, 1)
+    const bought = describeMenu(menu, usual, catalog).shopping.weeks[0]!
+    const { id, grams } = [...bought.market, ...bought.store][0]!
+    const total = (home?: Record<string, number>) => describeMenu(menu, { ...usual, home }, catalog).shopping.total
+    expect(total({ [id]: grams })).toBeLessThan(total())
+  })
+  test('an empty home gives the same menu as none', () => {
+    expect(plan({ home: {} }, 3).menu).toEqual(plan({}, 3).menu)
+  })
+  test('the budget counts it: the menu found stays inside', () => {
+    const made = plan({ budget: 3500, home: { chicken: 2000, rice: 800, egg: 550 } }, 2)
+    expect(made.report.shopping.total).toBeLessThanOrEqual(3500 + 5)
+  })
+  test('a product that no longer exists is ignored', () => {
+    expect(plan({ home: { gone: 500 } }, 1).menu).toHaveLength(2)
+  })
 })

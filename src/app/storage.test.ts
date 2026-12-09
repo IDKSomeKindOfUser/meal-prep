@@ -29,6 +29,13 @@ describe('parseState', () => {
     expect(parseState(JSON.stringify(own))).toEqual(own)
     expect(parseState(JSON.stringify({ ...own, prices: { rice: { price: 'a' }, zzz: { price: 1, grams: 1 } } })).prices).toEqual({})
   })
+  it('restores products at home and drops broken ones', () => {
+    const withHome = (home: unknown) => ({ ...state, plan: { ...state.plan!, built: '2026-11-25', settings: { ...state.plan!.settings, home } } })
+    expect(parseState(JSON.stringify(withHome({ rice: 400 })))).toEqual(withHome({ rice: 400 }))
+    expect(parseState(JSON.stringify(withHome({ rice: 400, gone: 100, oats: 'a', buckwheat: -5 }))).plan!.settings.home).toEqual({ rice: 400 })
+    for (const broken of [{}, { gone: 1 }, 'rice', null, [1]]) expect(parseState(JSON.stringify(withHome(broken))).plan!.settings).not.toHaveProperty('home')
+    expect(parseState(JSON.stringify({ ...state, plan: { ...state.plan!, built: 5 } })).plan).not.toHaveProperty('built')
+  })
   it('starts empty without data or with broken data', () => {
     for (const text of [null, '', '{', 'null', '[]', '5', '{"version":99}']) expect(parseState(text)).toEqual(EMPTY_STATE)
   })

@@ -56,6 +56,11 @@ describe('two devices', () => {
     const two = await sync(EMPTY_STATE)
     expect(JSON.stringify([two.form, two.plan, two.prices])).toBe(JSON.stringify([form, plan, price(99)]))
   })
+  it('products left at home come along with the menu', async () => {
+    const home = { rice: 400, egg: 1210 }
+    await sync(edit(EMPTY_STATE, { form, plan: { ...plan, built: '2026-11-25', settings: { ...plan.settings, home } } }, 1000))
+    expect((await sync(EMPTY_STATE)).plan).toMatchObject({ built: '2026-11-25', settings: { home } })
+  })
   it('the newer edit wins, whichever was sent last', async () => {
     let one = await sync(edit(EMPTY_STATE, { prices: price(1) }, 1000))
     let two = await sync(EMPTY_STATE)

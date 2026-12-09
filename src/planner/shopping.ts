@@ -43,9 +43,12 @@ export function buyingUnit(
   return { unit, grams, usable: found.pack?.usable ?? grams, min, cost: found.pack?.price ?? (found.perKg * grams) / 1000 }
 }
 
-/** Units to buy each week; what is left over is used in the following weeks. A purchase has at least `min` units. */
-export function unitsPerWeek(needs: ArrayLike<number>, unitGrams: number, min = 1): number[] {
-  let left = 0
+/**
+ * Units to buy each week; what is left over is used in the following weeks. A purchase has at least `min` units.
+ * `home`: grams there before the first week.
+ */
+export function unitsPerWeek(needs: ArrayLike<number>, unitGrams: number, min = 1, home = 0): number[] {
+  let left = home
   return Array.from(needs, (need) => {
     let units = Math.max(0, Math.ceil((need - left) / unitGrams - 1e-9))
     if (units > 0) units = Math.max(units, min)
@@ -54,14 +57,16 @@ export function unitsPerWeek(needs: ArrayLike<number>, unitGrams: number, min = 
   })
 }
 
-export function shoppingList(needs: readonly ReadonlyMap<string, number>[], catalog: Catalog): ShoppingList {
+export function shoppingList(
+  needs: readonly ReadonlyMap<string, number>[], catalog: Catalog, home: Record<string, number> = {},
+): ShoppingList {
   const weeks: ShoppingWeek[] = needs.map(() => ({ market: [], store: [], marketCost: 0, storeCost: 0 }))
   for (const id of new Set(needs.flatMap((w) => [...w.keys()]))) {
     const product = catalog.ingredient(id)
     const buying = buyingUnit(product, catalog.price)
     if (!buying) continue
     const perWeek = needs.map((w) => w.get(id) ?? 0)
-    unitsPerWeek(perWeek, buying.usable, buying.min).forEach((units, i) => {
+    unitsPerWeek(perWeek, buying.usable, buying.min, home[id]).forEach((units, i) => {
       if (units === 0) return
       const week = weeks[i]!
       // Строку чека округляем до рубля, итоги суммируют уже округлённое: на экране всё сходится.

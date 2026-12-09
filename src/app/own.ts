@@ -67,7 +67,7 @@ export type Errors = Record<string, string>
 export type Read<T> = { ok: true; value: T } | { ok: false; errors: Errors }
 
 const NAME_LIMIT = 100
-function number(text: string, min: number, max: number): number | null {
+export function number(text: string, min: number, max: number): number | null {
   const clean = text.replace(/\s/g, '').replace(',', '.')
   if (!/^\d+(\.\d+)?$/.test(clean)) return null
   const value = Number(clean)

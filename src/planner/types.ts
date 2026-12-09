@@ -44,6 +44,8 @@ export interface Settings extends Limits {
   prefer?: Prefer
   /** Wishes of a single cooking (by its day) asked when only that cooking was rebuilt; they win over `prefer` there. */
   preferAt?: Record<number, Prefer>
+  /** Grams of products left at home when the menu was built, by product; they are used before buying. */
+  home?: Record<string, number>
 }
 
 export const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const

@@ -62,7 +62,7 @@ export function describeMenu(menu: Menu, settings: Settings, catalog: Catalog): 
     }
   }
 
-  const shopping = shoppingList(needs, catalog)
+  const shopping = shoppingList(needs, catalog, settings.home)
   const days = sized.flatMap(({ block, day }) => Array.from({ length: block.days }, () => day))
   const warnings: Warning[] = []
   if (days.some((d) => Math.abs(d.kcal / settings.kcal - 1) > KCAL_TOLERANCE)) warnings.push('kcal')

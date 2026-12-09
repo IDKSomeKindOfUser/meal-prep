@@ -22,7 +22,7 @@ export const checkKey = (week: number, id: string) => `${week}:${id}`
 
 /** Liquids are bought by volume: grams per millilitre. */
 const DENSITY: Record<string, number> = { milk: 1.03, kefir: 1.03, oil: 0.92, sesoil: 0.92, soy: 1.15, vinegar: 1 }
-const ORDER = ['Овощи', 'Фрукты', 'Мясо', 'Рыба и креветки', 'Яйца и молочное', 'Крупы и хлеб', 'Консервы', 'Бакалея и соусы']
+export const ORDER = ['Овощи', 'Фрукты', 'Мясо', 'Рыба и креветки', 'Яйца и молочное', 'Крупы и хлеб', 'Консервы', 'Бакалея и соусы']
 
 const trim = (n: number) => num(Math.round(n * 10) / 10)
 const weight = (g: number) => (g >= 1000 ? `${trim(g / 1000)} кг` : `${num(g)} г`)
@@ -44,7 +44,7 @@ function detail(item: ShoppingItem): string {
   if (pieces) parts.push(pieces)
   if (item.unit === 'pack') parts.push(count(item.units, 'пачка', 'пачки', 'пачек'))
   const need = Math.round(item.need)
-  if (Math.abs(item.grams - need) / Math.max(need, 1) > 0.05) parts.push(`по рецептам нужно ${num(need)} г`)
+  if (Math.abs(item.grams - need) / Math.max(need, 1) > 0.05) parts.push(`по рецептам нужно ${num(need)} г${item.grams < need ? ', остальное есть дома' : ''}`)
   return parts.join(', ')
 }
 
