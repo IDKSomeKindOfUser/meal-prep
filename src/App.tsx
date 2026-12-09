@@ -6,9 +6,11 @@ import { blocks } from './planner/schedule'
 import { readForm, type Form } from './app/form'
 import { answersFrom, applyToForm, applyToSettings, canDropMilk } from './app/questions'
 import { RebuildDialog } from './app/RebuildDialog'
+import { wishForm, wishSettings } from './app/wishes'
 import { HomeDialog } from './app/HomeDialog'
 import { leftovers } from './app/leftovers'
 import { makeCatalog } from './app/catalog'
+import { ingredients } from './data'
 import { useCloud } from './app/cloud'
 import { EMPTY_RECIPE, recipeDraft, unfitDishes, type OwnProduct } from './app/own'
 // Rarely opened screens load on demand, so the first visit downloads less.
@@ -189,11 +191,17 @@ export function App() {
     else void build(settings, first, form)
   }
 
-  function replace(block: number, slot: Slot, recipeId: string) {
+  /** Puts another dish on the menu and stays on the screen. */
+  function change(block: number, slot: Slot, recipeId: string) {
     if (!plan || busy) return
     // The latest plan: the cloud may have brought changes since this screen was drawn.
     setState((s) => s.plan ? { ...s, plan: { ...s.plan, edited: true, cooked: s.plan.cooked?.filter((k) => k !== cookedKey(block, slot)), menu: replaceDish(s.plan.menu, block, slot, recipeId, s.plan.settings, catalog) } } : s)
     setMessage({ text: 'Блюдо заменено, калории, белок и чек пересчитаны.', previous: plan, keepChecked: true })
+  }
+
+  function replace(block: number, slot: Slot, recipeId: string) {
+    if (!plan || busy) return
+    change(block, slot, recipeId)
     // Keeps "back" on the dish leading to the screen it was opened from.
     if (swapFromDish.current) history.back()
     else location.replace(dishHash(block, slot))
@@ -338,13 +346,13 @@ export function App() {
           ) : (
             <Today plan={plan} report={report} today={today} day={day} onDay={setChosenDay} busy={busy} onShuffle={() => setAsking(true)} />
           )}
-          {asking && plan && (
-            <RebuildDialog budget={plan.settings.budget !== null}
+          {asking && plan && report && (
+            <RebuildDialog products={[...ingredients.values(), ...state.own.products]} plan={plan} report={report} catalog={catalog} today={today} onSwap={change} budget={plan.settings.budget !== null}
               milk={plan.settings.allergens.includes('milk') ? 'banned' : canDropMilk(plan.settings, catalog) ? 'ok' : 'impossible'} onClose={() => setAsking(false)}
               cookDay={rebuildCookDay === undefined ? undefined : addDays(plan.start, rebuildCookDay)}
-              onBuild={(answers) => {
-                const settings = applyToSettings(plan.settings, answers, rebuildCookDay)
-                const form = applyToForm(state.form, answers, rebuildCookDay)
+              onBuild={(answers, extra) => {
+                const settings = wishSettings(applyToSettings(plan.settings, answers, rebuildCookDay), extra)
+                const form = wishForm(applyToForm(state.form, answers, rebuildCookDay), extra)
                 if (rebuildCookDay === undefined) rebuild(settings, start, form)
                 else void build(settings, start, form, rebuildCookDay)
               }} />

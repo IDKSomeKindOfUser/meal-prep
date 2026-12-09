@@ -209,6 +209,8 @@ section > .meals { padding-inline: 0; }
 .options li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
 .options h2 { margin: 0 0 var(--space-1); font-size: var(--text-m); overflow-wrap: break-word; hyphens: auto; }
 .options div { min-width: 0; }
+.product .options { padding: 0; }
+.options h4 { margin: 0 0 var(--space-1); font-size: var(--text-m); overflow-wrap: break-word; hyphens: auto; }
 .options p { color: var(--muted); font-size: var(--text-s); }
 .options .warn { margin: 0; color: var(--danger); }
 .options li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }

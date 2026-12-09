@@ -6,7 +6,7 @@ import { amountUnit, EMPTY_RECIPE, OWN_CATEGORY, type RecipeDraft } from './own'
 const UNITS = ['г', 'кг', 'мл', 'л', 'шт', 'ст.л.', 'ч.л.', 'стакан', 'зубчик', 'упаковка', 'по вкусу'] as const
 type Unit = (typeof UNITS)[number]
 
-const object = (properties: object) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
+export const object = (properties: object) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
 const text = { type: 'string' }
 
 /** The model only copies out names and amounts. Which products they are is decided here. */
@@ -41,7 +41,7 @@ function check(value: unknown): Answer {
   return a
 }
 
-const plain = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim()
+export const plain = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim()
 
 /** The first match wins, so near products stand before the plain ones. `null`: not in the catalog, though it sounds like a product that is. */
 const NAMES: [string | null, RegExp][] = [
@@ -74,7 +74,7 @@ const NAMES: [string | null, RegExp][] = [
 /** Words that do not change the product. */
 const HARMLESS = /^(фил\S*|грудк\S*|крупн\S*|свеж\S*|средн\S*|больш\S*|маленьк\S*|небольш\S*|мелк\S*|репчат\S*|белокочан\S*|болгарск\S*|сладк\S*|растительн\S*|подсолнечн\S*|куриц\S*|курин\S*|столов\S*|пшеничн\S*|длиннозерн\S*|замороженн\S*|очищенн\S*|отварн\S*|спел\S*|тверд\S*|тонк\S*|греческ\S*|хлопь\S*|лопатк\S*|вырезк\S*|белый|белого|собственн\S*|соку|банк\S*|кож\S*|кост\S*|без|или|для|из|во|на|в|с|и)$/
 
-function find(name: string, products: Ingredient[]): { id: string; sure: boolean } {
+export function find(name: string, products: Ingredient[]): { id: string; sure: boolean } {
   const wanted = plain(name)
   const own = products.find((p) => p.category === OWN_CATEGORY || p.id.startsWith('own-') ? plain(p.name) === wanted : false)
   if (own) return { id: own.id, sure: true }
