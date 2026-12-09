@@ -1,6 +1,6 @@
 import type { Allergen, Lactose } from '../data/types'
 import { dailyNorm, type Profile } from '../planner/norm'
-import type { Prefer } from '../planner/prefer'
+import { isWish, type Prefer } from '../planner/prefer'
 import { TOOLS, type CookTimes, type Settings } from '../planner/types'
 
 export const PEOPLE = [1, 2, 3, 4, 5, 6] as const
@@ -101,7 +101,7 @@ export function readForm(form: Form): { ok: true; settings: Settings } | { ok: f
       weeks: form.weeks, cookTimes: form.cookTimes,
       ...(form.people > 1 && { people: form.people }),
       maxMinutes: form.maxMinutes === '' ? null : Number(form.maxMinutes),
-      ...(form.prefer.meats.length + form.prefer.kinds.length > 0 && { prefer: form.prefer }),
+      ...(isWish(form.prefer) && { prefer: form.prefer }),
     },
   }
 }

@@ -2,14 +2,22 @@ import type { Recipe } from '../data/types'
 
 export const MEATS = ['chicken', 'turkey', 'beef', 'pork', 'fish', 'none'] as const
 export type Meat = (typeof MEATS)[number]
-export const KINDS = ['porridge', 'soup', 'pasta', 'rice', 'buckwheat', 'potato', 'legumes', 'wrap', 'bake'] as const
+export const KINDS = ['porridge', 'soup', 'pasta', 'rice', 'buckwheat', 'potato', 'legumes', 'wrap', 'bake', 'eggs', 'cottage'] as const
 export type Kind = (typeof KINDS)[number]
 
 /** Soft wishes: matching dishes are chosen more often, others stay possible. Empty lists mean no wish. */
 export interface Prefer {
   meats: Meat[]
   kinds: Kind[]
+  /** Dishes that are not wanted: chosen only when nothing else fits. */
+  avoid?: Kind[]
 }
+
+/** A copy without empty extras, so plans without them are saved as before. */
+export const copyPrefer = ({ meats, kinds, avoid }: Prefer): Prefer =>
+  ({ meats: [...meats], kinds: [...kinds], ...(avoid?.length && { avoid: [...avoid] }) })
+
+export const isWish = ({ meats, kinds, avoid }: Prefer): boolean => meats.length + kinds.length + (avoid?.length ?? 0) > 0
 
 const MEAT_OF: Record<string, Meat> = {
   chicken: 'chicken', thigh: 'chicken', turkey: 'turkey',
@@ -35,18 +43,24 @@ const KIND_BY_INGREDIENT: [Kind, string[]][] = [
   ['potato', ['potato']],
   ['legumes', ['lentr', 'lentg', 'beans', 'chickpea']],
   ['wrap', ['lavash', 'tortilla']],
+  ['cottage', ['cottage']],
 ]
+/** Grams in a portion, about two eggs: less only binds a dough. */
+const EGG_DISH = 100
 
 export function kindsOf(recipe: Recipe): Kind[] {
   const ids = new Set(recipe.ingredients.map((i) => i.id))
   return [
     ...KIND_BY_NAME.filter(([, name]) => name.test(recipe.name)).map(([kind]) => kind),
     ...KIND_BY_INGREDIENT.filter(([, list]) => list.some((id) => ids.has(id))).map(([kind]) => kind),
+    ...(recipe.ingredients.some((i) => i.id === 'egg' && i.grams >= EGG_DISH) ? ['eggs' as const] : []),
   ]
 }
 
 /** How much a matching dish is preferred; enough to tip the choice, not to break the norm or the budget. */
 const BONUS = 3
+/** An unwanted dish gives way to any other, but not at the price of an empty menu. */
+const PENALTY = 12
 
 /**
  * The wishes that count for one cooking: its own when it was rebuilt alone, otherwise the common ones.
@@ -60,13 +74,14 @@ export function wishesFor(
 
 /** A score the search subtracts: higher for dishes that match the wishes. */
 export function preference(prefer: Prefer | undefined): (recipe: Recipe) => number {
-  if (!prefer || (prefer.meats.length === 0 && prefer.kinds.length === 0)) return () => 0
+  if (!prefer || !isWish(prefer)) return () => 0
   const cache = new Map<string, number>()
   return (r) => {
     let value = cache.get(r.id)
     if (value === undefined) {
       value = (meatsOf(r).some((m) => prefer.meats.includes(m)) ? BONUS : 0)
         + (kindsOf(r).some((k) => prefer.kinds.includes(k)) ? BONUS : 0)
+        - (kindsOf(r).some((k) => prefer.avoid?.includes(k)) ? PENALTY : 0)
       cache.set(r.id, value)
     }
     return value

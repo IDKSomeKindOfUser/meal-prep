@@ -54,6 +54,14 @@ describe('wishes before a rebuild', () => {
     const prefer: Prefer = { meats: [], kinds: ['pasta'] }
     expect(count(dishes({ prefer }), pasta)).toBeGreaterThan(count(dishes({}), pasta) * 1.5)
   })
+  test('eggs come more often, porridge almost never', () => {
+    const porridge = (r: (typeof recipes)[number]) => kindsOf(r).includes('porridge')
+    const eggs = (r: (typeof recipes)[number]) => kindsOf(r).includes('eggs')
+    const wished = dishes({ prefer: { meats: [], kinds: ['eggs'], avoid: ['porridge'] } }), before = dishes({})
+    expect(count(before, porridge)).toBeGreaterThan(0)
+    expect(count(wished, porridge)).toBe(0)
+    expect(count(wished, eggs)).toBeGreaterThan(count(before, eggs) * 1.2)
+  })
   test('wishes do not break the norm', () => {
     const result = planMenu({ ...usual, prefer: { meats: ['fish'], kinds: ['soup'] } }, catalog, 1)
     if (!result.ok) throw new Error('no menu')

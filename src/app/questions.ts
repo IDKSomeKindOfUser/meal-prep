@@ -1,4 +1,4 @@
-import type { Prefer } from '../planner/prefer'
+import { copyPrefer, isWish, type Prefer } from '../planner/prefer'
 import { violations } from '../planner/constraints'
 import type { Catalog, Settings } from '../planner/types'
 import type { Form } from './form'
@@ -13,12 +13,12 @@ export interface Answers extends Prefer {
 export const SIMPLE_MINUTES = 30
 
 export function answersFrom(prefer: Prefer | undefined): Answers {
-  return { meats: [...(prefer?.meats ?? [])], kinds: [...(prefer?.kinds ?? [])], effort: 'keep', dairy: 'keep' }
+  return { ...copyPrefer(prefer ?? { meats: [], kinds: [] }), effort: 'keep', dairy: 'keep' }
 }
 
 /** `undefined` when there is no wish, so plans without wishes stay as they were saved. */
 export function preferOf(a: Prefer): Prefer | undefined {
-  return a.meats.length === 0 && a.kinds.length === 0 ? undefined : { meats: [...a.meats], kinds: [...a.kinds] }
+  return isWish(a) ? copyPrefer(a) : undefined
 }
 
 const minutes = (a: Answers, now: number | null) => (a.effort === 'simple' ? SIMPLE_MINUTES : a.effort === 'any' ? null : now)
@@ -32,7 +32,7 @@ const allergens = <T extends string>(a: Answers, now: T[]) =>
 export function applyToSettings(settings: Settings, a: Answers, cookDay?: number): Settings {
   const common = { maxMinutes: minutes(a, settings.maxMinutes), allergens: allergens(a, settings.allergens) }
   if (cookDay !== undefined)
-    return { ...settings, ...common, preferAt: { ...settings.preferAt, [cookDay]: { meats: [...a.meats], kinds: [...a.kinds] } } }
+    return { ...settings, ...common, preferAt: { ...settings.preferAt, [cookDay]: copyPrefer(a) } }
   const { prefer: _, preferAt: __, ...rest } = settings
   const prefer = preferOf(a)
   return { ...rest, ...common, ...(prefer && { prefer }) }
@@ -43,7 +43,7 @@ export function applyToForm(form: Form, a: Answers, cookDay?: number): Form {
   const next = minutes(a, now)
   return {
     ...form, maxMinutes: next === null ? '' : String(next), allergens: allergens(a, form.allergens),
-    ...(cookDay === undefined && { prefer: { meats: [...a.meats], kinds: [...a.kinds] } }),
+    ...(cookDay === undefined && { prefer: copyPrefer(a) }),
   }
 }
 

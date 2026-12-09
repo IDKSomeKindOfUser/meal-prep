@@ -7,7 +7,7 @@ import { violations } from '../planner/constraints'
 import { meatsOf } from '../planner/prefer'
 import { NO_LIMITS, SLOTS, type Settings } from '../planner/types'
 import { EMPTY_FORM } from './form'
-import { readWish, swapOptions, wishForm, wishSettings, type Wish } from './wishes'
+import { readWish, swapOptions, WISH_TASK, wishForm, wishSettings, type Wish } from './wishes'
 
 const products = [...ingredients.values()]
 const answer = { like: [], without: [], budget: 0, minutes: 0, day: '', meal: '' }
@@ -30,6 +30,19 @@ describe('a wish about the menu', () => {
   it.each([
     ['empty', {}], ['a wrong shape', { like: 'рыба' }], ['an unknown day', { day: 'вчера', meal: 'ужин' }],
   ])('%s is asked again', (_, over) => expect(() => read(over)).toThrow('Не понял'))
+  it('hears about eggs and about dishes that are not wanted', () =>
+    expect(read({ like: ['яйца'], without: ['каши'] }, 'Хочу побольше яиц, не хочу каши')).toMatchObject({ like: { meats: [], kinds: ['eggs'], avoid: ['porridge'] }, excluded: [], unknown: [] }))
+  it('tells about a liked food it does not know', () =>
+    expect(read({ like: ['грибы', 'суши'] }, 'побольше грибов').unknown).toEqual(['грибы']))
+  it('understands a word the model has misspelt', () => {
+    expect(read({ like: ['говейну'] }, 'Надоела курица, хочу говядину').like.meats).toEqual(['beef'])
+    expect(read({ without: ['луки', 'чеснок'] }, 'без лука и чеснока').excluded).toEqual(['onion', 'garlic'])
+    expect(read({ without: ['груши'] }, 'без груш, с грудкой')).toMatchObject({ excluded: [], unknown: ['груши'] })
+  })
+  it('does not take speed for a food', () =>
+    expect(read({ like: ['побыстрее', 'попроще'], minutes: 30 }, 'побыстрее и попроще').unknown).toEqual([]))
+  it('limits the lists, so that the model cannot loop', () =>
+    expect(WISH_TASK.schema).toMatchObject({ properties: { like: { maxItems: 8 }, without: { maxItems: 8 } } }))
   it('never likes what it forbids', () => expect(read({ like: ['рыба', 'курица'], without: ['рыба'] }).like.meats).toEqual(['chicken']))
   it('bans the allergen as a whole only when the phrase is about an allergy', () => {
     expect(read({ without: ['рыба'] }, 'на этой неделе без рыбы')).toMatchObject({ allergens: [], excluded: ['salmon', 'pink', 'salmsalt'] })

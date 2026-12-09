@@ -8,24 +8,32 @@ import { addDays, dayOfPlan, weekday } from './dates'
 import type { Form } from './form'
 import { find, object, plain } from './fromText'
 
-const LIKES: Record<string, { meat: Meat } | { kind: Kind }> = {
-  курица: { meat: 'chicken' }, индейка: { meat: 'turkey' }, говядина: { meat: 'beef' }, свинина: { meat: 'pork' }, рыба: { meat: 'fish' }, 'без мяса': { meat: 'none' },
-  каши: { kind: 'porridge' }, супы: { kind: 'soup' }, паста: { kind: 'pasta' }, рис: { kind: 'rice' }, гречка: { kind: 'buckwheat' },
-  картошка: { kind: 'potato' }, бобовые: { kind: 'legumes' }, лаваш: { kind: 'wrap' }, запеканки: { kind: 'bake' },
-}
+/** What a liked or an unwanted dish is, in the words of the user. */
+const LIKES: [RegExp, { meat: Meat } | { kind: Kind }][] = [
+  [/без мяс|вегетар/, { meat: 'none' }],
+  [/кур(иц|ин|оч)/, { meat: 'chicken' }], [/индей|индюш/, { meat: 'turkey' }], [/говя/, { meat: 'beef' }], [/свин/, { meat: 'pork' }],
+  [/рыб|лосос|семг|форел|горбуш|кревет|морепрод/, { meat: 'fish' }],
+  [/(^| )каш|овсян|манк/, { kind: 'porridge' }], [/(^| )суп|борщ|лагман|харчо/, { kind: 'soup' }], [/(^| )паст|макарон|лапш|спагет/, { kind: 'pasta' }],
+  [/(^| )рис/, { kind: 'rice' }], [/греч/, { kind: 'buckwheat' }], [/картоф|картош|пюре/, { kind: 'potato' }], [/бобов|чечев|фасол|(^| )нут/, { kind: 'legumes' }],
+  [/лаваш|тортил|шаурм/, { kind: 'wrap' }], [/запекан|выпечк/, { kind: 'bake' }],
+  [/яйц|яиц|яичн|омлет/, { kind: 'eggs' }], [/творо|сырник/, { kind: 'cottage' }],
+]
+const likeFor = (name: string) => LIKES.find(([pattern]) => pattern.test(plain(name)))?.[1]
+/** Items in a list of the model: with nothing to stop it, it may repeat one word till the answer is cut off. */
+const MAX_ITEMS = 8
 const WEEK = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье']
 const NEAR = ['сегодня', 'завтра', 'послезавтра']
 const DAYS = ['', ...NEAR, ...WEEK]
 const MEALS: Record<string, Slot | null> = { '': null, завтрак: 'breakfast', обед: 'lunch', ужин: 'dinner', перекус: 'snack' }
 
-const list = (items: object) => ({ type: 'array', items })
+const list = (items: object) => ({ type: 'array', items, maxItems: MAX_ITEMS })
 const text = { type: 'string' }
 
 /** The model only sorts the words of the phrase. What they mean, and what is allowed, is decided here. */
 export const WISH_TASK: Task = {
   id: 'wish',
   system: `Ты разбираешь пожелание к меню на неделю. Ответ: только JSON {"like", "without", "budget", "minutes", "day", "meal"}.
-like: чего хотят поесть, только слова из списка: ${Object.keys(LIKES).join(', ')}. Ничего подходящего нет: [].
+like: еда, которую хотят или которой надо побольше. Каждая отдельно, в именительном падеже. Не сказано: [].
 without: чего быть не должно: продукты, техника, острое, аллергены. Каждое отдельно, в именительном падеже. Надоело, не хочу, сломалась: тоже сюда.
 budget: сколько рублей можно потратить, 0 если не сказано.
 minutes: сколько минут готовить самое большее. "Попроще", "побыстрее": 30. Не сказано: 0.
@@ -35,10 +43,12 @@ day и meal: день и приём пищи, только если их наз�
 {"like":["супы","курица"],"without":["свинина","духовка"],"budget":5000,"minutes":0,"day":"","meal":""}
 Пример. "Поменяй обед в пятницу на что-нибудь с гречкой, у меня аллергия на орехи"
 {"like":["гречка"],"without":["орехи"],"budget":0,"minutes":0,"day":"пятница","meal":"обед"}
+Пример. "Хочу побольше макарон, не хочу супы"
+{"like":["макароны"],"without":["супы"],"budget":0,"minutes":0,"day":"","meal":""}
 Пример. "Как дела?"
 {"like":[],"without":[],"budget":0,"minutes":0,"day":"","meal":""}`,
   schema: object({
-    like: list({ enum: Object.keys(LIKES) }),
+    like: list(text),
     without: list(text),
     budget: { type: 'integer' },
     minutes: { type: 'integer' },
@@ -139,12 +149,20 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
   const said = plain(phrase)
   const allergy = ALLERGY.test(phrase.toLowerCase())
   const allergens = new Set<Allergen>(), excluded = new Set<string>(), tools = new Set<string>(), unknown: string[] = []
-  const meats = new Set<Meat>(), kinds = new Set<Kind>()
+  const meats = new Set<Meat>(), kinds = new Set<Kind>(), avoid = new Set<Kind>()
   let mild = false, noLactose = false
-  for (const word of a.like) {
-    const like = LIKES[word]
+  /** The model may misspell a word: «говейну» for «говядину». The word of the phrase it stands for, if the model's own is not there. */
+  const respell = (name: string) => {
+    const word = plain(name)
+    if (word.length < 3 || said.includes(word.slice(0, 4))) return name
+    return said.split(' ').find((s) => s.slice(0, 3) === word.slice(0, 3)) ?? name
+  }
+  for (const answer of a.like) {
+    const word = likeFor(answer) ? answer : respell(answer)
+    const like = likeFor(word)
     if (like && 'meat' in like) meats.add(like.meat)
     else if (like) kinds.add(like.kind)
+    else if (word.trim() && !/быстр|прощ/.test(word) && said.includes(plain(word).slice(0, 4))) unknown.push(word.trim())
   }
   const banFor = (name: string) => BANS.find(([pattern]) => pattern.test(plain(name)))?.[1]
   function apply(ban: Ban) {
@@ -162,12 +180,17 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
     for (const one of [id, ...(sure ? always : []), ...(allergy ? allergic : [])]) excluded.add(one)
     return true
   }
-  for (const name of a.without) {
+  for (const answer of a.without) {
+    const name = banFor(answer) || likeFor(answer) || find(answer, products).id ? answer : respell(answer)
     const ban = banFor(name)
+    const kind = likeFor(name)
     if (ban) apply(ban)
+    else if (exclude(name)) continue
+    else if (!allergy && kind && 'kind' in kind) avoid.add(kind.kind)
     // The model makes words up; those are no wish of the user. With an allergy it is safer to tell.
-    else if (!exclude(name) && name.trim() && (allergy || said.includes(plain(name).slice(0, 4)))) unknown.push(name.trim())
+    else if (name.trim() && (allergy || said.includes(plain(name).slice(0, 4)))) unknown.push(name.trim())
   }
+  for (const kind of avoid) kinds.delete(kind)
   // The model may miss an allergy, so the phrase itself is read too.
   const allergic = allergicTo(phrase)
   const isAllergen = (b: Ban | undefined) => b !== undefined && (b.allergen !== undefined || b.noLactose === true)
@@ -182,7 +205,7 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
   const budget = a.budget >= MIN_BUDGET && a.budget <= MAX_BUDGET ? Math.round(a.budget) : null
   if (a.budget > 0 && budget === null) unknown.push(`${a.budget} ₽`)
   const wish: Wish = {
-    like: { meats: [...meats], kinds: [...kinds] },
+    like: { meats: [...meats], kinds: [...kinds], ...(avoid.size > 0 && { avoid: [...avoid] }) },
     allergens: [...allergens], excluded: [...excluded], tools: [...tools], mild, noLactose,
     budget, minutes: a.minutes > 0 ? fitMinutes(a.minutes) : null, swap: null, unknown,
   }
@@ -190,7 +213,7 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
   const slot = said.includes(a.meal) ? MEALS[a.meal] : null
   if (slot && a.day !== '' && dayWord(a.day).test(said)) return { ...wish, swap: { day: a.day, slot } }
   if (/(^| )(замени|поменя)/.test(said)) throw new Error(NO_DISH)
-  const empty = meats.size + kinds.size + allergens.size + excluded.size + tools.size + unknown.length === 0
+  const empty = meats.size + kinds.size + avoid.size + allergens.size + excluded.size + tools.size + unknown.length === 0
   if (empty && !mild && !noLactose && budget === null && wish.minutes === null) throw new Error(NOT_UNDERSTOOD)
   return wish
 }

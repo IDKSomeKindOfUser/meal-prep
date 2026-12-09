@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { useModal } from './modal'
 import type { Ingredient } from '../data/types'
-import type { Kind, Meat } from '../planner/prefer'
+import { isWish, type Kind, type Meat } from '../planner/prefer'
 import type { Report } from '../planner'
 import { SLOTS, type Catalog, type Slot } from '../planner/types'
 import { blockDays } from './DishScreen'
@@ -21,12 +21,12 @@ const MEAT: Record<Meat, string> = {
 }
 const KIND: Record<Kind, string> = {
   porridge: 'Каши', soup: 'Супы', pasta: 'Паста и лапша', rice: 'С рисом', buckwheat: 'С гречкой',
-  potato: 'С картошкой', legumes: 'Чечевица и бобовые', wrap: 'Лаваш и тортильи', bake: 'Запеканки и выпечка',
+  potato: 'С картошкой', legumes: 'Чечевица и бобовые', wrap: 'Лаваш и тортильи', bake: 'Запеканки и выпечка', eggs: 'Яйца и омлеты', cottage: 'С творогом',
 }
 const EFFORT: Record<Answers['effort'], string> = { keep: 'Как сейчас', simple: `Попроще, до ${SIMPLE_MINUTES} минут`, any: 'Можно сложнее' }
 const DAIRY: Record<Answers['dairy'], string> = { keep: 'Как сейчас', none: 'Без молочного' }
 
-const likes = ({ like }: Wish) => like.meats.length + like.kinds.length > 0
+const likes = ({ like }: Wish) => isWish(like)
 
 interface Props {
   /** `banned`: milk is already off in the settings; `impossible`: no breakfast would be left without it. */
@@ -48,7 +48,7 @@ interface Props {
 }
 
 const EMPTY = answersFrom(undefined)
-const isEmpty = (a: Answers) => a.meats.length === 0 && a.kinds.length === 0 && a.effort === 'keep' && a.dairy === 'keep'
+const isEmpty = (a: Answers) => !isWish(a) && a.effort === 'keep' && a.dairy === 'keep'
 
 /** Opens when mounted, every time with nothing chosen. Esc, «Отмена» and a click outside close it without building. */
 export function RebuildDialog({ milk, budget, cookDay, products, plan, report, catalog, today, onBuild, onSwap, onClose }: Props) {
@@ -67,13 +67,13 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
   function understood(next: Wish | null) {
     const found = next?.swap ? swapOptions(plan, next, catalog, today) : null
     // The wish before this one takes its choices with it.
-    if (wish && !swap && likes(wish)) setAnswers((a) => ({ ...a, meats: [], kinds: [] }))
+    if (wish && !swap && likes(wish)) setAnswers((a) => ({ ...a, meats: [], kinds: [], avoid: [] }))
     setWish(next)
     setSwap(found)
     setOff([])
     // The phrase names the time exactly, so it wins over the answer below.
     if (next && !found) setAnswers((a) => ({
-      ...a, ...(likes(next) && { meats: [...next.like.meats], kinds: [...next.like.kinds] }), ...(next.minutes !== null && { effort: 'keep' as const }),
+      ...a, ...(likes(next) && { meats: [...next.like.meats], kinds: [...next.like.kinds], avoid: [...(next.like.avoid ?? [])] }), ...(next.minutes !== null && { effort: 'keep' as const }),
     }))
   }
   function reset() {
@@ -137,6 +137,8 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
           onChange={(keys) => setOff(parts.map((p) => p.key).filter((k) => !keys.includes(k)))}
           hint="Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же." />}
         {unknown.length > 0 && <p className="warn">Не учёл: {unknown.join(', ')}.</p>}
+        {wish?.like.avoid && <Checks legend="Каких блюд не хочется" options={wish.like.avoid.map((k) => [k, KIND[k]] as const)} value={answers.avoid ?? []} onChange={set('avoid')}
+          hint="Попадутся, только если больше ничего не подойдёт." />}
         <p className="hint">Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.</p>
         {(budget || on.some((p) => p.key === 'budget')) && <p className="hint">Бюджет задан, поэтому дешёвые блюда важнее пожеланий: отмеченное может и не попасться.</p>}
         <Checks legend="Что из мяса и рыбы хочется" options={options(MEAT)} value={answers.meats} onChange={set('meats')} />

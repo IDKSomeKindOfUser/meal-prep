@@ -49,6 +49,7 @@ const text = (x: unknown) => typeof x === 'string'
 function isPrefer(x: unknown): boolean {
   const p = x as Record<string, unknown> | null
   return typeof p === 'object' && p !== null && listOf(oneOf(...MEATS))(p.meats) && listOf(oneOf(...KINDS))(p.kinds)
+    && (p.avoid === undefined || listOf(oneOf(...KINDS))(p.avoid))
 }
 const CHECKS: { [K in keyof Form]: (x: unknown) => boolean } = {
   normBy: oneOf('profile', 'manual'), sex: oneOf('', 'male', 'female'),
