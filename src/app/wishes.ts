@@ -127,7 +127,7 @@ function check(value: unknown): Answer {
 }
 
 /** The day in any case: «в среду», but not «в среднем» or «на завтрак». */
-const dayWord = (day: string) => new RegExp(`(^| )${NEAR.includes(day) ? `${day.slice(0, -1)}(${day.at(-1)}|шн\S*|шк\S*)` : `${day.slice(0, -1)}[а-я]{0,2}`}( |$)`)
+const dayWord = (day: string) => new RegExp(`(^| )${NEAR.includes(day) ? `${day}(шн[а-я]+)?` : `${day.slice(0, -1)}[а-я]{0,2}`}( |$)`)
 
 /** The limits of the settings screen. */
 const fitMinutes = (n: number) => (n >= 60 ? 60 : n >= 45 ? 45 : 30)

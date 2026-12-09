@@ -22,8 +22,10 @@ export function Welcome() {
       <ul className="meals" aria-label="Пример дня">
         {SHOWN_SLOTS.map((slot) => (
           <li key={slot} className={`dish${slot === 'lunch' ? ' big' : ''}`} data-slot={slot}>
-            <h2>{EXAMPLE[slot].name}</h2>
-            <p>{SLOT[slot]}</p>
+            <div>
+              <h2>{EXAMPLE[slot].name}</h2>
+              <p>{SLOT[slot]}</p>
+            </div>
             <DishPicture recipe={EXAMPLE[slot]} />
           </li>
         ))}

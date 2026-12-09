@@ -114,6 +114,9 @@ describe('a swap', () => {
     expect(read({ like: ['рыба'], day: 'среда', meal: 'ужин' }, 'в среднем на ужин больше рыбы').swap).toBeNull()
     expect(read({ like: ['каши'], day: 'завтра', meal: 'завтрак' }, 'завтра на завтрак кашу').swap).toEqual({ day: 'завтра', slot: 'breakfast' })
     expect(read({ like: ['рыба'], day: 'воскресенье', meal: 'обед' }, 'обед воскресенья рыбный').swap).toEqual({ day: 'воскресенье', slot: 'lunch' })
+    expect(read({ like: ['рыба'], day: 'завтра', meal: 'ужин' }, 'замени завтрашний ужин на рыбу').swap).toEqual({ day: 'завтра', slot: 'dinner' })
+    expect(read({ like: ['рыба'], day: 'сегодня', meal: 'ужин' }, 'замени сегодняшний ужин на рыбу').swap).toEqual({ day: 'сегодня', slot: 'dinner' })
+    expect(read({ like: ['рыба'], day: 'послезавтра', meal: 'ужин' }, 'замени послезавтрашний ужин на рыбу').swap).toEqual({ day: 'послезавтра', slot: 'dinner' })
   })
   it('needs a day and a meal', () => {
     expect(() => wish({ day: '' })).toThrow('какое блюдо заменить')
