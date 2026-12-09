@@ -8,11 +8,11 @@ export const SourceNote = ({ source }: { source: Source }) => (
 )
 
 /** Offers to download the model. Shows nothing when it is there or does not fit the device. */
-export function ModelLoader() {
+export function ModelLoader({ onReady }: { onReady?: () => void }) {
   const [offered, setOffered] = useState(false)
   /** From 0 to 1; null when not loading. */
   const [done, setDone] = useState<number | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
   useEffect(() => {
     let gone = false
@@ -22,14 +22,19 @@ export function ModelLoader() {
 
   async function start() {
     const { signal } = abort.current = new AbortController()
-    setFailed(false)
+    setError('')
     setDone(0)
+    // A phone that locks its screen stops the download.
+    const lock = navigator.wakeLock?.request('screen').catch(() => undefined)
     try {
-      await download({ signal, onLoad: setDone })
+      // The count starts over when the files go into the memory.
+      await download({ signal, onLoad: (now) => setDone((before) => Math.max(before ?? 0, now)) })
       setOffered(false)
-    } catch {
-      if (!signal.aborted) setFailed(true)
+      onReady?.()
+    } catch (e) {
+      if (!signal.aborted) setError(e instanceof Error ? e.message : String(e))
     } finally {
+      void lock?.then((l) => l?.release())
       setDone(null)
     }
   }
@@ -51,10 +56,11 @@ export function ModelLoader() {
               <i style={{ scale: `${done} 1` }} />
             </div>
           </div>
+          <p className="hint">Не закрывайте этот экран, иначе загрузка остановится. Продолжить можно с того же места.</p>
           <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>
         </>
       )}
-      <p className="warn" role="status">{failed ? 'Не удалось загрузить нейросеть. Проверьте сеть и свободное место.' : ''}</p>
+      <p className="warn" role="status">{error && `Не удалось загрузить нейросеть. Проверьте сеть и свободное место. (${error})`}</p>
     </div>
   )
 }

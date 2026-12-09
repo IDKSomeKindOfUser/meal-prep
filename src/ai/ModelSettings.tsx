@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from 'react'
+import { readJson, type Task } from './ai'
+import { device, isDownloaded, isSupported, remove } from './device'
+import { ModelLoader } from './ModelLoader'
+
+const TRIAL_TEXT = 'Сварил суп из картошки, моркови и курицы.'
+const TRIAL: Task = {
+  id: 'trial',
+  system: 'Выпиши продукты из текста пользователя. Каждый продукт одним словом в начальной форме.',
+  schema: { type: 'object', properties: { products: { type: 'array', items: { type: 'string' } } }, required: ['products'] },
+  maxTokens: 100,
+}
+
+/** Downloads the model, tries it out and deletes it. */
+export function ModelSettings() {
+  const [state, setState] = useState<'checking' | 'unfit' | 'absent' | 'ready'>('checking')
+  /** What the running trial is doing. */
+  const [stage, setStage] = useState<string | null>(null)
+  const [result, setResult] = useState('')
+  const [error, setError] = useState('')
+  const abort = useRef<AbortController | null>(null)
+  useEffect(() => {
+    let gone = false
+    Promise.all([isDownloaded(), isSupported()])
+      .then(([has, fits]) => fits ? has ? 'ready' : 'absent' : 'unfit', () => 'unfit' as const)
+      .then((found) => { if (!gone) setState(found) })
+    return () => { gone = true; abort.current?.abort() }
+  }, [])
+
+  async function attempt() {
+    const { signal } = abort.current = new AbortController()
+    const start = performance.now()
+    setResult('')
+    setError('')
+    setStage('Запускаем…')
+    try {
+      const raw = await device.parse(TRIAL, TRIAL_TEXT, {
+        signal,
+        onLoad: (done) => setStage(done < 1 ? `Загружаем в память: ${Math.floor(done * 100)} %` : 'Читает текст…'),
+      })
+      const { products } = readJson(raw) as { products: string[] }
+      setResult(`Работает. Ответ за ${Math.round((performance.now() - start) / 1000)} с: ${products.join(', ')}.`)
+    } catch (e) {
+      if (!signal.aborted) setError(`Не сработало. ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setStage(null)
+    }
+  }
+
+  async function erase() {
+    setResult('')
+    setError('')
+    try {
+      await remove()
+      setState('absent')
+    } catch {
+      setError('Не удалось удалить нейросеть.')
+    }
+  }
+
+  if (state === 'checking') return <p>Проверяем устройство…</p>
+  if (state === 'unfit') return <p>Этот браузер не может запустить нейросеть. Нужен свежий Chrome или Brave и видеочип с WebGPU.</p>
+  if (state === 'absent') return <ModelLoader onReady={() => setState('ready')} />
+  return (
+    <>
+      <p role="status">{stage ?? (result || 'Нейросеть скачана.')}</p>
+      {stage !== null
+        ? <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>
+        : <>
+          <button type="button" className="textbtn" onClick={() => void attempt()}>Проверить</button>
+          <button type="button" className="textbtn" onClick={() => void erase()}>Удалить</button>
+        </>}
+      {error && <p className="warn" role="alert">{error}</p>}
+    </>
+  )
+}

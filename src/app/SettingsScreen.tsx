@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ModelSettings } from '../ai/ModelSettings'
 import { ingredients, recipes } from '../data'
 import { ALLERGENS } from '../data/types'
 import type { Missing } from '../planner'
@@ -199,6 +200,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
           <a className="back" href="#recipes">Открыть свои рецепты<ChevronRight aria-hidden="true" /></a>
         </Group>
         {cloudReady && <Group title="Облако"><AccountForm cloud={cloud} unsent={unsent} /></Group>}
+        <Group title="Нейросеть"><ModelSettings /></Group>
         <Group title="Вид">
           <Choice name="theme" legend="Тема" value={theme} onChange={(t) => { setTheme(t); applyTheme(t) }}
             options={[['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']]} />

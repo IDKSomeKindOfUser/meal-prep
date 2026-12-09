@@ -5,8 +5,9 @@ import type { ModelAnswer, ModelRequest } from './model.worker'
 export const MODEL_SIZE = 1083
 
 const DOWNLOADED = 'ai-model'
-/** The name comes from WebLLM. */
+/** The names come from WebLLM. */
 const MODEL_CACHE = 'webllm/model'
+const WEBLLM_CACHES = [MODEL_CACHE, 'webllm/config', 'webllm/wasm']
 
 /** The build of the model needs 16-bit numbers on the video chip. */
 export async function isSupported(nav: Navigator = navigator): Promise<boolean> {
@@ -66,6 +67,13 @@ export async function download(progress: Progress) {
   await navigator.storage?.persist?.().catch(() => false)
   await run({}, progress)
   localStorage.setItem(DOWNLOADED, '1')
+}
+
+/** Frees the space on the disk and the memory of the video chip. */
+export async function remove() {
+  stop(new Error('The model was deleted'))
+  localStorage.removeItem(DOWNLOADED)
+  await Promise.all(WEBLLM_CACHES.map((name) => caches.delete(name)))
 }
 
 export const device: Adapter = {
