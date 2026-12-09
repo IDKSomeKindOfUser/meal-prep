@@ -52,7 +52,8 @@ export interface RecipeDraft {
   freezable: boolean
   spicy: boolean
   tools: string[]
-  rows: { key: number; id: string; amount: string }[]
+  /** For a row read out of a text: `source` is what the text says, `doubt` is what to look at. */
+  rows: { key: number; id: string; amount: string; source?: string; doubt?: string }[]
   spices: string
   spiceAllergens: Allergen[]
   /** One step per line. */
@@ -130,6 +131,20 @@ export function amountUnit({ id, pieceGrams }: Ingredient): { label: string; gra
   if (pieceGrams === null) return { label: 'г', grams: 1 }
   if (id === 'lemon') return { label: 'дольки', grams: pieceGrams / LEMON_WEDGES }
   return { label: id === 'garlic' ? 'зубчики' : 'шт.', grams: pieceGrams }
+}
+
+/** A new product keeps the weight: 100 g must not become 100 pieces. What the user has changed needs no doubt. */
+export function changeDraftRow(row: RecipeDraft['rows'][number], change: { id?: string; amount?: string }, products: Ingredient[]): RecipeDraft['rows'][number] {
+  const { doubt: _, ...rest } = row
+  const scale = (id: string) => {
+    const product = products.find((p) => p.id === id)
+    return product ? amountUnit(product) : { label: 'г', grams: 1 }
+  }
+  const amount = Number(row.amount.replace(',', '.'))
+  if (change.id === undefined || !row.source || !(amount > 0)) return { ...rest, ...change }
+  const to = scale(change.id)
+  const found = amount * scale(row.id).grams / to.grams
+  return { ...rest, ...change, amount: scale(row.id).label === to.label ? row.amount : String(to.label === 'г' ? Math.round(found) : Number(found.toFixed(2))) }
 }
 
 const has = (id: string, lookup: Catalog['ingredient']): Ingredient | null => {

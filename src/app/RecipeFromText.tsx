@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from 'react'
+import { ai, MAX_TEXT, type Source } from '../ai'
+import { isDownloaded, isSupported } from '../ai/device'
+import { ModelLoader, SourceNote } from '../ai/ModelLoader'
+import type { Ingredient } from '../data/types'
+import { draftFromText, RECIPE_TASK } from './fromText'
+import type { RecipeDraft } from './own'
+import { loadText, saveText } from './recipeText'
+
+interface Props {
+  products: Ingredient[]
+  /** Whether the form already holds something. */
+  changed: boolean
+  onDraft: (draft: RecipeDraft) => void
+}
+
+/** Fills the form from a pasted recipe. Shows nothing where the model cannot run. */
+export default function RecipeFromText({ products, changed, onDraft }: Props) {
+  const [state, setState] = useState<'unfit' | 'absent' | 'ready'>('unfit')
+  const [text, setText] = useState(loadText)
+  /** What the running model is doing. */
+  const [stage, setStage] = useState<string | null>(null)
+  const [source, setSource] = useState<Source | null>(null)
+  const [error, setError] = useState('')
+  const abort = useRef<AbortController | null>(null)
+  useEffect(() => {
+    let gone = false
+    Promise.all([isDownloaded(), isSupported()])
+      .then(([has, fits]) => fits ? has ? 'ready' : 'absent' : 'unfit', () => 'unfit' as const)
+      .then((found) => { if (!gone) setState(found) })
+    return () => { gone = true; abort.current?.abort() }
+  }, [])
+
+  async function read() {
+    if (changed && !confirm('Заполнить форму заново? Введённое пропадёт.')) return
+    const { signal } = abort.current = new AbortController()
+    setSource(null)
+    setError('')
+    setStage('Запускаем нейросеть…')
+    try {
+      const { value, source } = await ai.parse(RECIPE_TASK, text, {
+        signal,
+        onLoad: (done) => setStage(done < 1 ? `Загружаем нейросеть в память: ${Math.floor(done * 100)} %` : 'Читает рецепт…'),
+      })
+      let draft: RecipeDraft
+      try {
+        draft = draftFromText(value, text, products)
+      } catch {
+        throw new Error('Нейросеть не нашла здесь рецепта. Проверьте текст.')
+      }
+      onDraft(draft)
+      setSource(source)
+    } catch (e) {
+      if (!signal.aborted) setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setStage(null)
+    }
+  }
+
+  if (state === 'unfit') return null
+  return (
+    <form className="settings from-text" onSubmit={(e) => { e.preventDefault(); void read() }}>
+      <section className="group">
+        <h2>Из текста</h2>
+        {state === 'absent' ? <ModelLoader onReady={() => setState('ready')} /> : (
+          <>
+            <div className="field">
+              <label htmlFor="recipe-text">Текст рецепта</label>
+              <textarea id="recipe-text" rows={6} maxLength={MAX_TEXT} value={text} disabled={stage !== null} aria-describedby="recipe-text-hint"
+                onChange={(e) => { setText(e.target.value); saveText(e.target.value) }} />
+              <p className="hint" id="recipe-text-hint">Вставьте рецепт, и нейросеть заполнит форму ниже. Сохраните её сами, когда проверите.</p>
+            </div>
+            {stage === null
+              ? <button type="submit" className="tonal" disabled={text.trim() === ''}>Разобрать</button>
+              : <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>}
+            <div role="status">
+              {stage && <p>{stage}</p>}
+              {source && <><p>Форма заполнена. Проверьте продукты, вес и аллергены специй, допишите остальное.</p><SourceNote source={source} /></>}
+            </div>
+            {error && <p className="warn" role="alert">{error}</p>}
+          </>
+        )}
+      </section>
+    </form>
+  )
+}

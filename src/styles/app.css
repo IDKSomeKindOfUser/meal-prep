@@ -414,7 +414,7 @@ section:has(> .buy) { max-width: 720px; }
 textarea { min-height: 144px; padding-block: var(--space-3); resize: vertical; }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) 96px 3.8em 44px; gap: var(--space-2); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
 .rows .unit { color: var(--muted); font-size: var(--text-s); }
-.rows .warn { grid-column: 1 / -1; margin: 0; }
+.rows .warn, .rows .said { grid-column: 1 / -1; margin: 0; }
 .remove { min-width: 44px; min-height: 44px; border: 0; padding: 0; background: none; font-size: var(--text-l); color: var(--muted); }
 @media (hover: hover) { .remove:hover { color: var(--danger); } }
 @media (max-width: 479px) {

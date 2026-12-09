@@ -1,5 +1,5 @@
 import { BackLink } from './parts'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { ingredients, recipeAllergens } from '../data'
 import { ALLERGENS } from '../data/types'
@@ -7,10 +7,13 @@ import { TOOLS, type Catalog } from '../planner/types'
 import { Checks, Choice, Field, options } from './fields'
 import { ALLERGEN, MEAL, num } from './labels'
 import {
-  amountUnit, draftIngredients, EMPTY_RECIPE, newId, nutrition, OWN_CATEGORY, readRecipe,
+  amountUnit, changeDraftRow, draftIngredients, EMPTY_RECIPE, newId, nutrition, OWN_CATEGORY, readRecipe,
   type Own, type OwnProduct, type OwnRecipe, type RecipeDraft,
 } from './own'
 import { ProductDialog } from './ProductDialog'
+import { clearText } from './recipeText'
+
+const RecipeFromText = lazy(() => import('./RecipeFromText'))
 
 interface Props {
   /** `new` or the id of an own recipe. */
@@ -41,6 +44,7 @@ function loadDraft(id: string, saved: RecipeDraft): RecipeDraft {
   }
 }
 export function clearDraft(id: string) {
+  if (id === 'new') clearText()
   try {
     sessionStorage.removeItem(draftKey(id))
   } catch {
@@ -57,8 +61,8 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
   const formRef = useRef<HTMLFormElement>(null)
   const changed = JSON.stringify(draft) !== JSON.stringify(saved)
   useEffect(() => {
-    if (!changed) return clearDraft(id)
     try {
+      if (!changed) return sessionStorage.removeItem(draftKey(id))
       sessionStorage.setItem(draftKey(id), JSON.stringify(draft))
     } catch {
       // The draft then lives only while the screen is open.
@@ -81,11 +85,11 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
     value: draft[key], error: errors[key], inputMode: (key === 'name' ? 'text' : 'numeric') as 'text' | 'numeric',
     onChange: (e: { target: { value: string } }) => set(key)(e.target.value),
   })
+  const all = [...ingredients.values(), ...own.products]
   const changeRow = (key: number, change: { id?: string; amount?: string }) =>
-    setDraft((d) => ({ ...d, rows: d.rows.map((r) => (r.key === key ? { ...r, ...change } : r)) }))
+    setDraft((d) => ({ ...d, rows: d.rows.map((r) => (r.key === key ? changeDraftRow(r, change, all) : r)) }))
   const nextKey = Math.max(0, ...draft.rows.map((r) => r.key)) + 1
   const focusLater = (elementId: string) => requestAnimationFrame(() => document.getElementById(elementId)?.focus())
-  const all = [...ingredients.values(), ...own.products]
 
   const parts = draftIngredients(draft, lookup)
   const portions = Number(draft.portions)
@@ -98,6 +102,11 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
     <>
       <div className="top"><BackLink href="#recipes">Назад к своим рецептам</BackLink></div>
       <header><h1 tabIndex={-1}>{exists ? 'Изменить рецепт' : 'Новый рецепт'}</h1></header>
+      {id === 'new' && (
+        <Suspense>
+          <RecipeFromText products={all} changed={changed} onDraft={(filled) => { setDraft(filled); setSubmitted(false) }} />
+        </Suspense>
+      )}
       <form ref={formRef} className="settings" noValidate onSubmit={(e) => {
         e.preventDefault()
         setSubmitted(true)
@@ -118,7 +127,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
               const product = all.find((p) => p.id === row.id)
               const unit = product ? amountUnit(product).label : 'г'
               const error = errors[`row-${row.key}`]
-              const described = error ? `row-${row.key}-error` : undefined
+              const described = [error && `row-${row.key}-error`, row.doubt && `row-${row.key}-doubt`].filter(Boolean).join(' ') || undefined
               return (
                 <li key={row.key}>
                   <select id={`row-${row.key}`} aria-label="Продукт" value={product ? row.id : ''} aria-invalid={error && !product ? true : undefined}
@@ -142,7 +151,9 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
                     set('rows')(draft.rows.filter((r) => r.key !== row.key))
                     focusLater('add-row')
                   }}><X aria-hidden="true" size={16} strokeWidth={1.5} /></button>
-                  {error && <p className="warn" id={described}>{error}</p>}
+                  {row.source && <p className="hint said">В рецепте: {row.source}</p>}
+                  {row.doubt && <p className="warn" id={`row-${row.key}-doubt`}>{row.doubt}</p>}
+                  {error && <p className="warn" id={`row-${row.key}-error`}>{error}</p>}
                 </li>
               )
             })}
@@ -191,6 +202,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
             <button type="button" className="textbtn" onClick={() => {
               if (!confirm('Отменить изменения? Введённое пропадёт.')) return
               setDraft(saved)
+              if (id === 'new') clearText()
               setSubmitted(false)
             }}>Отменить изменения</button>
           )}
