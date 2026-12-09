@@ -1,0 +1,41 @@
+import { MLCEngine } from '@mlc-ai/web-llm'
+
+const MODEL = 'Qwen3.5-2B-q4f16_1-MLC'
+
+/** Without a job the model is only loaded. */
+export interface ModelRequest { id: number; job?: { system: string; schema: string; maxTokens: number; text: string } }
+export type ModelAnswer = { id: number } & ({ load: number } | { text: string } | { error: string })
+
+const answer = (message: ModelAnswer) => self.postMessage(message)
+let engine: MLCEngine | null = null
+
+async function load(id: number): Promise<MLCEngine> {
+  if (engine) return engine
+  const fresh = new MLCEngine({ initProgressCallback: ({ progress }) => answer({ id, load: progress }) })
+  await fresh.reload(MODEL)
+  return engine = fresh
+}
+
+async function work({ id, job }: ModelRequest) {
+  try {
+    const ready = await load(id)
+    if (!job) return answer({ id, text: '' })
+    await ready.resetChat()
+    const { choices } = await ready.chat.completions.create({
+      messages: [{ role: 'system', content: job.system }, { role: 'user', content: job.text }],
+      temperature: 0,
+      max_tokens: job.maxTokens,
+      response_format: { type: 'json_object', schema: job.schema },
+      extra_body: { enable_thinking: false },
+    })
+    answer({ id, text: choices[0]?.message.content ?? '' })
+  } catch (e) {
+    answer({ id, error: String(e) })
+  }
+}
+
+// One at a time: the model holds a single conversation.
+let last = Promise.resolve()
+self.onmessage = ({ data }: MessageEvent<ModelRequest>) => {
+  last = last.then(() => work(data))
+}
