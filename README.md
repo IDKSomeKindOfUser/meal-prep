@@ -19,6 +19,7 @@ Groceries are counted the way shops sell them. If a recipe needs 100 g of rice, 
 Besides that, you can:
 
 - swap a dish and see how the calories and the bill change
+- tell it what's still in the fridge before a rebuild, so you don't buy it again
 - follow a cooking day in order, with timers inside the recipe steps
 - add your own recipes and correct the prices
 - install it on a phone and use it offline
@@ -33,9 +34,9 @@ The model runs in your browser, not on a server. It is Qwen3.5-2B, run through [
 
 ![The recipe form filled from pasted text, then a menu wish turned into chips](docs/ai.gif)
 
-- The model is a one-time download of about 1 GB, and only after you ask for it. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
+- The model is a one-time download of about 1 GB, and only after you ask for it in the settings or in the recipe form. The wish field shows up once the model is there. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
 - Nothing is applied silently. The recipe lands in the normal form and the wish becomes chips you can switch off. You check it, then save or build.
-- Without WebGPU the two buttons are simply missing and everything else works the same.
+- Without WebGPU both features stay hidden and everything else works the same.
 
 ## How it's built
 
