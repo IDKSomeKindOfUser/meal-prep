@@ -25,11 +25,23 @@ Besides that, you can:
 
 You only need an account to sync between devices. The calorie numbers come from reference tables, so treat them as estimates.
 
+## The AI part
+
+Two things use a language model: you can paste a recipe as plain text and get the form filled in, and you can describe what you want in the menu in your own words ("more fish, keep it under 4000").
+
+The model runs in your browser, not on a server. It is Qwen3.5-2B, run through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. I chose this so that your recipes and wishes never leave the device, and so the site costs nothing to run.
+
+![The recipe form filled from pasted text, then a menu wish turned into chips](docs/ai.gif)
+
+- The model is a one-time download of about 1 GB, and only after you ask for it. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
+- Nothing is applied silently. The recipe lands in the normal form and the wish becomes chips you can switch off. You check it, then save or build.
+- Without WebGPU the two buttons are simply missing and everything else works the same.
+
 ## How it's built
 
 React, TypeScript and Vite, with Supabase for sign-in and sync and Vercel for hosting.
 
-The planner runs in the browser, in a Web Worker. It filters out recipes that don't fit, then searches for a cheap and varied menu with simulated annealing. Building a menu doesn't use AI or a server.
+The planner runs in the browser, in a Web Worker. It filters out recipes that don't fit, then searches for a cheap and varied menu with simulated annealing. Building a menu uses neither AI nor a server; the model only reads your wishes beforehand.
 
 - `src/planner/` has the search, the portions and the shopping list
 - `src/data/` has recipes, products and prices
