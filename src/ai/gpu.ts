@@ -1,6 +1,9 @@
 const MB = 2 ** 20
 const seconds = (ms: number) => (ms / 1000).toFixed(1).replace('.', ',')
 
+/** Compute passes sent to the video chip at once. Eight slow a computer down by a fifth, one doubles the time. */
+const PASSES = 8
+
 /** Follows the video chip, to tell why the model failed: its own error only says that a buffer is gone. */
 export interface GpuWatch {
   /** Starts counting the commands of a new stage. */
@@ -10,8 +13,50 @@ export interface GpuWatch {
   report: () => Promise<string>
 }
 
+/**
+ * Sends long command lists in parts of a few compute passes. WebLLM puts the whole reading of a text into one list,
+ * and phones turn the video chip off when a list takes too long.
+ */
+function split(device: GPUDevice, passes: number) {
+  const parts = new WeakMap<GPUCommandBuffer, GPUCommandBuffer[]>()
+  const createCommandEncoder = device.createCommandEncoder.bind(device)
+  device.createCommandEncoder = (descriptor) => {
+    const first = createCommandEncoder(descriptor)
+    const finish = first.finish.bind(first)
+    const beginComputePass = first.beginComputePass.bind(first)
+    const copy = first.copyBufferToBuffer.bind(first) as (...args: unknown[]) => void
+    const done: GPUCommandBuffer[] = []
+    /** The part being filled; null means the first one. */
+    let extra: GPUCommandEncoder | null = null
+    let count = 0
+    first.beginComputePass = (options) => {
+      if (count === passes) {
+        done.push(extra ? extra.finish() : finish())
+        extra = createCommandEncoder(descriptor)
+        count = 0
+      }
+      count++
+      return extra ? extra.beginComputePass(options) : beginComputePass(options)
+    }
+    first.copyBufferToBuffer = (...args: unknown[]) => {
+      if (extra) (extra.copyBufferToBuffer as (...args: unknown[]) => void)(...args)
+      else copy(...args)
+    }
+    first.finish = (options) => {
+      const last = extra ? extra.finish(options) : finish(options)
+      parts.set(last, [...done, last])
+      return last
+    }
+    return first
+  }
+  const submit = device.queue.submit.bind(device.queue)
+  device.queue.submit = (commands) => {
+    for (const list of commands) for (const part of parts.get(list) ?? [list]) submit([part])
+  }
+}
+
 /** Call before the chip is first used. */
-export function watchGpu(prototype: Pick<GPUAdapter, 'requestDevice'> = GPUAdapter.prototype, patience = 1000): GpuWatch {
+export function watchGpu(prototype: Pick<GPUAdapter, 'requestDevice'> = GPUAdapter.prototype, patience = 1000, passes = PASSES): GpuWatch {
   let name = ''
   let start = 0
   let batches = 0
@@ -48,6 +93,8 @@ export function watchGpu(prototype: Pick<GPUAdapter, 'requestDevice'> = GPUAdapt
       lastBatch = performance.now()
       submit(commands)
     }
+    // After the counting, so that every part counts.
+    split(device, passes)
   }
 
   const requestDevice = prototype.requestDevice

@@ -5,10 +5,19 @@ import { watchGpu } from './gpu'
 function fakeChip() {
   let lose!: (info: { reason: string; message: string }) => void
   const events = new EventTarget()
+  const sent: string[] = []
   const device = Object.assign(events, {
+    createCommandEncoder() {
+      const list: string[] = []
+      return {
+        beginComputePass: ({ label }: { label: string }) => { list.push(label) },
+        copyBufferToBuffer: () => { list.push('copy') },
+        finish: () => ({ list }),
+      }
+    },
     lost: new Promise((resolve) => { lose = resolve }),
     createBuffer: ({ size }: { size: number }) => ({ size, destroy() {} }),
-    queue: { submit() {} },
+    queue: { submit: (commands: { list: string[] }[]) => { sent.push(commands.map(({ list }) => list.join(' ')).join(' | ')) } },
   })
   const adapter = {
     info: { vendor: 'arm', architecture: 'valhall', description: '' },
@@ -16,7 +25,7 @@ function fakeChip() {
     requestDevice: async () => device,
   }
   const chip = adapter as unknown as GPUAdapter
-  return { chip, lose, fail: (message: string) => events.dispatchEvent(Object.assign(new Event('uncapturederror'), { error: { message } })) }
+  return { chip, sent, lose, fail: (message: string) => events.dispatchEvent(Object.assign(new Event('uncapturederror'), { error: { message } })) }
 }
 
 describe('watching the video chip', () => {
@@ -25,8 +34,8 @@ describe('watching the video chip', () => {
     const watch = watchGpu(chip)
     const device = await chip.requestDevice()
     watch.stage('ответ')
-    device.queue.submit([])
-    device.queue.submit([])
+    device.queue.submit([device.createCommandEncoder().finish()])
+    device.queue.submit([device.createCommandEncoder().finish()])
     const report = watch.report()
     lose({ reason: 'unknown', message: 'Out of memory' })
     expect(await report).toContain('Видеочип отключился: unknown, Out of memory.')
@@ -54,5 +63,19 @@ describe('watching the video chip', () => {
     fail('Buffer is invalid')
     expect(await watch.report()).toContain('Видеочип не отключался. Ошибка чипа: Buffer is too big.')
     expect(watch.isLost()).toBe(false)
+  })
+
+  it('sends a long list of commands in short parts, in the same order', async () => {
+    const { chip, sent } = fakeChip()
+    const watch = watchGpu(chip, 0, 2)
+    const device = await chip.requestDevice()
+    watch.stage('ответ')
+    const encoder = device.createCommandEncoder()
+    for (const label of ['a', 'b', 'c']) encoder.beginComputePass({ label })
+    encoder.copyBufferToBuffer({} as GPUBuffer, 0, {} as GPUBuffer, 0, 4)
+    for (const label of ['d', 'e']) encoder.beginComputePass({ label })
+    device.queue.submit([encoder.finish()])
+    expect(sent).toEqual(['a b', 'c copy d', 'e'])
+    expect(await watch.report()).toContain('команд 3,')
   })
 })

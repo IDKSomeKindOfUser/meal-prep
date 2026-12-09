@@ -33,7 +33,7 @@ section { padding: var(--space-6) var(--space-5) 0; }
 .sub { margin-top: var(--space-1); max-width: 65ch; }
 .hint { font-size: var(--text-s); max-width: 65ch; }
 .note { margin-top: var(--space-2); max-width: 65ch; }
-.warn { color: var(--danger); margin-top: var(--space-1); max-width: 65ch; }
+.warn { color: var(--danger); margin-top: var(--space-1); max-width: 65ch; overflow-wrap: anywhere; }
 
 /* Фон: размытые пятна цветов приёмов пищи и лёгкое зерно. Слои закреплены, текст лежит на карточках. */
 body::before, body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
