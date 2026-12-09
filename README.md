@@ -1,65 +1,68 @@
 # Prepka
 
-Prepka собирает меню на неделю или на четыре недели, список покупок и план готовки. Я делаю его для себя: готовлю два раза в неделю и планирую чаще всего с телефона, на кухне или прямо в магазине.
+A meal planner that builds a menu for one week or four, then a shopping list and a cooking plan to go with it.
 
-Сайт: https://meal-prep-orpin-one.vercel.app
+Try it: https://meal-prep-orpin-one.vercel.app
 
-Вводишь пол, возраст, рост, вес, сколько раз в неделю готовишь и сколько готов потратить. Сайт считает норму калорий и белка и подбирает блюда, которые не нарушают ограничений и укладываются в чек. Продукты считаются целыми пачками: остаток пачки переходит на следующую неделю внутри месяца. Срок хранения и заморозку сайт тоже учитывает.
+![Three phone screens: today's meals, the shopping list, and the cooking plan](docs/screens.png)
 
-## Что умеет
+I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The interface and the recipes are in Russian, prices are in rubles and come from Kaliningrad. There is a [Russian README](README.ru.md) too.
 
-- 162 рецепта (51 завтрак, 82 обеда и ужина, 29 перекусов) из 79 продуктов. У каждого блюда есть фото.
-- Аллергены, исключённые продукты, острое и нужную технику сайт не нарушает никогда.
-- «Сегодня» показывает блюда дня и что готовить, «Неделя» умещает дни в строки с миниатюрами.
-- В разделе «Рецепты» собраны все блюда, даже те, что не попали в меню. Есть поиск по названию и фильтр по типу. Если блюдо не подходит под анкету, рядом написано почему: аллерген, лактоза, нет нужной техники или оно не пролежит до следующей готовки. Новые блюда первую неделю идут первыми с меткой «Новое».
-- Блюдо можно заменить: сайт предложит варианты и покажет, как изменятся калории и чек. Замена действует на все дни, которые готовятся вместе.
-- Перед пересборкой меню сайт задаёт несколько коротких вопросов: какое мясо хочется, какие блюда. Новое меню отличается от старого в каждой готовке, а прежнее можно вернуть из уведомления.
-- Обед и ужин в один день всегда разные.
-- Покупки разбиты на «Рынок» и «Магазин» и по отделам. Купленное зачёркивается, список можно скопировать.
-- «Готовка» расписывает день готовки по порядку: что поставить первым, что делать, пока запекается, как разложить по контейнерам.
-- В рецепте шаги отмечаются галочкой, время в шаге запускает таймер, экран не гаснет.
-- Можно добавить свои рецепты и поправить цены продуктов.
-- Светлая и тёмная тема, телефон и компьютер. Сайт ставится как приложение и работает без сети.
-- Вход нужен только для синхронизации между устройствами.
+## What it does
 
-Меню подбирается прямо в браузере, без нейросети. Калории посчитаны по справочным данным, сайт об этом предупреждает.
+You enter your calorie target (or let the site estimate it), what you can't eat, how often you cook and how much you want to spend. It picks from 162 recipes and scales the portions to fit.
 
-## Как устроено
+Allergens, excluded products and missing kitchen equipment are hard limits, and the planner never breaks them. It also won't plan a dish that would spoil before the next cooking day. Budget works differently: if the money isn't enough, you get the cheapest menu it found and the amount you're short.
 
-React, Vite и TypeScript. Данные и вход хранятся в Supabase, хостинг на Vercel. Шрифты Playfair Display (заголовки) и Sofia Sans (текст) лежат в проекте, иконки из `lucide-react`.
+Groceries are counted the way shops sell them. If a recipe needs 100 g of rice, you still buy the whole pack, and in a four week plan the rest goes into the following weeks.
 
-- `src/planner/` собирает меню: отбирает подходящие блюда, подгоняет порции под норму и ищет дешёвый и разнообразный набор отжигом (simulated annealing). Здесь же считаются покупки и стоимость.
-- `src/data/` хранит рецепты, продукты, цены и список фото.
-- `src/app/` содержит экраны, хранение в браузере и синхронизацию. Подбор меню идёт в Web Worker, чтобы экран не подвисал.
-- `public/photos/` хранит фото блюд. Почти все взяты с кулинарных сайтов, два с Wikimedia Commons. Источники перечислены на странице `#credits`.
-- `supabase/schema.sql` создаёт таблицу и правила доступа: каждый пользователь видит только свои строки.
-- `scripts/` содержит вспомогательные скрипты: подбор и сборку фото (`photos.py` для Wikimedia, `web_photos.py` для фото из поиска Bing), иконки, офлайн-сборку.
+Besides that, you can:
 
-## Запуск
+- swap a dish and see how the calories and the bill change
+- follow a cooking day in order, with timers inside the recipe steps
+- add your own recipes and correct the prices
+- install it on a phone and use it offline
 
-```
+You only need an account to sync between devices. The calorie numbers come from reference tables, so treat them as estimates.
+
+## How it's built
+
+React, TypeScript and Vite, with Supabase for sign-in and sync and Vercel for hosting.
+
+The planner runs in the browser, in a Web Worker. It filters out recipes that don't fit, then searches for a cheap and varied menu with simulated annealing. Building a menu doesn't use AI or a server.
+
+- `src/planner/` has the search, the portions and the shopping list
+- `src/data/` has recipes, products and prices
+- `src/app/` has the screens, local storage and sync
+- `supabase/schema.sql` has the table and the access rules
+- `scripts/` has helpers for photos, icons and the offline build
+
+The tests check the data as well as the code. If a recipe's calories don't match its ingredients, the test run fails.
+
+## Run it locally
+
+```sh
+git clone https://github.com/IDKSomeKindOfUser/meal-prep.git
+cd meal-prep
 npm install
 npm run dev
 ```
 
-Тесты и сборка:
+`npm test` runs the tests and `npm run build` makes a production build.
 
-```
-npm test
-npm run build
-```
+## Sync (optional)
 
-Тесты проверяют и данные: КБЖУ рецепта сходится с суммой по составу, порции держатся в своих рамках, аллергены в специях отмечены.
-
-## Синхронизация
-
-Без неё сайт тоже работает, всё хранится в браузере. Чтобы её включить, создай проект в Supabase, выполни `supabase/schema.sql` в редакторе запросов и положи адрес и публичный ключ в `.env.local` по образцу `.env.example`:
+Without sync everything stays in your browser. To turn it on, create a Supabase project, run `supabase/schema.sql` in its SQL editor, and put the URL and the publishable key into `.env.local`:
 
 ```
 VITE_SUPABASE_URL=
 VITE_SUPABASE_KEY=
 ```
 
-Ключ нужен публичный (publishable). Секретный ключ в проект не кладём.
+Don't use the secret key here, because Vite puts these values into the public bundle.
 
-При конфликте побеждает более новая правка. Данные одного аккаунта под другим не отправляются.
+If the same thing was edited on two devices, the newer edit wins.
+
+## License
+
+The code is under the [MIT license](LICENSE). The food photos in `public/photos/`, including the ones in the screenshot, belong to their owners and [are not part of it](public/photos/NOTICE.md).
