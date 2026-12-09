@@ -22,12 +22,17 @@ export async function isSupported(nav: Navigator = navigator): Promise<boolean> 
 /** The mark alone is not enough: the browser may drop the files when it runs out of space. */
 export const isDownloaded = async () => localStorage.getItem(DOWNLOADED) !== null && await caches.has(MODEL_CACHE)
 
+/** Milliseconds without work after which the model leaves the memory of the video chip: it holds 2 GB there. */
+export const IDLE = 60_000
+
 let worker: Worker | null = null
+let idle: ReturnType<typeof setTimeout> | undefined
 let next = 0
 const waiting = new Map<number, { resolve: (text: string) => void; reject: (reason: unknown) => void; onLoad?: (done: number) => void }>()
 
 /** Also frees the memory of the video chip. */
 function stop(reason: unknown) {
+  clearTimeout(idle)
   worker?.terminate()
   worker = null
   for (const { reject } of waiting.values()) reject(reason)
@@ -43,6 +48,7 @@ function model(): Worker {
     else {
       waiting.get(data.id)?.resolve(data.text)
       waiting.delete(data.id)
+      if (waiting.size === 0) idle = setTimeout(() => stop(new Error('The model was idle')), IDLE)
     }
   }
   worker.onerror = (e) => stop(new Error(e.message))
@@ -52,6 +58,7 @@ function model(): Worker {
 function run(request: Omit<ModelRequest, 'id'>, { signal, onLoad }: Progress = {}): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     if (signal?.aborted) return reject(signal.reason)
+    clearTimeout(idle)
     const id = next++
     const cancel = () => stop(signal?.reason)
     const settle = <T,>(done: (value: T) => void) => (value: T) => { signal?.removeEventListener('abort', cancel); done(value) }
