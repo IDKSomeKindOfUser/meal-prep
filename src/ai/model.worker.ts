@@ -24,6 +24,8 @@ async function work({ id, job }: ModelRequest) {
   try {
     const ready = await load(id)
     if (!job) return answer({ id, text: '' })
+    // A model that is already in memory reports no progress of its own.
+    answer({ id, load: 1 })
     gpu.stage('ответ')
     await ready.resetChat()
     const { choices } = await ready.chat.completions.create({

@@ -65,7 +65,7 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
   )
 }
 
-// Отчёт видеочипа нужен, только если чип отключился; при обрыве сети это шум.
+// The report of the video chip matters only when the chip was lost; after a network failure it is noise.
 function shortError(message: string): string {
   const i = message.indexOf(' Видеочип не отключался')
   return i === -1 ? message : message.slice(0, i)

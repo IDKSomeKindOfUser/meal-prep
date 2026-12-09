@@ -43,6 +43,11 @@ describe('leftovers', () => {
     expect(left(plan({ built: '2026-12-14', checked: ['0:rice'], cooked: ['0:lunch'] }), '2026-12-14')).toEqual({ rice: 500 })
     expect(left(plan({ built: '2026-12-07' }), '2026-12-08')).toEqual({ rice: 500, corn: 275 })
   })
+  it('after a rebuild in the middle, what the new menu has before that day is neither bought nor eaten', () => {
+    expect(left(plan({ built: '2026-12-10' }), '2026-12-11')).toEqual({ rice: 600, corn: 275 })
+    expect(left(plan({ built: '2026-12-14' }), '2026-12-15')).toEqual({ rice: 100 })
+    expect(left(plan({ built: '2026-12-10', checked: ['0:rice'], cooked: ['0:lunch'] }), '2026-12-11')).toEqual({ rice: 300 })
+  })
   it('before the menu starts nothing is bought', () => expect(left(plan(), '2026-12-01')).toEqual({}))
   it('what was at home before stays until eaten', () => {
     expect(left(plan({}, { rice: 450, oats: 120 }), '2026-12-07')).toEqual({ rice: 450, oats: 120 })
