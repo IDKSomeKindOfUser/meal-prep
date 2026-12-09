@@ -32,7 +32,7 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
       setOffered(false)
       onReady?.()
     } catch (e) {
-      if (!signal.aborted) setError(e instanceof Error ? e.message : String(e))
+      if (!signal.aborted) setError(shortError(e instanceof Error ? e.message : String(e)))
     } finally {
       void lock?.then((l) => l?.release())
       setDone(null)
@@ -60,7 +60,13 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
           <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>
         </>
       )}
-      <p className="warn" role="status">{error && `Не удалось загрузить нейросеть. Проверьте сеть и свободное место. (${error})`}</p>
+      <p className="warn" role={error ? 'alert' : 'status'}>{error && `Не удалось загрузить нейросеть. Проверьте сеть и свободное место. (${error})`}</p>
     </div>
   )
+}
+
+// Отчёт видеочипа нужен, только если чип отключился; при обрыве сети это шум.
+function shortError(message: string): string {
+  const i = message.indexOf(' Видеочип не отключался')
+  return i === -1 ? message : message.slice(0, i)
 }
