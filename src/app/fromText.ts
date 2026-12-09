@@ -46,6 +46,7 @@ export const plain = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace
 /** The first match wins, so near products stand before the plain ones. `null`: not in the catalog, though it sounds like a product that is. */
 const NAMES: [string | null, RegExp][] = [
   ['ctomato', /(томат|помидор)\S* (в|с) .*(сок|банк)|собственн\S* сок|консервированн\S* (томат|помидор)|(томат|помидор)\S* консервированн/],
+  [null, /маслин|маслят|грудинк|нутелл|сахарозам|батончик/],
   [null, /кукурузн\S* хлоп|хлоп\S* кукурузн|бульон|печен[ьи]|сердечк|желуд|крыл|голен|перепел|копчен|колбас|сосис/],
   [null, /миндальн\S* (молок|мук)|рисов\S* (молок|мук|лапш|бумаг)|(овсян|соев|растительн|сгущ|сух)\S* молок|молок\S* (сгущ|сух|овсян|соев|миндал|растит|рисов)/],
   [null, /(кукурузн|гречнев|ржан|нутов|овсян|льнян|цельнозерн)\S* мук|мук\S* (кукурузн|гречнев|ржан|нутов|овсян|льнян|цельнозерн|миндал|рисов)/],
@@ -58,7 +59,7 @@ const NAMES: [string | null, RegExp][] = [
   ['sesoil', /кунжутн\S* масл|масл\S* кунжутн/], ['oil', /масл/], ['soy', /соев\S* соус|соус\S* соев/],
   ['gbeans', /стручков|спаржев\S* фасол/], ['beans', /фасол/], ['chickpea', /(^| )нут/], ['lentr', /красн\S* чечев|чечев\S* красн/], ['lentg', /чечев/],
   ['starch', /крахмал/], ['corn', /кукуруз/], ['vegmix', /овощн\S* смес|смес\S* (овощ|заморож)/],
-  ['thigh', /(курин|куриц)\S* бедр|бедр\S* (курин|куриц)|бедр/], ['turkey', /индейк|индюш/], ['bmince', /говяж\S* фарш|фарш\S* (говяж|из говяд)/], ['bfat', /говяж\S* жир|курдю/],
+  ['turkey', /индейк|индюш/], ['thigh', /(курин|куриц)\S* бедр|бедр\S* (курин|куриц)|бедр/], ['bmince', /говяж\S* фарш|фарш\S* (говяж|из говяд)/], ['bfat', /говяж\S* жир|курдю/],
   ['chicken', /(курин|куриц)\S* (груд|фил)|(груд|фил)\S* (курин|куриц)|куриц|груд/], ['beef', /говяд/], ['pork', /свин/],
   ['salmsalt', /(слабосол|малосол|солен)\S* (семг|форел|лосос)|(семг|форел|лосос)\S* (слабосол|малосол|солен)/], ['salmon', /семг|форел|лосос|красн\S* рыб/], ['pink', /горбуш|(^| )кет[аыу]( |$)/], ['shrimp', /кревет/],
   ['peking', /пекинск/], ['iceberg', /айсберг/], ['cabbage', /капуст/], ['broccoli', /брокколи/], ['spinach', /шпинат/], ['daikon', /дайкон|редьк/],
@@ -111,8 +112,9 @@ function weigh(id: string, amount: number, unit: Unit): { grams: number; sure: b
 }
 
 const SPICE_ALLERGENS: [Allergen, RegExp][] = [
-  ['sesame', /кунжут|сезам/], ['mustard', /горчиц/], ['peanuts', /арахис/], ['nuts', /орех|миндал/], ['soy', /соев|соя/], ['milk', /молок|сливк/], ['eggs', /яйц|яичн/], ['fish', /рыб/], ['crustaceans', /кревет/], ['gluten', /глютен|пшени/],
+  ['sesame', /кунжут|сезам/], ['mustard', /горчиц|карри|масал|хмели|уцхо|майонез/], ['peanuts', /арахис/], ['nuts', /орех|миндал|фундук|кешью|фисташ/], ['soy', /соев|соя|мисо|терияки|устричн/], ['milk', /молок|молоч|слив[ко]|сливоч|сметан/], ['eggs', /яйц|яичн|майонез/], ['fish', /рыб|вустер|анчоус/], ['crustaceans', /кревет/], ['gluten', /глютен|пшени|мук[аи]|сухар|терияки/],
 ]
+const SPICY = /чили|халапен|кайен|коч[ху]у?[дж]|аджик|табаско|шрирач|остр\S* (перец|перц|паприк|соус)/
 const TOOL_WORDS: Record<(typeof TOOLS)[number], RegExp> = {
   плита: /жар[иья]|обжар|поджар|вари|варить|туш|кипят|сковород|кастрюл/, аэрогриль: /аэрогрил/, духовка: /духов/,
 }
@@ -167,6 +169,7 @@ export function draftFromText(value: unknown, source: string, products: Ingredie
     portions: Number.isInteger(answer.portions) && answer.portions > 0 ? String(answer.portions) : '',
     rows,
     spices: dry,
+    spicy: SPICY.test(said) || SPICY.test(plain(dry)) || rows.some((r) => r.id === 'gochu'),
     spiceAllergens: SPICE_ALLERGENS.filter(([, p]) => p.test(plain(dry))).map(([a]) => a),
     tools: TOOLS.filter((t) => TOOL_WORDS[t].test(said)),
     steps: source.slice(Math.max(0, start)).split('\n').map((s) => s.trim()).filter(Boolean).join('\n'),

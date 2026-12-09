@@ -40,7 +40,28 @@ describe('a wish about the menu', () => {
     expect(read({ without: ['киноа'] }, 'без киноа').unknown).toEqual(['киноа'])
     expect(read({ like: ['рис'], without: ['техника'] }, 'побольше риса').unknown).toEqual([])
     expect(read({ budget: 200 }).unknown).toEqual(['200 ₽'])
-    expect(read({ like: ['рис'] }, 'аллергия на клубнику, больше риса').unknown).toEqual(['аллергия'])
+    expect(read({ like: ['рис'] }, 'аллергия на киви, больше риса').unknown).toEqual(['киви'])
+    expect(read({ like: ['рис'] }, 'я аллергик, больше риса').unknown).toEqual(['аллергия'])
+  })
+  it('never loses an allergy that the model has missed', () => {
+    expect(read({ without: ['свинина'] }, 'аллергия на орехи, без свинины')).toMatchObject({ allergens: ['nuts'], excluded: ['pork', 'nuts'] })
+    expect(read({ like: ['супы'] }, 'у меня непереносимость лактозы, больше супов').noLactose).toBe(true)
+    expect(read({ without: ['орехи'] }, 'аллергия на орехи, рыбу и яйца').allergens).toEqual(['nuts', 'fish', 'eggs'])
+    expect(read({ like: ['рыба'] }, 'аллергия на рыбу')).toMatchObject({ allergens: ['fish'], like: { meats: [] } })
+    expect(read({ without: ['свинина'] }, 'аллергия на клубнику, без свинины').excluded).toEqual(['pork', 'berries'])
+    expect(read({ without: ['свинина'] }, 'аллергия на киви, без свинины').unknown).toEqual(['киви'])
+    expect(read({ without: ['киви'] }, 'аллергия на киви и орехи')).toMatchObject({ allergens: ['nuts'], unknown: ['киви'] })
+  })
+  it('does not take what is wanted for an allergy', () => {
+    expect(read({ like: ['рыба'], without: ['орехи'] }, 'аллергия на орехи, хочу больше рыбы')).toMatchObject({ allergens: ['nuts'], like: { meats: ['fish'] } })
+    expect(read({ without: ['кунжут'] }, 'аллергия на кунжутное масло').excluded).toEqual(['sesoil'])
+  })
+  it('bans a product in all its forms', () => {
+    expect(read({ without: ['чечевица'] }, 'без чечевицы').excluded).toEqual(['lentg', 'lentr'])
+    expect(read({ without: ['красная чечевица'] }, 'без красной чечевицы').excluded).toEqual(['lentr'])
+    expect(read({ without: ['помидоры'] }, 'без помидоров').excluded).toEqual(['tomato'])
+    expect(read({ without: ['помидоры'] }, 'аллергия на помидоры').excluded).toEqual(['tomato', 'ctomato', 'tpaste', 'ketchup'])
+    expect(read({ without: ['молочный шоколад'] }, 'без молочного шоколада')).toMatchObject({ allergens: [], excluded: ['choc'] })
   })
 })
 
@@ -87,6 +108,12 @@ describe('a swap', () => {
     expect(read({ like: ['рыба'], day: 'среда', meal: 'ужин' }, 'больше рыбы').swap).toBeNull()
     expect(read({ like: ['рыба'], day: 'среда', meal: 'ужин' }, 'в среду на ужин рыбу').swap).toEqual({ day: 'среда', slot: 'dinner' })
     expect(read({ like: ['рыба'] }, 'поменьше мяса, побольше рыбы').swap).toBeNull()
+  })
+  it('does not read a day into another word', () => {
+    expect(read({ like: ['каши'], day: 'завтра', meal: 'завтрак' }, 'больше каш на завтрак').swap).toBeNull()
+    expect(read({ like: ['рыба'], day: 'среда', meal: 'ужин' }, 'в среднем на ужин больше рыбы').swap).toBeNull()
+    expect(read({ like: ['каши'], day: 'завтра', meal: 'завтрак' }, 'завтра на завтрак кашу').swap).toEqual({ day: 'завтра', slot: 'breakfast' })
+    expect(read({ like: ['рыба'], day: 'воскресенье', meal: 'обед' }, 'обед воскресенья рыбный').swap).toEqual({ day: 'воскресенье', slot: 'lunch' })
   })
   it('needs a day and a meal', () => {
     expect(() => wish({ day: '' })).toThrow('какое блюдо заменить')

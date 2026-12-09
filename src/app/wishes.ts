@@ -75,7 +75,8 @@ type Ban = { allergen?: Allergen; ids?: string[]; meat?: Meat; tool?: string; mi
 const BANS: [RegExp, Ban][] = [
   [/духовк/, { tool: 'духовка' }], [/аэрогрил/, { tool: 'аэрогриль' }], [/(^| )плит[аыу]/, { tool: 'плита' }],
   [/(^| )остр(ое|ого|ая|ые|ых|ой)( блюд\S*| ед\S*)?$/, { mild: true }],
-  [/лактоз/, { noLactose: true }], [/глютен/, { allergen: 'gluten' }], [/молочн|молочк/, { allergen: 'milk' }],
+  [/шоколад/, { ids: ['choc'] }],
+  [/лактоз/, { noLactose: true }], [/глютен|целиак|пшениц/, { allergen: 'gluten' }], [/молочн|молочк/, { allergen: 'milk' }],
   [/арахис/, { allergen: 'peanuts', ids: ['pbutter'] }], [/орех/, { allergen: 'nuts', ids: ['nuts'] }],
   [/кревет|морепродукт|ракообраз/, { allergen: 'crustaceans', ids: ['shrimp'] }],
   [/^рыб\S*$/, { allergen: 'fish', ids: ['salmon', 'pink', 'salmsalt'], meat: 'fish' }],
@@ -85,6 +86,34 @@ const BANS: [RegExp, Ban][] = [
   [/^кур(иц|ин)\S*$/, { ids: ['chicken', 'thigh'], meat: 'chicken' }], [/^говядин\S*$/, { ids: ['beef', 'bmince', 'bfat'], meat: 'beef' }],
   [/^свинин\S*$/, { ids: ['pork'], meat: 'pork' }], [/^индейк\S*$/, { ids: ['turkey'], meat: 'turkey' }],
 ]
+
+/** Other forms of a product: the first list goes with it always, the second only with an allergy. */
+const FORMS: Record<string, [string[], string[]]> = {
+  lentg: [['lentr'], []], beans: [['gbeans'], []], pasta: [['noodle'], []], tomato: [[], ['ctomato', 'tpaste', 'ketchup']],
+  chickpea: [[], ['hummus']], corn: [[], ['vegmix', 'starch']], carrot: [[], ['vegmix']], cabbage: [['peking'], []], salmon: [['salmsalt'], []],
+}
+
+const ALLERGY = /аллерг|непереносим|целиак/
+/** After these words the phrase is no longer about the allergy. */
+const TURN = /(^| )(но|а|без|не|хо(чу|чется|тим)|(по)?больше|(по)?меньше|лучше|давай\S*|добав\S*|замени\S*|поменя\S*|пусть|поэтому|бюджет\S*)( |$).*/
+
+/** What the allergy of the phrase is to, word for word. */
+function allergicTo(phrase: string): string[] {
+  const found: string[] = []
+  let listing = false
+  for (const part of phrase.toLowerCase().replace(/ё/g, 'е').split(/[.,;!?]/)) {
+    const start = ALLERGY.exec(part)
+    const tail = start ? plain(part.slice(start.index)).replace(/^\S+ ?/, '').replace(/^.*?(^| )на /, '') : plain(part)
+    const rest = tail.replace(TURN, '').trim()
+    const names = rest.split(/ (?:и|или) /).map((s) => s.replace(/^(на|и) /, '')).filter((s) => s.length > 2 && !/^(у )?(меня|нас|мужа|жены|сына|дочери|ребенка|детей)$/.test(s))
+    if (start) listing = true
+    // A list goes on after a comma; a longer piece is about something else.
+    else if (names.some((s) => s.split(' ').length > 2)) listing = false
+    if (listing) found.push(...names)
+    listing &&= rest === tail
+  }
+  return found
+}
 
 interface Answer { like: string[]; without: string[]; budget: number; minutes: number; day: string; meal: string }
 
@@ -97,6 +126,9 @@ function check(value: unknown): Answer {
   return a!
 }
 
+/** The day in any case: «в среду», but not «в среднем» or «на завтрак». */
+const dayWord = (day: string) => new RegExp(`(^| )${NEAR.includes(day) ? `${day.slice(0, -1)}(${day.at(-1)}|шн\S*|шк\S*)` : `${day.slice(0, -1)}[а-я]{0,2}`}( |$)`)
+
 /** The limits of the settings screen. */
 const fitMinutes = (n: number) => (n >= 60 ? 60 : n >= 45 ? 45 : 30)
 const MIN_BUDGET = 500, MAX_BUDGET = 1_000_000
@@ -105,7 +137,7 @@ const MIN_BUDGET = 500, MAX_BUDGET = 1_000_000
 export function readWish(value: unknown, phrase: string, products: Ingredient[]): Wish {
   const a = check(value)
   const said = plain(phrase)
-  const allergy = /аллерг|непереносим/i.test(phrase)
+  const allergy = ALLERGY.test(phrase.toLowerCase())
   const allergens = new Set<Allergen>(), excluded = new Set<string>(), tools = new Set<string>(), unknown: string[] = []
   const meats = new Set<Meat>(), kinds = new Set<Kind>()
   let mild = false, noLactose = false
@@ -114,15 +146,8 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
     if (like && 'meat' in like) meats.add(like.meat)
     else if (like) kinds.add(like.kind)
   }
-  for (const name of a.without) {
-    const ban = BANS.find(([pattern]) => pattern.test(plain(name)))?.[1]
-    if (!ban) {
-      const { id } = find(name, products)
-      if (id) excluded.add(id)
-      // The model makes words up; those are no wish of the user. With an allergy it is safer to tell.
-      else if (name.trim() && (allergy || said.includes(plain(name).slice(0, 4)))) unknown.push(name.trim())
-      continue
-    }
+  const banFor = (name: string) => BANS.find(([pattern]) => pattern.test(plain(name)))?.[1]
+  function apply(ban: Ban) {
     if (ban.allergen && (allergy || !ban.ids)) allergens.add(ban.allergen)
     for (const id of ban.ids ?? []) excluded.add(id)
     if (ban.tool) tools.add(ban.tool)
@@ -130,6 +155,29 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
     mild ||= !!ban.mild
     noLactose ||= !!ban.noLactose
   }
+  function exclude(name: string): boolean {
+    const { id, sure } = find(name, products)
+    if (!id) return false
+    const [always, allergic] = FORMS[id] ?? [[], []]
+    for (const one of [id, ...(sure ? always : []), ...(allergy ? allergic : [])]) excluded.add(one)
+    return true
+  }
+  for (const name of a.without) {
+    const ban = banFor(name)
+    if (ban) apply(ban)
+    // The model makes words up; those are no wish of the user. With an allergy it is safer to tell.
+    else if (!exclude(name) && name.trim() && (allergy || said.includes(plain(name).slice(0, 4)))) unknown.push(name.trim())
+  }
+  // The model may miss an allergy, so the phrase itself is read too.
+  const allergic = allergicTo(phrase)
+  const isAllergen = (b: Ban | undefined) => b !== undefined && (b.allergen !== undefined || b.noLactose === true)
+  for (const name of allergic) {
+    const ban = banFor(name) ?? name.split(' ').map(banFor).find(isAllergen)
+    if (ban) apply(ban)
+    else if (!exclude(name) && !unknown.some((u) => plain(u).slice(0, 4) === name.slice(0, 4))) unknown.push(name)
+  }
+  // «Орехи нельзя, аллергия»: it is not said to what.
+  if (allergy && allergic.length === 0) for (const ban of said.split(' ').map(banFor)) if (ban && isAllergen(ban) && !(ban.meat && meats.has(ban.meat))) apply(ban)
   if (allergy && allergens.size + excluded.size === 0 && !noLactose && unknown.length === 0) unknown.push('аллергия')
   const budget = a.budget >= MIN_BUDGET && a.budget <= MAX_BUDGET ? Math.round(a.budget) : null
   if (a.budget > 0 && budget === null) unknown.push(`${a.budget} ₽`)
@@ -140,7 +188,7 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
   }
   // The model calls everything a swap when asked, so the phrase itself tells: a dish is named by its day and meal.
   const slot = said.includes(a.meal) ? MEALS[a.meal] : null
-  if (slot && a.day !== '' && said.includes(a.day.slice(0, -1))) return { ...wish, swap: { day: a.day, slot } }
+  if (slot && a.day !== '' && dayWord(a.day).test(said)) return { ...wish, swap: { day: a.day, slot } }
   if (/(^| )(замени|поменя)/.test(said)) throw new Error(NO_DISH)
   const empty = meats.size + kinds.size + allergens.size + excluded.size + tools.size + unknown.length === 0
   if (empty && !mild && !noLactose && budget === null && wish.minutes === null) throw new Error(NOT_UNDERSTOOD)

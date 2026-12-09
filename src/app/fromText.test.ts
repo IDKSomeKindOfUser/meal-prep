@@ -44,6 +44,22 @@ describe('a recipe out of a text', () => {
     expect(Object.fromEntries(Object.keys(ids).map((name) => [name, row(name, 100, 'г')[0]]))).toEqual(ids)
   })
 
+  it('does not take a product for another that sounds like it', () => {
+    for (const name of ['маслины', 'маслята', 'свиная грудинка', 'нутелла', 'сахарозаменитель', 'шоколадный батончик'])
+      expect([name, row(name, 100, 'г')[0]]).toEqual([name, ''])
+    expect(row('бедро индейки', 100, 'г')[0]).toBe('turkey')
+  })
+
+  it('marks allergens of spice mixes and hot food', () => {
+    const spiced = (spice: string) => read([{ name: 'рис', amount: 100, unit: 'г' }], { spices: [spice] })
+    for (const name of ['карри', 'гарам масала', 'хмели-сунели', 'уцхо-сунели', 'горчица']) expect([name, spiced(name).spiceAllergens]).toEqual([name, ['mustard']])
+    expect(spiced('майонез').spiceAllergens).toEqual(['mustard', 'eggs'])
+    expect(spiced('сметана').spiceAllergens).toEqual(['milk'])
+    expect(spiced('перец чили').spicy).toBe(true)
+    expect(spiced('паприка').spicy).toBe(false)
+    expect(read([{ name: 'рис', amount: 100, unit: 'г' }], {}, 'Нарежьте рис острым ножом').spicy).toBe(false)
+  })
+
   it('marks a product whose name says more than the catalog knows', () => {
     expect(row('сыр пармезан', 40, 'г')).toEqual(['cheese', '40', true])
     expect(row('крупное свежее яблоко', 1, 'шт')).toEqual(['apple', '1', false])
