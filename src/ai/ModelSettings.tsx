@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { readJson, type Task } from './ai'
+import { recipeHash } from '../app/route'
 import { device, isDownloaded, isSupported, remove } from './device'
 import { ModelLoader } from './ModelLoader'
 
@@ -63,6 +64,8 @@ export function ModelSettings() {
   if (state === 'absent') return <ModelLoader onReady={() => setState('ready')} />
   return (
     <>
+      <p className="hint">Нейросеть понимает обычные фразы. Чтобы поменять меню, нажмите «Собрать меню заново» на экране «Сегодня» и напишите, например: «замени ужин в среду на рыбу». Ещё она заполняет форму рецепта по скопированному тексту.</p>
+      <p><a className="link" href="#today">Открыть «Сегодня»</a> · <a className="link" href={recipeHash('new')}>Рецепт из текста</a></p>
       <p role="status">{stage ?? (result || 'Нейросеть скачана.')}</p>
       {stage !== null
         ? <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>
