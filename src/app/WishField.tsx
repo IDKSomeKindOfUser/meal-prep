@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ai, type Source } from '../ai'
-import { isDownloaded, isSupported } from '../ai/device'
+import { ai, AiError, type Source } from '../ai'
 import { SourceNote } from '../ai/ModelLoader'
 import type { Ingredient } from '../data/types'
+import { readPhrase } from './phrase'
 import { loadText, saveText, WISH_TEXT } from './recipeText'
 import { readWish, WISH_TASK, type Wish } from './wishes'
 
@@ -15,28 +15,30 @@ interface Props {
   onWish: (wish: Wish | null) => void
 }
 
-/** Reads a wish in the words of the user. Shows nothing until the model is downloaded: the settings screen offers that. */
+/** Reads a wish in the words of the user: by rules, and with the model only what the rules do not understand. */
 export default function WishField({ products, onWish }: Props) {
-  const [ready, setReady] = useState(false)
   const [text, setText] = useState(() => loadText(WISH_TEXT))
   /** What the running model is doing. */
   const [stage, setStage] = useState<string | null>(null)
-  const [source, setSource] = useState<Source | null>(null)
+  const [source, setSource] = useState<Source | 'rules' | null>(null)
   const [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
-  useEffect(() => {
-    let gone = false
-    Promise.all([isDownloaded(), isSupported()]).then((all) => { if (!gone) setReady(all.every(Boolean)) }, () => {})
-    return () => { gone = true; abort.current?.abort() }
-  }, [])
+  useEffect(() => () => abort.current?.abort(), [])
 
   async function read() {
     const { signal } = abort.current = new AbortController()
     onWish(null)
     setSource(null)
     setError('')
-    setStage('Запускаем нейросеть…')
+    const { answer, left } = readPhrase(text, products)
+    const byRules = () => {
+      const wish = readWish(answer, text, products)
+      onWish({ ...wish, unknown: [...new Set([...wish.unknown, ...left])] })
+      setSource('rules')
+    }
     try {
+      if (left.length === 0) return byRules()
+      setStage('Запускаем нейросеть…')
       const { value, source } = await ai.parse(WISH_TASK, text, {
         signal,
         onLoad: (done) => setStage(done < 1 ? `Загружаем нейросеть в память: ${Math.floor(done * 100)} %` : 'Читает пожелание…'),
@@ -45,13 +47,15 @@ export default function WishField({ products, onWish }: Props) {
       onWish(readWish(value, text, products))
       setSource(source)
     } catch (e) {
-      if (!signal.aborted) setError(e instanceof Error ? e.message : String(e))
+      if (signal.aborted) return
+      // Without the model something is still understood.
+      if (e instanceof AiError) try { return byRules() } catch (byRules) { if (e.kind === 'unavailable') e = byRules }
+      setError(e instanceof Error ? e.message : String(e))
     } finally {
       setStage(null)
     }
   }
 
-  if (!ready) return null
   return (
     <div className="group">
       <div className="field">
@@ -65,7 +69,7 @@ export default function WishField({ products, onWish }: Props) {
         : <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Остановить</button>}
       <div role="status">
         {stage && <p>{stage}</p>}
-        {source && <><p>Проверьте ниже, как понято пожелание.</p><SourceNote source={source} /></>}
+        {source && <><p>Проверьте ниже, как понято пожелание.</p>{source === 'rules' ? <p className="hint">Разобрано без нейросети</p> : <SourceNote source={source} />}</>}
       </div>
       {error && <p className="warn" role="alert">{error}</p>}
     </div>

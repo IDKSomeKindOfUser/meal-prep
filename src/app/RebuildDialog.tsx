@@ -65,7 +65,7 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
   const unknown = wish ? [...wish.unknown, ...(swap && wish.budget !== null ? ['бюджет'] : [])] : []
 
   function understood(next: Wish | null) {
-    const found = next?.swap ? swapOptions(plan, next, catalog, today) : null
+    const found = next?.swap ? swapOptions(plan, next, catalog, today, cookDay) : null
     // The wish before this one takes its choices with it.
     if (wish && !swap && likes(wish)) setAnswers((a) => ({ ...a, meats: [], kinds: [], avoid: [] }))
     setWish(next)

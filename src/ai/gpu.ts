@@ -11,6 +11,11 @@ const AHEAD = 4
 export interface GpuWatch {
   /** Starts counting the commands of a new stage. */
   stage: (name: string) => void
+  /**
+   * Until the next stage, commands are sent whole. A word of an answer is little work, but takes 80 parts, and the browser
+   * may hold each part until the next frame of the screen: half a second a word.
+   */
+  shortSteps: () => void
   isLost: () => boolean
   /** Waits a moment, because the loss of the chip is announced after the error it causes. */
   report: () => Promise<string>
@@ -20,7 +25,7 @@ export interface GpuWatch {
  * Sends long command lists in parts of a few compute passes. WebLLM puts the whole reading of a text into one list,
  * and phones turn the video chip off when a list takes too long.
  */
-function split(device: GPUDevice, passes: number) {
+function split(device: GPUDevice, passes: () => number) {
   const parts = new WeakMap<GPUCommandBuffer, GPUCommandBuffer[]>()
   const createCommandEncoder = device.createCommandEncoder.bind(device)
   device.createCommandEncoder = (descriptor) => {
@@ -33,7 +38,7 @@ function split(device: GPUDevice, passes: number) {
     let extra: GPUCommandEncoder | null = null
     let count = 0
     first.beginComputePass = (options) => {
-      if (count === passes) {
+      if (count >= passes()) {
         done.push(extra ? extra.finish() : finish())
         extra = createCommandEncoder(descriptor)
         count = 0
@@ -105,6 +110,7 @@ function pace(device: GPUDevice, ahead: number) {
 export function watchGpu(prototype: Pick<GPUAdapter, 'requestDevice'> = GPUAdapter.prototype, patience = 1000, passes = PASSES, ahead = AHEAD): GpuWatch {
   let name = ''
   let start = 0
+  let limit = passes
   let batches = 0
   let lastBatch = 0
   let chip = ''
@@ -141,7 +147,7 @@ export function watchGpu(prototype: Pick<GPUAdapter, 'requestDevice'> = GPUAdapt
     }
     // After the counting, so that it counts every part, and only when the chip gets it.
     pace(device, ahead)
-    split(device, passes)
+    split(device, () => limit)
   }
 
   const requestDevice = prototype.requestDevice
@@ -154,7 +160,8 @@ export function watchGpu(prototype: Pick<GPUAdapter, 'requestDevice'> = GPUAdapt
   }
 
   return {
-    stage: (next) => { name = next; start = performance.now(); batches = 0 },
+    stage: (next) => { name = next; start = performance.now(); batches = 0; limit = passes },
+    shortSteps: () => { limit = Infinity },
     isLost: () => lost !== null,
     async report() {
       const now = performance.now()

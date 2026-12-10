@@ -1,4 +1,4 @@
-import type { Adapter, Progress } from './ai'
+import { AiError, type Adapter, type Progress } from './ai'
 import type { ModelAnswer, ModelRequest } from './model.worker'
 
 /** Megabytes to download. */
@@ -25,6 +25,12 @@ export const isDownloaded = async () => localStorage.getItem(DOWNLOADED) !== nul
 /** Milliseconds without work after which the model leaves the memory of the video chip: it holds 2 GB there. */
 export const IDLE = 60_000
 
+/** Milliseconds for the chip to free the memory before the next try. */
+export const RETRY = 1000
+
+/** The model itself broke off, most often because the phone has taken the video chip away. */
+class Crash extends Error {}
+
 let worker: Worker | null = null
 let idle: ReturnType<typeof setTimeout> | undefined
 let next = 0
@@ -44,14 +50,14 @@ function model(): Worker {
   worker = new Worker(new URL('./model.worker.ts', import.meta.url), { type: 'module' })
   worker.onmessage = ({ data }: MessageEvent<ModelAnswer>) => {
     if ('load' in data) waiting.get(data.id)?.onLoad?.(data.load)
-    else if ('error' in data) stop(new Error(data.error))
+    else if ('error' in data) stop(new Crash(data.error))
     else {
       waiting.get(data.id)?.resolve(data.text)
       waiting.delete(data.id)
       if (waiting.size === 0) idle = setTimeout(() => stop(new Error('The model was idle')), IDLE)
     }
   }
-  worker.onerror = (e) => stop(new Error(e.message))
+  worker.onerror = (e) => stop(new Crash(e.message))
   return worker
 }
 
@@ -66,6 +72,17 @@ function run(request: Omit<ModelRequest, 'id'>, { signal, onLoad }: Progress = {
     waiting.set(id, { resolve: settle(resolve), reject: settle(reject), onLoad })
     model().postMessage({ id, ...request } satisfies ModelRequest)
   })
+}
+
+/** A model that breaks off is started afresh, once. */
+async function runTwice(request: Omit<ModelRequest, 'id'>, progress?: Progress): Promise<string> {
+  try {
+    return await run(request, progress)
+  } catch (e) {
+    if (!(e instanceof Crash)) throw e
+    await new Promise((resolve) => setTimeout(resolve, RETRY))
+    return run(request, progress).catch((again: unknown) => { throw again instanceof Crash ? new AiError('chip', again) : again })
+  }
 }
 
 /** Downloads the model. What has arrived before a cancel stays, the next try goes on from there. */
@@ -85,5 +102,5 @@ export async function remove() {
 
 export const device: Adapter = {
   ready: async () => await isDownloaded() && await isSupported(),
-  parse: ({ system, schema, maxTokens }, text, progress) => run({ job: { system, schema: JSON.stringify(schema), maxTokens, text } }, progress),
+  parse: ({ system, schema, maxTokens }, text, progress) => runTwice({ job: { system, schema: JSON.stringify(schema), maxTokens, text } }, progress),
 }

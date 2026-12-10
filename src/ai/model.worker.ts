@@ -1,4 +1,5 @@
 import { MLCEngine } from '@mlc-ai/web-llm'
+import { pickGreedily } from './greedy'
 import { watchGpu } from './gpu'
 
 const MODEL = 'Qwen3.5-2B-q4f16_1-MLC'
@@ -17,6 +18,8 @@ async function load(id: number): Promise<MLCEngine> {
   gpu.stage('загрузка')
   const fresh = new MLCEngine({ initProgressCallback: ({ progress }) => answer({ id, load: progress }) })
   await fresh.reload(MODEL)
+  // The text has been read by the first token; the rest are short steps.
+  pickGreedily(fresh, gpu.shortSteps)
   return engine = fresh
 }
 

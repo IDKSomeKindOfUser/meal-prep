@@ -4,7 +4,7 @@ import { ingredients } from '../data'
 import { ALLERGENS, type Allergen } from '../data/types'
 import { defaultCatalog as catalog, planMenu } from '../planner'
 import { violations } from '../planner/constraints'
-import { meatsOf } from '../planner/prefer'
+import { kindsOf, meatsOf } from '../planner/prefer'
 import { NO_LIMITS, SLOTS, type Settings } from '../planner/types'
 import { EMPTY_FORM } from './form'
 import { readWish, swapOptions, WISH_TASK, wishForm, wishSettings, type Wish } from './wishes'
@@ -113,6 +113,22 @@ describe('a swap', () => {
     expect(() => swap(wish({ day: 'среда' }), '2026-12-10')).toThrow('нет такого дня')
     expect(() => swap(wish({ day: 'завтра' }), '2026-12-13')).toThrow('нет такого дня')
     expect(() => swap(wish({ day: 'среда' }), '2027-02-01')).toThrow('нет такого дня')
+  })
+  it('without a day is of the cooking that is changed, or of the nearest day', () => {
+    const w = read({ like: ['макароны', 'картошка'], meal: 'ужин' }, 'Хочу заменить ужин на макароны с картошкой')
+    expect(w).toMatchObject({ swap: { day: '', slot: 'dinner' }, unknown: [] })
+    expect(swapOptions(plan, w, catalog, START, '2026-12-11')).toMatchObject({ block: 1, date: '2026-12-11', slot: 'dinner' })
+    expect(swapOptions(plan, w, catalog, '2026-12-12', '2026-12-11')).toMatchObject({ block: 1, date: '2026-12-12' })
+    expect(swap(w, '2026-12-09')).toMatchObject({ block: 0, date: '2026-12-09' })
+    expect(() => swap(w, '2027-02-01')).toThrow('закончилось')
+  })
+  it('offers the dishes with everything asked for first', () => {
+    for (const meal of ['обед', 'ужин']) {
+      const { options } = swap(wish({ like: ['курица', 'рис'], meal }))
+      const fits = options.map(({ recipe }) => Number(meatsOf(recipe).includes('chicken')) + Number(kindsOf(recipe).includes('rice')))
+      expect(fits).toEqual([...fits].sort((a, b) => b - a))
+      expect(fits[0]).toBe(2)
+    }
   })
   it('keeps to the time that was named', () => {
     for (const { recipe } of swap(wish({ minutes: 30 })).options) expect(recipe.minutes).toBeLessThanOrEqual(30)

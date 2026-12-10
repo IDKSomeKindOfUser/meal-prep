@@ -22,13 +22,15 @@ const MESSAGES = {
   signin: 'Войдите в аккаунт, чтобы нейросеть работала через сервер.',
   busy: 'Слишком много запросов. Попробуйте позже.',
   offline: 'Нейросеть не отвечает. Проверьте сеть и попробуйте ещё раз.',
+  chip: 'Видеочип не справился с нейросетью. Закройте другие вкладки и приложения и попробуйте ещё раз.',
   failed: 'Нейросеть не справилась с текстом. Попробуйте ещё раз или напишите иначе.',
 }
 
 /** A failure with a message for the user. */
 export class AiError extends Error {
-  constructor(readonly kind: keyof typeof MESSAGES) {
-    super(MESSAGES[kind])
+  /** `cause`: what exactly has happened, for a bug report. */
+  constructor(readonly kind: keyof typeof MESSAGES, cause?: unknown) {
+    super(MESSAGES[kind], { cause })
   }
 }
 

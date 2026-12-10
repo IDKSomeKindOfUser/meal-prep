@@ -90,6 +90,25 @@ describe('watching the video chip', () => {
     expect(await watch.report()).toContain('команд 3,')
   })
 
+  it('sends a short step whole, until the next stage', async () => {
+    const { chip, sent, finish } = fakeChip()
+    const watch = watchGpu(chip, 0, 1)
+    const device = await chip.requestDevice()
+    const step = async () => {
+      const encoder = device.createCommandEncoder()
+      for (const label of ['a', 'b']) encoder.beginComputePass({ label })
+      device.queue.submit([encoder.finish()])
+      await finish()
+    }
+    watch.stage('ответ')
+    watch.shortSteps()
+    await step()
+    expect(sent).toEqual(['a b'])
+    watch.stage('ответ')
+    await step()
+    expect(sent).toEqual(['a b', 'a', 'b'])
+  })
+
   it('gives the chip more only when it is done, and keeps the order of everything else', async () => {
     const { chip, sent, finish } = fakeChip()
     watchGpu(chip, 0, 1, 2)

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { readJson, type Task } from './ai'
+import { AiError, readJson, type Task } from './ai'
 import { recipeHash } from '../app/route'
 import { device, isDownloaded, isSupported, remove } from './device'
 import { ModelLoader } from './ModelLoader'
@@ -42,7 +42,10 @@ export function ModelSettings() {
       const { products } = readJson(raw) as { products: string[] }
       setResult(`Работает. Ответ за ${Math.round((performance.now() - start) / 1000)} с: ${products.join(', ')}.`)
     } catch (e) {
-      if (!signal.aborted) setError(`Не сработало. ${e instanceof Error ? e.message : String(e)}`)
+      if (!signal.aborted) {
+        const { message } = e instanceof AiError && e.cause instanceof Error ? e.cause : e instanceof Error ? e : new Error(String(e))
+        setError(`Не сработало. ${message}`)
+      }
     } finally {
       setStage(null)
     }

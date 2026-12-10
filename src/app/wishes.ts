@@ -1,7 +1,7 @@
 import type { Task } from '../ai/ai'
 import type { Allergen, Ingredient } from '../data/types'
 import { alternatives, type Alternative, type Menu } from '../planner'
-import type { Kind, Meat, Prefer } from '../planner/prefer'
+import { kindsOf, meatsOf, type Kind, type Meat, type Prefer } from '../planner/prefer'
 import { blocks } from '../planner/schedule'
 import type { Catalog, Settings, Slot } from '../planner/types'
 import { addDays, dayOfPlan, weekday } from './dates'
@@ -13,18 +13,18 @@ const LIKES: [RegExp, { meat: Meat } | { kind: Kind }][] = [
   [/без мяс|вегетар/, { meat: 'none' }],
   [/кур(иц|ин|оч)/, { meat: 'chicken' }], [/индей|индюш/, { meat: 'turkey' }], [/говя/, { meat: 'beef' }], [/свин/, { meat: 'pork' }],
   [/рыб|лосос|семг|форел|горбуш|кревет|морепрод/, { meat: 'fish' }],
-  [/(^| )каш|овсян|манк/, { kind: 'porridge' }], [/(^| )суп|борщ|лагман|харчо/, { kind: 'soup' }], [/(^| )паст|макарон|лапш|спагет/, { kind: 'pasta' }],
+  [/(^| )каш|овсян|манк/, { kind: 'porridge' }], [/(^| )суп|борщ|лагман|харчо/, { kind: 'soup' }], [/(^| )паст|макаро|лапш|спагет/, { kind: 'pasta' }],
   [/(^| )рис/, { kind: 'rice' }], [/греч/, { kind: 'buckwheat' }], [/картоф|картош|пюре/, { kind: 'potato' }], [/бобов|чечев|фасол|(^| )нут/, { kind: 'legumes' }],
   [/лаваш|тортил|шаурм/, { kind: 'wrap' }], [/запекан|выпечк/, { kind: 'bake' }],
   [/яйц|яиц|яичн|омлет/, { kind: 'eggs' }], [/творо|сырник/, { kind: 'cottage' }],
 ]
-const likeFor = (name: string) => LIKES.find(([pattern]) => pattern.test(plain(name)))?.[1]
+export const likeFor = (name: string) => LIKES.find(([pattern]) => pattern.test(plain(name)))?.[1]
 /** Items in a list of the model: with nothing to stop it, it may repeat one word till the answer is cut off. */
 const MAX_ITEMS = 8
 const WEEK = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье']
 const NEAR = ['сегодня', 'завтра', 'послезавтра']
-const DAYS = ['', ...NEAR, ...WEEK]
-const MEALS: Record<string, Slot | null> = { '': null, завтрак: 'breakfast', обед: 'lunch', ужин: 'dinner', перекус: 'snack' }
+export const DAYS = ['', ...NEAR, ...WEEK]
+export const MEALS: Record<string, Slot | null> = { '': null, завтрак: 'breakfast', обед: 'lunch', ужин: 'dinner', перекус: 'snack' }
 
 const list = (items: object) => ({ type: 'array', items, maxItems: MAX_ITEMS })
 const text = { type: 'string' }
@@ -71,7 +71,7 @@ export interface Wish extends Bans {
   like: Prefer
   budget: number | null
   minutes: number | null
-  /** `null`: the wish is about the whole menu. */
+  /** `null`: the wish is about the whole menu. `day` is '' when only the meal was named. */
   swap: { day: string; slot: Slot } | null
   /** What the app cannot take into account, in the words of the user. */
   unknown: string[]
@@ -96,6 +96,8 @@ const BANS: [RegExp, Ban][] = [
   [/^кур(иц|ин)\S*$/, { ids: ['chicken', 'thigh'], meat: 'chicken' }], [/^говядин\S*$/, { ids: ['beef', 'bmince', 'bfat'], meat: 'beef' }],
   [/^свинин\S*$/, { ids: ['pork'], meat: 'pork' }], [/^индейк\S*$/, { ids: ['turkey'], meat: 'turkey' }],
 ]
+
+export const banFor = (name: string) => BANS.find(([pattern]) => pattern.test(plain(name)))?.[1]
 
 /** Other forms of a product: the first list goes with it always, the second only with an allergy. */
 const FORMS: Record<string, [string[], string[]]> = {
@@ -125,7 +127,7 @@ function allergicTo(phrase: string): string[] {
   return found
 }
 
-interface Answer { like: string[]; without: string[]; budget: number; minutes: number; day: string; meal: string }
+export interface Answer { like: string[]; without: string[]; budget: number; minutes: number; day: string; meal: string }
 
 function check(value: unknown): Answer {
   const a = value as Answer | null
@@ -137,7 +139,12 @@ function check(value: unknown): Answer {
 }
 
 /** The day in any case: «в среду», but not «в среднем» or «на завтрак». */
-const dayWord = (day: string) => new RegExp(`(^| )${NEAR.includes(day) ? `${day}(шн[а-я]+)?` : `${day.slice(0, -1)}[а-я]{0,2}`}( |$)`)
+export const dayWord = (day: string) => new RegExp(`(^| )${NEAR.includes(day) ? `${day}(шн[а-я]+)?` : `${day.slice(0, -1)}[а-я]{0,2}`}( |$)`)
+
+/** «Замени», «вместо»: the phrase is about one dish. */
+const SWAP = /(^| )(замен|помен(?!ьше)|смени|вместо)/
+/** The wish is about many days. */
+const MANY = /(^| )(по)?(больше|меньше|чаще)( |$)|недел|кажд|всегда|(завтрак|обед|перекус|ужин)(и|ы|ов|ам|ах)( |$)/
 
 /** The limits of the settings screen. */
 const fitMinutes = (n: number) => (n >= 60 ? 60 : n >= 45 ? 45 : 30)
@@ -164,7 +171,6 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
     else if (like) kinds.add(like.kind)
     else if (word.trim() && !/быстр|прощ/.test(word) && said.includes(plain(word).slice(0, 4))) unknown.push(word.trim())
   }
-  const banFor = (name: string) => BANS.find(([pattern]) => pattern.test(plain(name)))?.[1]
   function apply(ban: Ban) {
     if (ban.allergen && (allergy || !ban.ids)) allergens.add(ban.allergen)
     for (const id of ban.ids ?? []) excluded.add(id)
@@ -212,9 +218,12 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
   // The model calls everything a swap when asked, so the phrase itself tells: a dish is named by its day and meal.
   const slot = said.includes(a.meal) ? MEALS[a.meal] : null
   if (slot && a.day !== '' && dayWord(a.day).test(said)) return { ...wish, swap: { day: a.day, slot } }
-  if (/(^| )(замени|поменя)/.test(said)) throw new Error(NO_DISH)
   const empty = meats.size + kinds.size + avoid.size + allergens.size + excluded.size + tools.size + unknown.length === 0
-  if (empty && !mild && !noLactose && budget === null && wish.minutes === null) throw new Error(NOT_UNDERSTOOD)
+    && !mild && !noLactose && budget === null && wish.minutes === null
+  // «Ужин» with no day: of the cooking that is being changed, or the nearest one.
+  if (slot && !empty && (SWAP.test(said) || (meats.size + kinds.size > 0 && !MANY.test(said)))) return { ...wish, swap: { day: '', slot } }
+  if (SWAP.test(said)) throw new Error(NO_DISH)
+  if (empty) throw new Error(NOT_UNDERSTOOD)
   return wish
 }
 
@@ -248,9 +257,9 @@ export interface Swap {
   matched: boolean
 }
 
-/** Dishes for a swap the phrase asks for. Every limit of the plan still holds. */
+/** Dishes for a swap the phrase asks for. Every limit of the plan still holds. `cookDay`: ISO date of the only cooking that changes. */
 export function swapOptions(
-  plan: { start: string; settings: Settings; menu: Menu }, wish: Wish, catalog: Catalog, today: string,
+  plan: { start: string; settings: Settings; menu: Menu }, wish: Wish, catalog: Catalog, today: string, cookDay?: string,
 ): Swap {
   if (!wish.swap) throw new Error(NO_DISH)
   const { day: name, slot } = wish.swap
@@ -260,13 +269,18 @@ export function swapOptions(
   const near = NEAR.indexOf(name)
   const from = place.state === 'before' ? 0 : place.day
   const days = place.state === 'ended' ? [] : Array.from({ length: length - from }, (_, i) => from + i)
-  const day = days.find((d) => near >= 0 ? addDays(start, d) === addDays(today, near) : weekday(addDays(start, d)) === name)
+  const all = blocks(settings.cookTimes, settings.weeks)
+  const blockOf = (d: number) => all.findIndex((b) => d >= b.firstDay && d < b.firstDay + b.days)
+  const day = name === '' ? days.find((d) => addDays(start, all[blockOf(d)]!.cookDay) === cookDay) ?? days[0]
+    : days.find((d) => near >= 0 ? addDays(start, d) === addDays(today, near) : weekday(addDays(start, d)) === name)
+  if (day === undefined && name === '') throw new Error('Это меню уже закончилось, поменять в нём ничего нельзя.')
   if (day === undefined) throw new Error(`В меню нет такого дня: ${name}. Прошедшие дни поменять нельзя.`)
-  const block = blocks(settings.cookTimes, settings.weeks).findIndex((b) => day >= b.firstDay && day < b.firstDay + b.days)
-  const { cookDay } = blocks(settings.cookTimes, settings.weeks)[block]!
-  const strict: Settings = { ...ban(settings, wish), preferAt: { [cookDay]: wish.like } }
-  const all = alternatives(plan.menu, block, slot, strict, catalog).filter((o) => wish.minutes === null || o.recipe.minutes <= wish.minutes)
-  const wished = all.filter((o) => o.wished)
+  const block = blockOf(day)
+  const strict: Settings = { ...ban(settings, wish), preferAt: { [all[block]!.cookDay]: wish.like } }
+  const found = alternatives(plan.menu, block, slot, strict, catalog).filter((o) => wish.minutes === null || o.recipe.minutes <= wish.minutes)
+  // «Макароны с картошкой»: a dish with both stands before a dish with one.
+  const fit = ({ recipe }: Alternative) => meatsOf(recipe).filter((m) => wish.like.meats.includes(m)).length + kindsOf(recipe).filter((k) => wish.like.kinds.includes(k)).length
+  const wished = found.filter((o) => o.wished).sort((a, b) => fit(b) - fit(a))
   const asked = wish.like.meats.length + wish.like.kinds.length > 0
-  return { block, slot, date: addDays(start, day), options: (wished.length > 0 ? wished : all).slice(0, 3), matched: !asked || wished.length > 0 }
+  return { block, slot, date: addDays(start, day), options: (wished.length > 0 ? wished : found).slice(0, 3), matched: !asked || wished.length > 0 }
 }
