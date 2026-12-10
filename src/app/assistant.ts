@@ -25,6 +25,8 @@ export interface Heard {
   dish: NamedDish | null
   /** The rules left something out that the model may understand. */
   askModel: boolean
+  /** A cheap menu is asked for; without a sum nothing can be done about it. */
+  cheap?: boolean
   /** Why it is unclear, when that is known. */
   problem?: string
 }
@@ -39,7 +41,7 @@ const NOTHING_ASKED: Wish = {
 }
 
 const TYPOS: [RegExp, string][] = [
-  [/ё/g, 'е'], [/(?<![а-я])алл?ерг/g, 'аллерг'], [/(?<![а-я])хач(у|ется)/g, 'хоч$1'], [/(?<![а-я])скока/g, 'сколько'], [/(?<![а-я])(чо|че|шо)(?![а-я])/g, 'что'], [/(?<![а-я])седня|(?<![а-я])сегодне/g, 'сегодня'],
+  [/ё/g, 'е'], [/(?<![а-я])не дорог/g, 'недорог'], [/(?<![а-я])алл?ерг/g, 'аллерг'], [/(?<![а-я])хач(у|ется)/g, 'хоч$1'], [/(?<![а-я])скока/g, 'сколько'], [/(?<![а-я])(чо|че|шо)(?![а-я])/g, 'что'], [/(?<![а-я])седня|(?<![а-я])сегодне/g, 'сегодня'],
 ]
 const GREETING = /^(привет\S*|здравствуй\S*|здорово|хай|добр(ый|ое|ой) (день|вечер|утро)|доброе утро|спасибо( большое)?|благодарю|пока|до свидания)( |$)/
 const OFFTOPIC = /погод|анекдот|шутк|пошути|новост|курс (доллар|евро|валют)|как (у тебя )?дела|кто ты|как тебя зовут|что ты (умеешь|можешь)|сколько (тебе лет|времени)( |$)|который час|стих|песн/
@@ -48,6 +50,8 @@ const QUESTION = /^(что(?! ?(бы|нибудь))|сколько|когда|к
 const WILL_BE = /(^| )(есть|будет|будут)( |$)/
 const LEAD = /^((а|ну|и|скажи|подскажи|покажи|расскажи|напомни|пожалуйста) )+/
 const RECIPE = /рецепт (?!поменьше|попроще)|как (его |это )?(при|с)?готовить/
+const CHEAP = /(?<![а-я])(недорог|дешев|подешев|эконом|бюджетн)/
+const PRICE = 'Для цены назовите сумму, например: «уложиться в 4000».'
 const FAST = /быстр|прощ|прост(ое|ого|ой)/
 
 const MEAL_NAMES = Object.keys(MEALS).filter((m) => m !== '')
@@ -90,12 +94,16 @@ export function hear(text: string, products: Ingredient[], recipes: readonly Rec
     wish = { ...wish, unknown: [...new Set([...wish.unknown, ...reading.left])], swap: slot ? { day: reading.answer.day, slot } : null }
     return is(dish.absent ? 'absent' : 'swap', { wish, dish })
   }
-  const { answer, left } = reading
+  const { answer } = reading
+  const left = reading.left.map((l) => l.split(' ').filter((w) => !CHEAP.test(w)).join(' ')).filter((l) => l !== '')
+  const cheap = CHEAP.test(phrase)
+  reading = { ...reading, left }
   try {
     const wish = readWish(answer, phrase, products)
-    return is(kindByWish(wish), { wish: { ...wish, unknown: [...new Set([...wish.unknown, ...left])] }, askModel: left.length > 0 })
+    return is(kindByWish(wish), { wish: { ...wish, unknown: [...new Set([...wish.unknown, ...left])] }, askModel: left.length > 0, cheap })
   } catch (e) {
-    return is('unclear', { askModel: left.length > 0, ...(isSwap && { problem: NO_DISH }), ...(e instanceof Error && e.message === NO_DISH && { problem: NO_DISH }) })
+    const price = cheap && { problem: left.length > 0 ? `Не понял: ${quoted(left)}. ${PRICE}` : PRICE }
+    return is('unclear', { askModel: left.length > 0, cheap, ...price, ...(isSwap && { problem: NO_DISH }), ...(e instanceof Error && e.message === NO_DISH && { problem: NO_DISH }) })
   }
 }
 
@@ -106,7 +114,7 @@ export function heardByModel(heard: Heard, value: unknown, products: Ingredient[
     // No ban is ever lost: what the rules found stays.
     const ours = heard.wish
     const both = <T>(a: T[], b: T[] | undefined) => [...new Set([...a, ...(b ?? [])])]
-    const safe = { ...wish, allergens: both(wish.allergens, ours?.allergens), excluded: both(wish.excluded, ours?.excluded), tools: both(wish.tools, ours?.tools),
+    const safe = { ...wish, unknown: wish.unknown.filter((u) => !CHEAP.test(u)), allergens: both(wish.allergens, ours?.allergens), excluded: both(wish.excluded, ours?.excluded), tools: both(wish.tools, ours?.tools),
       mild: wish.mild || !!ours?.mild, noLactose: wish.noLactose || !!ours?.noLactose }
     return { ...heard, wish: safe, kind: kindByWish(safe), problem: undefined }
   } catch {
@@ -123,7 +131,7 @@ export function answer(heard: Heard, context: Context): Reply {
   const reply = byKind(heard, context)
   const { wish, swap, text } = reply
   // A budget does not narrow the choice of one dish.
-  const missed = wish ? [...wish.unknown, ...(swap && wish.budget !== null ? ['бюджет'] : [])] : []
+  const missed = wish ? [...wish.unknown, ...(swap && (wish.budget !== null || heard.cheap) ? ['бюджет'] : [])] : []
   return missed.length > 0 ? { ...reply, text: text.replace(/(?= Если всё верно,| Выберите, чем:$)|$/, ` Не учёл: ${missed.join(', ')}.`) } : reply
 }
 
@@ -137,7 +145,7 @@ function byKind(heard: Heard, context: Context): Reply {
     case 'absent': return offerSimilar({ ...heard, wish: heard.wish! }, context)
     case 'swap': return heard.dish ? offerNamed({ ...heard, wish: heard.wish! }, context) : offerSwap(heard.wish!, context)
     case 'ban':
-    case 'wish': return confirm(heard.wish!, heard.kind, context)
+    case 'wish': return confirm(heard.wish!, heard.kind, !!heard.cheap, context)
   }
 }
 
@@ -229,7 +237,7 @@ function advise({ phrase, reading }: Heard, context: Context): Reply {
   return { text: `${on} советую: ${dishesOf(swap)}. ${why} ${instead(swap, context)}`, wish, swap }
 }
 
-function confirm(wish: Wish, kind: 'ban' | 'wish', { plan, report, catalog, cookDay }: Context): Reply {
+function confirm(wish: Wish, kind: 'ban' | 'wish', cheap: boolean, { plan, report, catalog, cookDay }: Context): Reply {
   const { like, unknown } = wish
   const more = [...like.meats.map((m) => MEAT[m]), ...like.kinds.map((k) => KIND[k])].map(lower)
   // The products of an allergy are clear from the allergy itself.
@@ -240,6 +248,8 @@ function confirm(wish: Wish, kind: 'ban' | 'wish', { plan, report, catalog, cook
     ...wishParts({ ...wish, excluded: [] }, catalog.ingredient).map((p) => lower(p.label)),
     ...(banned.length > 0 ? [`исключить: ${banned.map((id) => catalog.ingredient(id).name).join(', ')}`] : []),
   ]
+  const price = cheap && wish.budget === null ? ` ${PRICE}` : ''
+  if (parts.length === 0 && price !== '') return { text: `${unknown.length > 0 ? `Не понял: ${quoted(unknown)}.` : ''}${price}`.trim(), wish: null, swap: null }
   if (parts.length === 0) return { text: `Не понял: ${quoted(unknown)}. Скажите иначе, например: «больше рыбы, уложиться в 4000».`, wish: null, swap: null }
   const now = upper(parts.join('; '))
   // Only what the phrase adds: the menu already keeps to the limits of the settings.
@@ -250,7 +260,7 @@ function confirm(wish: Wish, kind: 'ban' | 'wish', { plan, report, catalog, cook
   const listed = quoted(hit.slice(0, 3))
   const gone = hit.length === 0 ? (kind === 'ban' ? cookDay ? ' В этой готовке таких блюд нет.' : ' Сейчас в меню таких блюд нет.' : '')
     : ` Из меню ${hit.length > 3 ? `уйдёт блюд: ${hit.length}, среди них ${listed}` : `${hit.length === 1 ? 'уйдёт' : 'уйдут'} ${listed}`}.`
-  return { text: `Понял так. ${now}.${gone} Если всё верно, нажмите «Собрать меню».`, wish, swap: null }
+  return { text: `Понял так. ${now}.${gone}${price} Если всё верно, нажмите «Собрать меню».`, wish, swap: null }
 }
 
 const NUTRIENTS: [RegExp, 'kcal' | 'protein' | 'fat' | 'carbs', string][] = [

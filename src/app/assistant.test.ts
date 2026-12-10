@@ -124,3 +124,37 @@ describe('the reply', () => {
   it('repeats a wish', () =>
     expect(reply('побольше рыбы, уложиться в 4000').text).toMatch(/^Понял так\. Чаще: рыба и креветки; бюджет 4.000.₽\. .*нажмите «Собрать меню»\.$/))
 })
+
+describe('a cheap menu with no sum named', () => {
+  const PRICE = 'Для цены назовите сумму, например: «уложиться в 4000».'
+  const nothing = { like: [], without: [], budget: 0, minutes: 0, day: '', meal: '' }
+  it.each(['Побольше рыбы и чтобы недорого было', 'побольше рыбы и не дорого', 'рыбу подешевле', 'побольше недорогой рыбы', 'больше рыбы, бюджетно', 'рыба, экономно'])('«%s» gets the wish and asks for the sum, without the model', (text) => {
+    expect(listen(text).askModel).toBe(false)
+    const { text: said } = reply(text)
+    expect(said).toMatch(/^Понял так\. Чаще: рыба и креветки/)
+    expect(said).toContain(`${PRICE} Если всё верно`)
+    expect(said).not.toContain('Не учёл')
+  })
+  it.each(['подешевле', 'недорого', 'хочу дешевое меню'])('«%s» alone asks for the sum', (text) => {
+    expect(listen(text)).toMatchObject({ kind: 'unclear', askModel: false })
+    expect(reply(text).text).toBe(PRICE)
+  })
+  it.each(['недорого, до 4000', 'дешевле 4000', 'побольше рыбы, подешевле, уложиться в 4000'])('«%s» names the sum already', (text) => {
+    expect(listen(text).wish!.budget).toBe(4000)
+    expect(reply(text).text).not.toContain(PRICE)
+  })
+  it('is not lost when the model reads the phrase', () => {
+    const heard = listen('фыва, побольше рыбы и недорого')
+    expect(heard.askModel).toBe(true)
+    expect(answer(heardByModel(heard, { ...nothing, like: ['рыба'] }, products), context).text).toContain(PRICE)
+    expect(answer(heardByModel(heard, { ...nothing, like: ['рыба', 'недорого'] }, products), context).text).not.toContain('Не учёл: недорого')
+  })
+  it('is told apart from the words that were not understood', () => {
+    const heard = listen('асдф недорого')
+    expect(heard.askModel).toBe(true)
+    const { text } = answer(heardByModel(heard, nothing, products), context)
+    expect(text).toContain('«асдф»')
+    expect(text).toContain(PRICE)
+  })
+  it('does not narrow the choice of one dish', () => expect(reply('замени ужин на рыбу, только недорого').text).toMatch(/Не учёл: бюджет\./))
+})
