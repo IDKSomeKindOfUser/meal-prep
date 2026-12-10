@@ -22,7 +22,7 @@ export const likeFor = (name: string) => LIKES.find(([pattern]) => pattern.test(
 /** Items in a list of the model: with nothing to stop it, it may repeat one word till the answer is cut off. */
 const MAX_ITEMS = 8
 const WEEK = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье']
-const NEAR = ['сегодня', 'завтра', 'послезавтра']
+export const NEAR = ['сегодня', 'завтра', 'послезавтра']
 export const DAYS = ['', ...NEAR, ...WEEK]
 export const MEALS: Record<string, Slot | null> = { '': null, завтрак: 'breakfast', обед: 'lunch', ужин: 'dinner', перекус: 'snack' }
 
@@ -78,7 +78,7 @@ export interface Wish extends Bans {
 }
 
 export const NOT_UNDERSTOOD = 'Не понял пожелание. Скажите иначе, например: «больше рыбы, уложиться в 4000» или «замени ужин в среду на рыбу».'
-const NO_DISH = 'Не понял, какое блюдо заменить. Назовите день и приём пищи, например: «замени ужин в среду на рыбу».'
+export const NO_DISH = 'Не понял, какое блюдо заменить. Назовите день и приём пищи, например: «замени ужин в среду на рыбу».'
 
 type Ban = { allergen?: Allergen; ids?: string[]; meat?: Meat; tool?: string; mild?: true; noLactose?: true }
 /** A listed allergen is banned as a whole when the phrase is about an allergy, otherwise only the products are. The first match wins. */
@@ -142,7 +142,7 @@ function check(value: unknown): Answer {
 export const dayWord = (day: string) => new RegExp(`(^| )${NEAR.includes(day) ? `${day}(шн[а-я]+)?` : `${day.slice(0, -1)}[а-я]{0,2}`}( |$)`)
 
 /** «Замени», «вместо»: the phrase is about one dish. */
-const SWAP = /(^| )(замен|помен(?!ьше)|смени|вместо)/
+export const SWAP = /(^| )(замен|помен(?!ьше)|смени|вместо)/
 /** The wish is about many days. */
 const MANY = /(^| )(по)?(больше|меньше|чаще)( |$)|недел|кажд|всегда|(завтрак|обед|перекус|ужин)(и|ы|ов|ам|ах)( |$)/
 
@@ -257,9 +257,9 @@ export interface Swap {
   matched: boolean
 }
 
-/** Dishes for a swap the phrase asks for. Every limit of the plan still holds. `cookDay`: ISO date of the only cooking that changes. */
+/** Dishes for a swap the phrase asks for. Every limit of the plan still holds. `cookDay`: ISO date of the only cooking that changes. `ids`: the dishes asked for by name, the best first. */
 export function swapOptions(
-  plan: { start: string; settings: Settings; menu: Menu }, wish: Wish, catalog: Catalog, today: string, cookDay?: string,
+  plan: { start: string; settings: Settings; menu: Menu }, wish: Wish, catalog: Catalog, today: string, cookDay?: string, ids?: string[],
 ): Swap {
   if (!wish.swap) throw new Error(NO_DISH)
   const { day: name, slot } = wish.swap
@@ -280,7 +280,8 @@ export function swapOptions(
   const found = alternatives(plan.menu, block, slot, strict, catalog).filter((o) => wish.minutes === null || o.recipe.minutes <= wish.minutes)
   // «Макароны с картошкой»: a dish with both stands before a dish with one.
   const fit = ({ recipe }: Alternative) => meatsOf(recipe).filter((m) => wish.like.meats.includes(m)).length + kindsOf(recipe).filter((k) => wish.like.kinds.includes(k)).length
-  const wished = found.filter((o) => o.wished).sort((a, b) => fit(b) - fit(a))
-  const asked = wish.like.meats.length + wish.like.kinds.length > 0
+  const wished = ids ? found.filter((o) => ids.includes(o.recipe.id)).sort((a, b) => fit(b) - fit(a) || ids.indexOf(a.recipe.id) - ids.indexOf(b.recipe.id))
+    : found.filter((o) => o.wished).sort((a, b) => fit(b) - fit(a))
+  const asked = ids !== undefined || wish.like.meats.length + wish.like.kinds.length > 0
   return { block, slot, date: addDays(start, day), options: (wished.length > 0 ? wished : found).slice(0, 3), matched: !asked || wished.length > 0 }
 }

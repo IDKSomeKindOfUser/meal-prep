@@ -1,28 +1,21 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { useModal } from './modal'
 import type { Ingredient } from '../data/types'
-import { isWish, type Kind, type Meat } from '../planner/prefer'
+import { isWish } from '../planner/prefer'
 import type { Report } from '../planner'
-import { SLOTS, type Catalog, type Slot } from '../planner/types'
-import { blockDays } from './DishScreen'
+import type { Catalog, Slot } from '../planner/types'
 import { DishPicture } from './DishPicture'
 import { Checks, Choice, options } from './fields'
 import { dayMonth, weekday, weekdayShort } from './dates'
-import { num, signed, SLOT } from './labels'
+import { KIND, MEAT, num, signed, SLOT } from './labels'
 import { answersFrom, SIMPLE_MINUTES, type Answers } from './questions'
 import { clearText, WISH_TEXT } from './recipeText'
 import type { SavedPlan } from './storage'
 import { keep, NOTHING, wishParts } from './wishParts'
-import { swapOptions, type Extra, type Swap, type Wish } from './wishes'
+import type { Reply } from './assistant'
+import type { Extra, Swap, Wish } from './wishes'
 const WishField = lazy(() => import('./WishField'))
 
-const MEAT: Record<Meat, string> = {
-  chicken: 'Курица', turkey: 'Индейка', beef: 'Говядина', pork: 'Свинина', fish: 'Рыба и креветки', none: 'Без мяса',
-}
-const KIND: Record<Kind, string> = {
-  porridge: 'Каши', soup: 'Супы', pasta: 'Паста и лапша', rice: 'С рисом', buckwheat: 'С гречкой',
-  potato: 'С картошкой', legumes: 'Чечевица и бобовые', wrap: 'Лаваш и тортильи', bake: 'Запеканки и выпечка', eggs: 'Яйца и омлеты', cottage: 'С творогом',
-}
 const EFFORT: Record<Answers['effort'], string> = { keep: 'Как сейчас', simple: `Попроще, до ${SIMPLE_MINUTES} минут`, any: 'Можно сложнее' }
 const DAIRY: Record<Answers['dairy'], string> = { keep: 'Как сейчас', none: 'Без молочного' }
 
@@ -61,11 +54,11 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
   const [off, setOff] = useState<string[]>([])
   const parts = wish ? wishParts(wish, catalog.ingredient) : []
   const on = parts.filter((p) => !off.includes(p.key))
-  // A budget does not narrow the choice of one dish.
-  const unknown = wish ? [...wish.unknown, ...(swap && wish.budget !== null ? ['бюджет'] : [])] : []
+  const [resets, setResets] = useState(0)
 
-  function understood(next: Wish | null) {
-    const found = next?.swap ? swapOptions(plan, next, catalog, today, cookDay) : null
+  function understood(reply: Reply | null) {
+    const next = reply?.wish ?? null
+    const found = reply?.swap ?? null
     // The wish before this one takes its choices with it.
     if (wish && !swap && likes(wish)) setAnswers((a) => ({ ...a, meats: [], kinds: [], avoid: [] }))
     setWish(next)
@@ -80,6 +73,8 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
     setAnswers(EMPTY)
     setWish(null)
     setSwap(null)
+    // The field comes back without its reply.
+    setResets((n) => n + 1)
   }
   const now = swap && report.blocks[swap.block]!
   const set = <K extends keyof Answers>(key: K) => (value: Answers[K]) => setAnswers((a) => ({ ...a, [key]: value }))
@@ -101,15 +96,11 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
       }}>
         <h2 id="rebuild-title">Каким будет новое меню?</h2>
         {cookDay && !swap && <p className="hint">Поменяются блюда только готовки {weekdayShort(cookDay)}, {dayMonth(cookDay)}. Остальные готовки останутся как есть.</p>}
-        <Suspense fallback={null}><WishField products={products} onWish={understood} /></Suspense>
+        <Suspense fallback={null}><WishField key={resets} context={{ plan, report, catalog, products, today, cookDay }} onReply={understood} /></Suspense>
         {swap && now ? (
           <div className="group">
             <h3>{SLOT[swap.slot]}, {weekday(swap.date)}, {dayMonth(swap.date)}</h3>
-            <p>Сейчас: {now.day.dishes[SLOTS.indexOf(swap.slot)]!.recipe.name}.{now.block.days > 1 && ` Блюдо сменится на все эти дни: ${blockDays(plan.start, now.block)}.`}</p>
             {parts.some((p) => p.key !== 'budget') && <p className="hint">Учтено только для этой замены: {parts.filter((p) => p.key !== 'budget').map((p) => p.label.toLowerCase()).join(', ')}.</p>}
-            {unknown.length > 0 && <p className="warn">Не учёл: {unknown.join(', ')}.</p>}
-            {swap.options.length === 0 ? <p>Подходящих блюд нет. Попробуйте смягчить пожелание.</p>
-              : !swap.matched && <p>Такого, как вы просите, нет. Вот другие подходящие блюда:</p>}
             <ul className="options">
               {swap.options.map(({ recipe, kcal, protein, costChange }) => (
                 <li key={recipe.id}>
@@ -136,7 +127,6 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
         {parts.length > 0 && <Checks legend="Ещё понял" options={parts.map((p) => [p.key, p.label] as const)} value={on.map((p) => p.key)}
           onChange={(keys) => setOff(parts.map((p) => p.key).filter((k) => !keys.includes(k)))}
           hint="Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же." />}
-        {unknown.length > 0 && <p className="warn">Не учёл: {unknown.join(', ')}.</p>}
         {wish?.like.avoid && <Checks legend="Каких блюд не хочется" options={wish.like.avoid.map((k) => [k, KIND[k]] as const)} value={answers.avoid ?? []} onChange={set('avoid')}
           hint="Попадутся, только если больше ничего не подойдёт." />}
         <p className="hint">Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.</p>

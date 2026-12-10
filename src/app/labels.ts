@@ -2,6 +2,7 @@ import type { Allergen, Ingredient, Lactose, MealType } from '../data/types'
 import type { Profile } from '../planner/norm'
 import type { Missing } from '../planner'
 import { LEMON_WEDGES } from '../planner/portions'
+import type { Kind, Meat } from '../planner/prefer'
 import type { CookTimes, Slot } from '../planner/types'
 
 export const SLOT: Record<Slot, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }
@@ -16,6 +17,13 @@ export const ACTIVITY: Record<Profile['activity'], string> = {
   high: '6–7 тренировок в неделю', veryHigh: 'Тяжёлая физическая работа',
 }
 export const GOAL: Record<Profile['goal'], string> = { lose: 'Похудеть', keep: 'Держать вес', gain: 'Набрать' }
+export const MEAT: Record<Meat, string> = {
+  chicken: 'Курица', turkey: 'Индейка', beef: 'Говядина', pork: 'Свинина', fish: 'Рыба и креветки', none: 'Без мяса',
+}
+export const KIND: Record<Kind, string> = {
+  porridge: 'Каши', soup: 'Супы', pasta: 'Паста и лапша', rice: 'С рисом', buckwheat: 'С гречкой',
+  potato: 'С картошкой', legumes: 'Чечевица и бобовые', wrap: 'Лаваш и тортильи', bake: 'Запеканки и выпечка', eggs: 'Яйца и омлеты', cottage: 'С творогом',
+}
 export const COOK: Record<CookTimes, string> = { 1: '1 раз', 2: '2 раза', 3: '3 раза', 7: 'Каждый день' }
 
 const HELP: Record<Missing['helps'][number]['limit'], string> = {
