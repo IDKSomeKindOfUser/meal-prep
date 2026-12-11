@@ -92,6 +92,7 @@ function parsePlan(saved: unknown, catalog: Catalog): SavedPlan | null {
     }
     if (plan.settings.diet !== undefined && !DIETS.includes(plan.settings.diet)) delete plan.settings.diet
     if (plan.settings.people !== undefined && !(PEOPLE as readonly unknown[]).includes(plan.settings.people)) delete plan.settings.people
+    if (plan.settings.gentle !== undefined && !(Number.isFinite(plan.settings.gentle) && plan.settings.gentle > 0 && plan.settings.gentle <= 10)) delete plan.settings.gentle
     if (plan.settings.prefer !== undefined && !isPrefer(plan.settings.prefer)) delete plan.settings.prefer
     const at = plan.settings.preferAt as Record<string, unknown> | undefined
     if (at !== undefined && !(typeof at === 'object' && at !== null && Object.values(at).every(isPrefer))) delete plan.settings.preferAt

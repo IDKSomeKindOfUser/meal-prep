@@ -1,10 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowLeft, ChevronRight, Clock, Drumstick, Flame } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Clock, Drumstick, Feather, Flame, Weight } from 'lucide-react'
+import type { Recipe } from '../data/types'
 import type { PortionedDish } from '../planner/portions'
 import type { Block } from '../planner/schedule'
 import { frozenDays } from '../planner/schedule'
 import type { Slot } from '../planner/types'
 import type { Report } from '../planner'
+import { weightOf } from '../planner/weight'
 import { DishPicture } from './DishPicture'
 import { num, SLOT } from './labels'
 import { swap } from './transition'
@@ -25,6 +27,18 @@ export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein: 
       <li className="ico mins"><Clock aria-hidden="true" />{minutes} мин</li>
     </>
   )
+}
+
+/** «Лёгкое» or «тяжёлое» in a `.chips-info` list; an ordinary dish has no chip. */
+export function WeightChip({ recipe }: { recipe: Recipe }) {
+  const weight = weightOf(recipe)
+  if (weight === null) return null
+  return weight === 'light' ? <li><Feather aria-hidden="true" />лёгкое</li> : <li><Weight aria-hidden="true" />тяжёлое</li>
+}
+
+/** Goes with the chip: what it is based on. */
+export function WeightNote({ recipe }: { recipe: Recipe }) {
+  return weightOf(recipe) === null ? null : <p className="note">Лёгкое блюдо или тяжёлое, сайт прикидывает по составу. Это не медицинский совет.</p>
 }
 
 /** The extra colors of a dish card; app.css blends them with the meal color. */

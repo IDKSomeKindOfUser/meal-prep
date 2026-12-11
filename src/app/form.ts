@@ -1,6 +1,7 @@
 import type { Allergen, Lactose } from '../data/types'
 import { dailyNorm, type Profile } from '../planner/norm'
 import { isWish, type Prefer } from '../planner/prefer'
+import { gentleFor } from '../planner/weight'
 import { TOOLS, type CookTimes, type Diet, type Settings } from '../planner/types'
 
 export const PEOPLE = [1, 2, 3, 4, 5, 6] as const
@@ -93,6 +94,7 @@ export function readForm(form: Form): { ok: true; settings: Settings } | { ok: f
   const budget = number(form, 'budget')
   if (form.budget.trim() !== '' && budget === null) errors.budget = NUMBERS.budget.text
   const goal = norm(form)
+  const gentle = form.normBy === 'profile' ? gentleFor({ age: Number(form.age), activity: form.activity }) : 0
   if (Object.keys(errors).length > 0 || goal === null) return { ok: false, errors }
   return {
     ok: true,
@@ -103,6 +105,7 @@ export function readForm(form: Form): { ok: true; settings: Settings } | { ok: f
       weeks: form.weeks, cookTimes: form.cookTimes,
       ...(form.people > 1 && { people: form.people }),
       maxMinutes: form.maxMinutes === '' ? null : Number(form.maxMinutes),
+      ...(gentle > 0 && { gentle }),
       ...(isWish(form.prefer) && { prefer: form.prefer }),
     },
   }

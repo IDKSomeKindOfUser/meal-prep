@@ -6,6 +6,7 @@ import { describeMenu, type Menu, type Report } from './report'
 import { blocks } from './schedule'
 import { randomFrom, search, tasteFrom, type Picks } from './search'
 import { SLOTS, slotsFor, type Catalog, type Settings, type Slot } from './types'
+import { gentleness } from './weight'
 
 export { describeMenu, type Menu, type Report } from './report'
 export type { Missing } from './candidates'
@@ -65,8 +66,9 @@ export function planMenu(
   const random = randomFrom(seed)
   const liking = tasteFrom(randomFrom(seed ^ 0x5eed))
   const wish = preference(wishesFor(settings, onlyCookDay))
+  const gentle = gentleness(settings.gentle)
   // The search lowers the score, so a wished dish counts below zero.
-  const taste = (r: Recipe) => liking(r) - wish(r)
+  const taste = (r: Recipe) => liking(r) - wish(r) - gentle(r)
   const before = previous?.length === schedule.length ? previous.map((b) => slots.map((s) => b[s])) : undefined
   const deadline = performance.now() + timeLimitMs
   const steps = STEPS_PER_WEEK * settings.weeks

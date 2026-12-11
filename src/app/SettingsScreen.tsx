@@ -128,6 +128,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
           <p className="result" aria-live="polite">
             {goal ? <><b>{num(goal.kcal)} ккал</b> и <b>{num(goal.protein)} г белка</b> в день</> : 'Заполните поля, и здесь появится норма.'}
           </p>
+          {form.normBy === 'profile' && <p className="hint">С 60 лет и при малой подвижности меню чаще предлагает лёгкие блюда.</p>}
           <p className="hint">Расчёт справочный и не заменяет совет врача.</p>
         </Group>}
 

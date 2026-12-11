@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BackLink, tintProps } from './parts'
+import { BackLink, tintProps, WeightChip, WeightNote } from './parts'
 import { dishTints } from './tints'
 import { Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
 import { recipeAllergens } from '../data'
@@ -85,6 +85,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
         <ul className="chips-info" aria-label="Коротко о блюде">
           <li className="mins"><Clock aria-hidden="true" />около {recipe.minutes}&nbsp;мин.</li>
           <li className="mins"><Scale aria-hidden="true" />порция ≈&nbsp;{num(portion)}&nbsp;г</li>
+          <WeightChip recipe={recipe} />
           <li className="keep"><Refrigerator aria-hidden="true" />в холодильнике {daysCount(recipe.keepDays)}</li>
           {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />можно заморозить</li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
@@ -108,6 +109,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
         <p>На {count(served, 'порцию', 'порции', 'порций')}, вес сырых продуктов. Готовое блюдо разделите на {served} {served === 1 ? 'порцию' : 'равные порции'} по ≈&nbsp;{num(portion)}&nbsp;г. Нажмите на продукт, чтобы отметить его.</p>
         <Ingredients key={`${index}${slot}${recipe.id}`} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: product.name, text: amount(product, grams) } })} />
         {recipe.spices && <p className="note">Специи: {recipe.spices}.</p>}
+        <WeightNote recipe={recipe} />
       </section>
       <section className="panel">
         <h2><ChefHat aria-hidden="true" />Как готовить</h2>

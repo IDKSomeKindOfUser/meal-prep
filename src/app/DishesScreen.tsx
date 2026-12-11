@@ -7,7 +7,7 @@ import { Ingredients } from './DishScreen'
 import { DishPicture } from './DishPicture'
 import { findDishes, isNew, type DishFilter } from './dishes'
 import { ALLERGEN, amount, daysCount, MEAL, num } from './labels'
-import { BackLink, GoIcon, MacroFacts, tintProps } from './parts'
+import { BackLink, GoIcon, MacroFacts, tintProps, WeightChip, WeightNote } from './parts'
 import { cardHash, recipeHash } from './route'
 import { Steps } from './Steps'
 import { swap } from './transition'
@@ -140,6 +140,7 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
         <ul className="chips-info" aria-label="Коротко о блюде">
           <li className="mins"><Clock aria-hidden="true" />около {recipe.minutes}&nbsp;мин.</li>
           <li className="mins"><Scale aria-hidden="true" />порция ≈&nbsp;{num(Math.round(recipe.cookedGrams / 10) * 10)}&nbsp;г</li>
+          <WeightChip recipe={recipe} />
           <li className="keep"><Refrigerator aria-hidden="true" />в холодильнике {daysCount(recipe.keepDays)}</li>
           {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />можно заморозить</li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
@@ -153,6 +154,7 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
           <p>На одну порцию, вес сырых продуктов. В меню порция подгоняется под вашу норму.</p>
           <Ingredients key={recipe.id} items={recipe.ingredients.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: product.name, text: amount(product, grams) } })} />
           {recipe.spices && <p className="note">Специи: {recipe.spices}.</p>}
+          <WeightNote recipe={recipe} />
         </section>
         <section className="panel">
           <h2><ChefHat aria-hidden="true" />Как готовить</h2>

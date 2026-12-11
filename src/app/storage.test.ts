@@ -20,6 +20,11 @@ describe('parseState', () => {
     expect(at('paleo').form.diet).toBe('any')
     expect(at('paleo').plan?.settings).not.toHaveProperty('diet')
   })
+  it('restores the pull to light dishes and drops a wrong one', () => {
+    const at = (gentle: unknown) => parseState(JSON.stringify({ ...state, plan: { ...state.plan!, settings: { ...state.plan!.settings, gentle } } })).plan?.settings
+    expect(at(3)).toHaveProperty('gentle', 3)
+    for (const wrong of ['3', -1, 1e9, {}]) expect(at(wrong)).not.toHaveProperty('gentle')
+  })
   it('restores a menu with a replaced dish', () => {
     const { settings, menu } = state.plan!
     const other = alternatives(menu, 0, 'lunch', settings, defaultCatalog)[0]!.recipe.id

@@ -45,6 +45,8 @@ export interface Settings extends Limits {
   budget: number | null
   /** Preferred longest cooking time of one dish. */
   maxMinutes: number | null
+  /** How strongly light dishes are preferred: for older and sedentary people. Absent: not at all. */
+  gentle?: number
   /** Soft wishes asked before a rebuild. Absent in plans saved before they existed. */
   prefer?: Prefer
   /** Wishes of a single cooking (by its day) asked when only that cooking was rebuilt; they win over `prefer` there. */
