@@ -492,7 +492,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .cascade > li:nth-child(4) { animation-delay: 120ms; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition: none !important; }
+  /* Движение выключено, но цвет и прозрачность меняются плавно, до .2s: смена состояния остаётся заметной. */
+  *, ::before, ::after { transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke !important; transition-duration: .2s !important; transition-delay: 0s !important; }
   .dish:hover .art, .dish:active, .days button:active, .tabs button:active, .go:active, .buy input:active, .steps input:active { scale: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
