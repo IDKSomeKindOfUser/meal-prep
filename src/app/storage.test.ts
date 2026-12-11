@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { alternatives, defaultCatalog, planMenu, replaceDish } from '../planner'
 import { EMPTY_FORM, readForm } from './form'
+import type { MenuRow, Settings } from '../planner/types'
 import { cookingKeys, parseState, EMPTY_STATE, type SavedState } from './storage'
 
 const form = { ...EMPTY_FORM, normBy: 'manual' as const, kcal: '2000', protein: '100' }
@@ -57,11 +58,17 @@ describe('parseState', () => {
 })
 
 describe('cookingKeys', () => {
+  const row = { breakfast: 'a', lunch: 'b', dinner: 'c', snack: 'd' }
+  const at = (cookTimes: 1 | 2 | 7, weeks: 1 | 4, menuRow: MenuRow = row) =>
+    ({ settings: { cookTimes, weeks } as Settings, menu: Array.from({ length: 28 }, () => menuRow) })
+  it('counts the second snack of a hearty menu', () => {
+    expect(cookingKeys(at(2, 1, { ...row, snack2: 'e' }), 4)).toContain('1:snack2')
+  })
   it('counts only the dishes of one cooking', () => {
-    expect(cookingKeys(2, 1, 4)).toEqual(['1:breakfast', '1:lunch', '1:dinner', '1:snack'])
-    expect(cookingKeys(7, 4, 8)).toHaveLength(4)
+    expect(cookingKeys(at(2, 1), 4)).toEqual(['1:breakfast', '1:lunch', '1:dinner', '1:snack'])
+    expect(cookingKeys(at(7, 4), 8)).toHaveLength(4)
   })
   it('one cooking a week covers both blocks of the week', () => {
-    expect(cookingKeys(1, 1, 0)).toHaveLength(8)
+    expect(cookingKeys(at(1, 1), 0)).toHaveLength(8)
   })
 })

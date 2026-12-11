@@ -49,6 +49,16 @@ export interface Settings extends Limits {
 }
 
 export const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const
-export type Slot = (typeof SLOTS)[number]
-/** Order on screen: from the lightest meal to the heaviest. Dishes are still stored in SLOTS order. */
-export const SHOWN_SLOTS: readonly Slot[] = ['snack', 'breakfast', 'lunch', 'dinner']
+/** The meals of a hearty day: a second snack is served when the norm is high. Dishes of a day are stored in this order. */
+export const ALL_SLOTS = [...SLOTS, 'snack2'] as const
+export type Slot = (typeof ALL_SLOTS)[number]
+/** Recipe ids of one day; `snack2` only in menus for a high norm. */
+export type MenuRow = Record<(typeof SLOTS)[number], string> & { snack2?: string }
+/** From this norm on a day has a second snack: four dishes would have to be too big. */
+export const SECOND_SNACK_KCAL = 3500
+/** The meals a menu for this norm is built with. */
+export const slotsFor = (kcal: number): readonly Slot[] => (kcal >= SECOND_SNACK_KCAL ? ALL_SLOTS : SLOTS)
+/** The meals a saved day has: it may have been built for another norm. */
+export const slotsOf = (row: MenuRow): readonly Slot[] => (row.snack2 ? ALL_SLOTS : SLOTS)
+/** Order on screen: from the lightest meal to the heaviest. Dishes are still stored in ALL_SLOTS order. */
+export const SHOWN_SLOTS: readonly Slot[] = ['snack', 'snack2', 'breakfast', 'lunch', 'dinner']

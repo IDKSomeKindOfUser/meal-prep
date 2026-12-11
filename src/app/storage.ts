@@ -2,7 +2,7 @@ import { ALLERGENS } from '../data/types'
 import { KINDS, MEATS } from '../planner/prefer'
 import { describeMenu, type Menu } from '../planner'
 import { blocks } from '../planner/schedule'
-import { SLOTS, TOOLS, type Catalog, type Settings } from '../planner/types'
+import { slotsOf, TOOLS, type Catalog, type Settings } from '../planner/types'
 import { makeCatalog, parseOverrides, type PriceOverrides } from './catalog'
 import { isIsoDate } from './dates'
 import { EMPTY_FORM, PEOPLE, type Form } from './form'
@@ -29,8 +29,8 @@ export interface SavedPlan {
 export const cookedKey = (block: number, slot: string) => `${block}:${slot}`
 
 /** Keys of the dishes cooked on one cooking day: what is cooked in one go. */
-export const cookingKeys = (cookTimes: Settings['cookTimes'], weeks: Settings['weeks'], cookDay: number) =>
-  blocks(cookTimes, weeks).flatMap((b, i) => (b.cookDay === cookDay ? SLOTS.map((slot) => cookedKey(i, slot)) : []))
+export const cookingKeys = ({ menu, settings }: Pick<SavedPlan, 'menu' | 'settings'>, cookDay: number) =>
+  blocks(settings.cookTimes, settings.weeks).flatMap((b, i) => (b.cookDay === cookDay ? slotsOf(menu[i]!).map((slot) => cookedKey(i, slot)) : []))
 export interface SavedState {
   version: 1
   form: Form

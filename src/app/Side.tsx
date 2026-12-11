@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { Catalog } from '../planner/types'
-import { SLOTS, type Slot } from '../planner/types'
+import { ALL_SLOTS, type Slot } from '../planner/types'
 import { addDays, dayMonth, weekday } from './dates'
 import { DayChart } from './DayChart'
 import { DishPicture } from './DishPicture'
@@ -93,12 +93,11 @@ function BoughtRing({ plan, report, week, catalog }: { plan: SavedPlan; report: 
 
 /** Dishes of one cooking marked as cooked: the ring fills up in one go, not over the week. */
 function CookedRing({ plan, cookDay }: { plan: SavedPlan; cookDay: number }) {
-  const keys = cookingKeys(plan.settings.cookTimes, plan.settings.weeks, cookDay)
+  const keys = cookingKeys(plan, cookDay)
   const cooked = new Set(plan.cooked ?? [])
   const arc = keys.length > 0 ? 100 / keys.length : 0
   const gap = keys.length > 1 ? 2 : 0
-  // Keys go meal by meal in SLOTS order, so the index gives the meal.
-  const parts = keys.map((k, i) => ({ slot: SLOTS[i % SLOTS.length]!, done: cooked.has(k), i }))
+  const parts = keys.map((k, i) => ({ slot: k.split(':')[1]!.replace('snack2', 'snack'), done: cooked.has(k), i }))
   const arcs = parts.filter((p) => p.done).map((p) => ({ color: `var(--${p.slot})`, from: p.i * arc + gap / 2, length: arc - gap }))
   return <Ring done={arcs.length} all={keys.length} label="блюд этой готовки приготовлено" arcs={arcs} />
 }
@@ -263,7 +262,7 @@ export function SettingsSide({ plan }: { plan: SavedPlan | null }) {
 
 export function SwapSide({ report, block, slot }: { report: Report; block: number; slot: Slot }) {
   const { day } = report.blocks[block]!
-  const dish = day.dishes[SLOTS.indexOf(slot)]!
+  const dish = day.dishes[ALL_SLOTS.indexOf(slot)]!
   return (
     <aside className="side" aria-label="Текущее блюдо">
       <h2>Сейчас в меню</h2>

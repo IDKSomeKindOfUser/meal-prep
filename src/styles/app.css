@@ -111,7 +111,7 @@ section > .meals { padding-inline: 0; }
 [data-slot='breakfast'] { --mark: var(--breakfast); --on-mark: var(--on-breakfast); }
 [data-slot='lunch'] { --mark: var(--lunch); --on-mark: var(--on-lunch); }
 [data-slot='dinner'] { --mark: var(--dinner); --on-mark: var(--on-dinner); }
-[data-slot='snack'] { --mark: var(--snack); --on-mark: var(--on-snack); }
+[data-slot^='snack'] { --mark: var(--snack); --on-mark: var(--on-snack); }
 [data-slot] { background: var(--surface); color: var(--ink); box-shadow: inset 6px 0 var(--mark), var(--shadow-card); padding-left: calc(var(--space-4) + 6px); }
 [data-slot] .facts > li:first-child { background: var(--mark); color: var(--on-mark); }
 /* Ближайший приём пищи по времени суток обведён цветом приёма. */
@@ -187,7 +187,7 @@ section > .meals { padding-inline: 0; }
 .cols[data-slot-mark='breakfast'] { --mark: var(--breakfast); --on-mark: var(--on-breakfast); }
 .cols[data-slot-mark='lunch'] { --mark: var(--lunch); --on-mark: var(--on-lunch); }
 .cols[data-slot-mark='dinner'] { --mark: var(--dinner); --on-mark: var(--on-dinner); }
-.cols[data-slot-mark='snack'] { --mark: var(--snack); --on-mark: var(--on-snack); }
+.cols[data-slot-mark^='snack'] { --mark: var(--snack); --on-mark: var(--on-snack); }
 /* Чипы в шапке блюда: время, хранение, аллергены. */
 .chips-info { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .chips-info li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--ink) 8%, var(--surface)); font-size: var(--text-s); font-weight: 600; }
@@ -840,3 +840,6 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .cook-products li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: .55em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--cat); }
 .cook-products b { font-weight: 500; white-space: nowrap; }
 .aisle::before { content: ''; display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: var(--space-2); border-radius: 50%; background: var(--cat, var(--control)); vertical-align: .1em; }
+
+/* «Снять все» под чипами. */
+.clear { margin-top: var(--space-3); }

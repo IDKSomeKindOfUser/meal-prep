@@ -10,6 +10,9 @@ const EXAMPLE = {
   snack: recipes.find((r) => r.type === 'snack')!,
 }
 
+/** The example is an ordinary day, without a second snack. */
+const isBase = (slot: string): slot is keyof typeof EXAMPLE => slot in EXAMPLE
+
 export function Welcome() {
   return (
     <>
@@ -20,7 +23,7 @@ export function Welcome() {
         <p className="sub">Пример дня:</p>
       </header>
       <ul className="meals" aria-label="Пример дня">
-        {SHOWN_SLOTS.map((slot) => (
+        {SHOWN_SLOTS.filter(isBase).map((slot) => (
           <li key={slot} className={`dish${slot === 'lunch' ? ' big' : ''}`} data-slot={slot}>
             <div>
               <h2>{EXAMPLE[slot].name}</h2>

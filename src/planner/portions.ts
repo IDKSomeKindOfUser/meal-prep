@@ -21,7 +21,7 @@ export interface PortionedDay {
 }
 
 const MIN_SCALE = 0.5
-const MAX_SCALE = 2
+const MAX_SCALE = 2.5
 /** A lemon is cut into eight wedges. */
 export const LEMON_WEDGES = 8
 

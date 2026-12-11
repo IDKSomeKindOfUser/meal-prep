@@ -1,4 +1,4 @@
-import { SLOTS, type Slot } from '../planner/types'
+import { ALL_SLOTS, type Slot } from '../planner/types'
 
 export const MAIN_SCREENS = ['today', 'shopping', 'dishes', 'settings'] as const
 export type MainScreen = (typeof MAIN_SCREENS)[number]
@@ -32,6 +32,6 @@ export function parseHash(hash: string): Route {
   const cook = /^#cook\/(\d+)$/.exec(hash)
   if (cook) return { screen: 'cook', day: Number(cook[1]) }
   const [, screen, block, slot] = /^#(dish|swap)\/(\d+)\/(\w+)$/.exec(hash) ?? []
-  const known = SLOTS.find((s) => s === slot)
+  const known = ALL_SLOTS.find((s) => s === slot)
   return screen && known ? { screen: screen as 'dish' | 'swap', block: Number(block), slot: known } : { screen: 'today' }
 }

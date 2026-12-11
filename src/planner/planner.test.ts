@@ -16,6 +16,29 @@ const plan = (over: Partial<Settings> = {}, seed = 1): Plan => {
 }
 const byId = new Map(recipes.map((r) => [r.id, r]))
 
+describe('a hearty menu', () => {
+  test.each([3500, 4000, 4500, 5000])('%i kcal is reached with a second snack', (kcal) => {
+    for (const cookTimes of [1, 2, 7] as const) for (const seed of [1, 2, 3]) {
+      const { menu, report } = plan({ kcal, protein: 180, cookTimes }, seed)
+      expect(report.warnings).toEqual([])
+      for (const d of report.days) {
+        expect(Math.abs(d.kcal / kcal - 1)).toBeLessThanOrEqual(0.05)
+        expect(d.dishes).toHaveLength(5)
+        expect(Math.max(...d.dishes.map((x) => x.scale))).toBeLessThanOrEqual(2.5)
+      }
+      for (const row of menu) {
+        expect(byId.get(row.snack2!)!.type).toBe('snack')
+        expect(row.snack2).not.toBe(row.snack)
+      }
+    }
+  })
+  test('an ordinary norm keeps one snack, and an old menu of four dishes still opens', () => {
+    const { menu, settings } = { ...plan({ kcal: 2000 }), settings: { ...usual, kcal: 5000 } }
+    expect(menu.every((row) => !('snack2' in row))).toBe(true)
+    expect(describeMenu(menu, settings, catalog).days[0]!.dishes).toHaveLength(4)
+  })
+})
+
 describe('a usual menu', () => {
   test('every day has breakfast, two mains and a snack', () => {
     const { menu, report } = plan()

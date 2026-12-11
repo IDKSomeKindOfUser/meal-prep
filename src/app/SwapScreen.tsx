@@ -1,7 +1,7 @@
 import { BackLink } from './parts'
 import { useMemo, type MouseEvent } from 'react'
 import { alternatives, type Alternative, type Report } from '../planner'
-import { SLOTS, type Slot } from '../planner/types'
+import { ALL_SLOTS, type Slot } from '../planner/types'
 import { blockDays } from './DishScreen'
 import { DishPicture } from './DishPicture'
 import { goalTone, num, proteinTone, rub, signed, SLOT } from './labels'
@@ -25,12 +25,12 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
   const { menu, settings } = plan
   const options = useMemo(() => alternatives(menu, index, slot, settings, catalog), [menu, index, slot, settings, catalog])
   const { block, day } = report.blocks[index]!
-  const now = day.dishes[SLOTS.indexOf(slot)]!.recipe
+  const now = day.dishes[ALL_SLOTS.indexOf(slot)]!.recipe
   const { total } = report.shopping
   const usedIn = (id: string) => {
-    const same = SLOTS.find((s) => s !== slot && menu[index]![s] === id)
+    const same = ALL_SLOTS.find((s) => s !== slot && menu[index]![s] === id)
     if (same) return `Уже есть в эти дни: ${SLOT[same].toLowerCase()}`
-    return menu.some((row) => SLOTS.some((s) => row[s] === id)) ? 'Уже есть в меню' : null
+    return menu.some((row) => ALL_SLOTS.some((s) => row[s] === id)) ? 'Уже есть в меню' : null
   }
   const wished = options.filter((o) => o.wished)
   const rest = options.filter((o) => !o.wished)

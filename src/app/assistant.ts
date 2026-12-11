@@ -1,9 +1,10 @@
 import type { Ingredient, Recipe } from '../data/types'
+import { barriers } from './banned'
 import { violations } from '../planner/constraints'
 import { storable } from '../planner/schedule'
 import type { Report } from '../planner/report'
 import { isWish, kindsOf, meatsOf } from '../planner/prefer'
-import { SLOTS, type Catalog, type Slot } from '../planner/types'
+import { ALL_SLOTS, type Catalog, type Slot } from '../planner/types'
 import { addDays, dayMonth, dayOfPlan, daysBetween, weekday } from './dates'
 import { find, plain } from './fromText'
 import { KIND, MEAT, num, rub, SLOT } from './labels'
@@ -128,11 +129,33 @@ const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Answers a phrase. Dishes, numbers and days come from the menu and the catalog only. Throws with a text for the user when the swap cannot be made. */
 export function answer(heard: Heard, context: Context): Reply {
-  const reply = byKind(heard, context)
+  const reply = withBans(heard, context)
   const { wish, swap, text } = reply
   // A budget does not narrow the choice of one dish.
   const missed = wish ? [...wish.unknown, ...(swap && (wish.budget !== null || heard.cheap) ? ['бюджет'] : [])] : []
   return missed.length > 0 ? { ...reply, text: text.replace(/(?= Если всё верно,| Выберите, чем:$)|$/, ` Не учёл: ${missed.join(', ')}.`) } : reply
+}
+
+const UNFIT = 'Это блюдо сюда не подходит: мешают ваши ограничения или приём пищи.'
+const NO_SUCH = 'Такого, как вы просите, нет.'
+/** Tells first what the settings forbid of the things asked for. The limits stay. */
+function withBans(heard: Heard, context: Context): Reply {
+  const reply = byKind(heard, context)
+  if (heard.kind === 'question' || heard.kind === 'offtopic') return reply
+  const wish = reply.wish ?? heard.wish ?? NOTHING_ASKED
+  const { notes, blocked } = barriers(heard, wish, reply.swap, context)
+  if (notes.length === 0) return reply
+  const said = notes.join(' ')
+  if (heard.kind === 'unclear') return { ...reply, text: said }
+  if (reply.swap) return { ...reply, wish: { ...wish, unknown: wish.unknown.filter((w) => !blocked.includes(w)) }, text: `${said} ${reply.text.replace(`${UNFIT} `, '').replace(`${NO_SUCH} `, '')}` }
+  const rest: Wish = {
+    ...wish, unknown: wish.unknown.filter((w) => !blocked.includes(w)),
+    like: { ...wish.like, meats: wish.like.meats.filter((m) => !blocked.includes(m)), kinds: wish.like.kinds.filter((k) => !blocked.includes(k)) },
+  }
+  const limits = rest.allergens.length + rest.excluded.length + rest.tools.length > 0 || rest.mild || rest.noLactose
+  if (!limits && !isWish(rest.like) && rest.budget === null && rest.minutes === null && rest.unknown.length === 0 && !heard.cheap) return { text: said, wish: null, swap: null }
+  const other = byKind({ ...heard, wish: rest }, context)
+  return { ...other, text: `${said} ${other.text}` }
 }
 
 function byKind(heard: Heard, context: Context): Reply {
@@ -201,17 +224,20 @@ function offerNamed(heard: Heard & { wish: Wish }, context: Context): Reply {
   const now = current(swap, context)
   if (dish.ids.includes(now.id)) return { text: `«${now.name}» уже стоит в меню.${swap.options.length > 0 ? ` Если хочется другого: ${dishesOf(swap)}. ${instead(swap, context)}` : ''}`, wish, swap }
   if (swap.options.length === 0) return { text: NOTHING_FITS, wish, swap }
-  return { text: `${spoils(dish, { wish, swap }, context) || 'Это блюдо сюда не подходит: мешают ваши ограничения или приём пищи.'} Подойдут другие: ${dishesOf(swap)}. ${instead(swap, context)}`, wish, swap }
+  return { text: `${spoils(dish, { wish, swap }, context) || UNFIT} Подойдут другие: ${dishesOf(swap)}. ${instead(swap, context)}`, wish, swap }
 }
 
 const NOTHING_FITS = 'Подходящих блюд нет. Попробуйте смягчить пожелание.'
 function offerSwap(wish: Wish, context: Context): Reply {
   const swap = find3(wish, context)
   if (swap.options.length === 0) return { text: NOTHING_FITS, wish, swap }
-  return { text: `${swap.matched ? '' : 'Такого, как вы просите, нет. '}${change(swap, context)} ${swap.matched ? 'Выберите, чем:' : 'Вот другие подходящие блюда:'}`, wish, swap }
+  return { text: `${swap.matched ? '' : `${NO_SUCH} `}${change(swap, context)} ${swap.matched ? 'Выберите, чем:' : 'Вот другие подходящие блюда:'}`, wish, swap }
 }
 
-const current = (swap: Swap, { report }: Context) => report.blocks[swap.block]!.day.dishes[SLOTS.indexOf(swap.slot)]!.recipe
+const SECOND_SNACK = ALL_SLOTS.indexOf('snack2')
+/** «Перекус» in a question means both of them. */
+const mealOf = (slot: Slot): Slot => (slot === 'snack2' ? 'snack' : slot)
+const current = (swap: Swap, { report }: Context) => report.blocks[swap.block]!.day.dishes[ALL_SLOTS.indexOf(swap.slot)]!.recipe
 /** The days a swap changes. */
 function period(swap: Swap, { plan, report }: Context): string {
   const { block } = report.blocks[swap.block]!
@@ -300,7 +326,7 @@ function answerQuestion({ phrase, reading }: Heard, { plan, report, today, produ
   const { dishes, ...total } = report.days[day]!
   const asked = NUTRIENTS.filter(([p]) => p.test(said))
   if (asked.length > 0) {
-    const of = slot ? dishes[SLOTS.indexOf(slot)]! : total
+    const of = slot ? dishes[ALL_SLOTS.indexOf(slot)]! : total
     return `${title(day)}${slot ? `, ${SLOT[slot].toLowerCase()}` : ''}: ${asked.map(([, key, unit]) => `${num(of[key])} ${unit}`).join(', ')}.`
   }
   const food = like.find((f) => likeFor(f) || find(f, products).id !== '')
@@ -309,20 +335,20 @@ function answerQuestion({ phrase, reading }: Heard, { plan, report, today, produ
     const fits = (r: Recipe) => want ? ('meat' in want ? meatsOf(r).includes(want.meat) : kindsOf(r).includes(want.kind)) : r.ingredients.some((i) => i.id === id)
     const week = /недел/.test(said) ? Math.floor(from / 7) : null
     const inside = days.filter((d) => (name !== '' ? d === day : d >= from && (week === null || Math.floor(d / 7) === week)))
-    const found = [...new Map(inside.flatMap((d) => SLOTS.map((s, i) => ({ d, s, recipe: report.days[d]!.dishes[i]!.recipe })))
+    const found = [...new Map(inside.flatMap((d) => report.days[d]!.dishes.map(({ recipe }, i) => ({ d, s: mealOf(ALL_SLOTS[i]!), recipe })))
       .filter(({ s, recipe }) => (!slot || s === slot) && fits(recipe)).map((x) => [x.recipe.id, x] as const)).keys()]
     const first = found.map((rid) => {
       const d = inside.find((x) => report.days[x]!.dishes.some((y) => y.recipe.id === rid))!
       const at = report.days[d]!.dishes.findIndex((y) => y.recipe.id === rid)
-      return `${lower(title(d))}, ${SLOT[SLOTS[at]!].toLowerCase()}: «${report.days[d]!.dishes[at]!.recipe.name}»`
+      return `${lower(title(d))}, ${SLOT[ALL_SLOTS[at]!].toLowerCase()}: «${report.days[d]!.dishes[at]!.recipe.name}»`
     })
     if (first.length === 0) return `Нет, такого в меню не нашёл. Чтобы добавить, напишите «побольше» и что хочется.`
     return `Да. ${upper(first.slice(0, 3).join('; '))}${first.length > 3 ? `. Всего таких блюд: ${first.length}` : ''}.`
   }
   if (slot) {
-    const { recipe, kcal, protein } = dishes[SLOTS.indexOf(slot)]!
-    return `${title(day)}, ${SLOT[slot].toLowerCase()}: «${recipe.name}». Порция: ${num(kcal)} ккал и ${num(protein)} г белка, готовится около ${recipe.minutes} минут.`
+    const { recipe, kcal, protein } = dishes[ALL_SLOTS.indexOf(slot)]!
+    return `${title(day)}, ${SLOT[slot].toLowerCase()}: «${recipe.name}». Порция: ${num(kcal)} ккал и ${num(protein)} г белка, готовится около ${recipe.minutes} минут.${slot === 'snack' && dishes[SECOND_SNACK] ? ` ${SLOT.snack2}: «${dishes[SECOND_SNACK].recipe.name}».` : ''}`
   }
   if (name === '' && !/меню|ем(?![а-я])|едим|есть|готов|сегодня/.test(said)) return NO_ANSWER
-  return `${title(day)}. ${SLOTS.map((s, i) => `${SLOT[s]}: «${dishes[i]!.recipe.name}»`).join('. ')}.`
+  return `${title(day)}. ${dishes.map(({ recipe }, i) => `${SLOT[ALL_SLOTS[i]!]}: «${recipe.name}»`).join('. ')}.`
 }

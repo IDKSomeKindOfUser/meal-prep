@@ -38,7 +38,7 @@ describe('what kind of phrase it is', () => {
     for (const kind of ['absent', 'question', 'advice', 'offtopic']) for (const c of cases) if (c.kind === kind) expect(listen(c.text).askModel, c.text).toBe(false)
   })
   it.each([
-    ['привет, хочу побольше рыбы', 'wish'], ['не хочу пиццу, хочу рыбу', 'wish'], ['побольше овощей', 'unclear'],
+    ['привет, хочу побольше рыбы', 'wish'], ['не хочу пиццу, хочу рыбу', 'wish'], ['побольше овощей', 'wish'],
     ['без лука можно?', 'ban'], ['замени ужин на что-нибудь с гречкой', 'swap'], ['хочу куриный суп', 'wish'], ['сколько стоит?', 'question'],
   ])('«%s» is %s', (text, kind) => expect(listen(text).kind).toBe(kind))
   it('keeps the allergy the model has missed', () => {

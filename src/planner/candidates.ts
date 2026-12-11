@@ -3,7 +3,7 @@ import { violations, type Limit } from './constraints'
 import { storable, type Block } from './schedule'
 import type { Catalog, Limits, Slot } from './types'
 
-const TYPE: Record<Slot, MealType> = { breakfast: 'breakfast', lunch: 'main', dinner: 'main', snack: 'snack' }
+const TYPE: Record<Slot, MealType> = { breakfast: 'breakfast', lunch: 'main', dinner: 'main', snack: 'snack', snack2: 'snack' }
 
 export function candidates(slot: Slot, block: Block, limits: Limits, catalog: Catalog): Recipe[] {
   return catalog.recipes.filter(

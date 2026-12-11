@@ -5,7 +5,7 @@ import { candidates } from '../planner/candidates'
 import { LEMON_WEDGES } from '../planner/portions'
 import { recipeById } from '../planner/report'
 import { blocks } from '../planner/schedule'
-import { NO_COOK, SLOTS, TOOLS, type Catalog, type Settings, type Slot } from '../planner/types'
+import { NO_COOK, slotsOf, TOOLS, type Catalog, type Settings, type Slot } from '../planner/types'
 
 /** A product added by the user. `price` is rubles for `grams`; for products sold by weight `grams` is 1000. */
 export interface OwnProduct extends Ingredient { price: { price: number; grams: number } }
@@ -230,8 +230,8 @@ export function toRecipe({ portions, ...r }: OwnRecipe, lookup: Catalog['ingredi
 /** Dishes of a menu that no longer fit its limits: an own recipe or product may have been changed after the menu was made. */
 export function unfitDishes(menu: Menu, settings: Settings, catalog: Catalog): { block: number; slot: Slot; recipe: Recipe }[] {
   return blocks(settings.cookTimes, settings.weeks).flatMap((block, i) =>
-    SLOTS.flatMap((slot) => {
-      const recipe = recipeById(catalog, menu[i]![slot])
+    slotsOf(menu[i]!).flatMap((slot) => {
+      const recipe = recipeById(catalog, menu[i]![slot]!)
       return candidates(slot, block, settings, catalog).includes(recipe) ? [] : [{ block: i, slot, recipe }]
     }))
 }

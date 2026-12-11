@@ -40,8 +40,8 @@ test('lemon is measured in whole wedges, garlic in whole cloves', () => {
   expect(batch(24, 'lemon')).toBe(50)
   expect(batch(8, 'garlic')).toBe(20) // two 5 g cloves per portion
 })
-test('portions stay within half and double size', () => {
-  expect(day([dish('a', [['chicken', 100]])], 1, 5000).kcal).toBeCloseTo(240)
+test('portions stay within half and two and a half sizes', () => {
+  expect(day([dish('a', [['chicken', 100]])], 1, 5000).kcal).toBeCloseTo(300)
   expect(day([dish('a', [['chicken', 1000]])], 1, 100).kcal).toBeCloseTo(600)
 })
 test('every real recipe alone lands near its scaled size', () => {

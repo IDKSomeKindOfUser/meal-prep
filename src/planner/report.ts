@@ -2,10 +2,10 @@ import type { Recipe } from '../data/types'
 import { portionDay, type PortionedDay } from './portions'
 import { blocks, frozenDays, type Block } from './schedule'
 import { shoppingList, type ShoppingList } from './shopping'
-import { SLOTS, type Catalog, type Settings, type Slot } from './types'
+import { slotsOf, type Catalog, type MenuRow, type Settings } from './types'
 
 /** Recipe ids for every block of the schedule. */
-export type Menu = Record<Slot, string>[]
+export type Menu = MenuRow[]
 
 export interface Cooking {
   day: number
@@ -18,7 +18,7 @@ export type Warning = 'kcal' | 'protein'
 
 export interface Report {
   blocks: { block: Block; day: PortionedDay }[]
-  /** One entry per day; dishes go in the order of `SLOTS`. `batch` covers all days of the block. */
+  /** One entry per day; dishes go in the order of `ALL_SLOTS`. `batch` covers all days of the block. */
   days: PortionedDay[]
   cookings: Cooking[]
   shopping: ShoppingList
@@ -40,7 +40,7 @@ export function describeMenu(menu: Menu, settings: Settings, catalog: Catalog): 
   const schedule = blocks(settings.cookTimes, settings.weeks)
   if (menu.length !== schedule.length) throw new Error('The menu does not match the cooking schedule')
   const sized = schedule.map((block, i) => {
-    const dishes = SLOTS.map((s) => recipeById(catalog, menu[i]![s]))
+    const dishes = slotsOf(menu[i]!).map((s) => recipeById(catalog, menu[i]![s]!))
     return { block, day: portionDay(dishes, block.days, settings.kcal, catalog.ingredient, settings.people) }
   })
 

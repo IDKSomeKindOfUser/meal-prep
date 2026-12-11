@@ -5,7 +5,7 @@ import { preference, wishesFor } from './prefer'
 import { describeMenu, type Menu, type Report } from './report'
 import { blocks } from './schedule'
 import { randomFrom, search, tasteFrom, type Picks } from './search'
-import { SLOTS, type Catalog, type Settings, type Slot } from './types'
+import { SLOTS, slotsFor, type Catalog, type Settings, type Slot } from './types'
 
 export { describeMenu, type Menu, type Report } from './report'
 export type { Missing } from './candidates'
@@ -45,13 +45,15 @@ export function planMenu(
 ): PlanResult {
   const schedule = blocks(settings.cookTimes, settings.weeks)
   const kept = (i: number) => onlyCookDay !== undefined && previous?.length === schedule.length && schedule[i]!.cookDay !== onlyCookDay
-  const options = schedule.map((block, i) => SLOTS.map((slot) => {
+  const slots = slotsFor(settings.kcal)
+  const options = schedule.map((block, i) => slots.map((slot) => {
     const all = candidates(slot, block, settings, catalog)
     const same = kept(i) ? all.filter((r) => r.id === previous![i]![slot]) : []
     return same.length > 0 ? same : all
   }))
 
   const missing: Missing[] = []
+  // The second snack has the same dishes as the first, so it is not reported twice.
   schedule.forEach((block, i) =>
     SLOTS.forEach((slot, j) => {
       // Weeks share the same schedule, so the first one tells everything.
@@ -65,7 +67,7 @@ export function planMenu(
   const wish = preference(wishesFor(settings, onlyCookDay))
   // The search lowers the score, so a wished dish counts below zero.
   const taste = (r: Recipe) => liking(r) - wish(r)
-  const before = previous?.length === schedule.length ? previous.map((b) => SLOTS.map((s) => b[s])) : undefined
+  const before = previous?.length === schedule.length ? previous.map((b) => slots.map((s) => b[s])) : undefined
   const deadline = performance.now() + timeLimitMs
   const steps = STEPS_PER_WEEK * settings.weeks
   const run = (start: Picks, goal: 'balanced' | 'cheapest', s = settings) =>
@@ -78,6 +80,8 @@ export function planMenu(
     // The search never makes lunch and dinner equal, so it must not start that way either.
     const others = row[2]!.filter((r) => r !== lunch)
     if (lunch === dinner && others.length > 0) picks[2] = pick(others)
+    const otherSnacks = row[4]?.filter((r) => r !== picks[3]) ?? []
+    if (otherSnacks.length > 0) picks[4] = pick(otherSnacks)
     return picks
   })
   let found = run(start, 'balanced')
@@ -89,8 +93,8 @@ export function planMenu(
     const nicer = run(cheapest.picks, 'balanced', { ...settings, budget })
     found = nicer.cost <= budget ? nicer : cheapest
   }
-  const menu: Menu = found.picks.map(([breakfast, lunch, dinner, snack]) => ({
-    breakfast: breakfast!.id, lunch: lunch!.id, dinner: dinner!.id, snack: snack!.id,
+  const menu: Menu = found.picks.map(([breakfast, lunch, dinner, snack, snack2]) => ({
+    breakfast: breakfast!.id, lunch: lunch!.id, dinner: dinner!.id, snack: snack!.id, ...(snack2 && { snack2: snack2.id }),
   }))
   return { ok: true, menu, report: describeMenu(menu, settings, catalog) }
 }

@@ -12,11 +12,19 @@ interface Props {
   context: Context
   /** `null`: what was understood before no longer holds. */
   onReply: (reply: Reply | null) => void
+  /** There is a phrase that nobody has read yet. */
+  onUnread: (unread: boolean) => void
+  /** The user tried to go on without having it read. */
+  nudge: boolean
 }
 
 /** Answers a phrase of the user: by rules, and with the model only what the rules do not understand. */
-export default function WishField({ context, onReply }: Props) {
+export default function WishField({ context, onReply, onUnread, nudge }: Props) {
   const [text, setText] = useState(() => loadText(WISH_TEXT))
+  /** The phrase read last. */
+  const [done, setDone] = useState('')
+  const unread = text.trim() !== '' && text !== done
+  useEffect(() => onUnread(unread), [unread, onUnread])
   /** What the running model is doing. */
   const [stage, setStage] = useState<string | null>(null)
   const [said, setSaid] = useState('')
@@ -60,6 +68,7 @@ export default function WishField({ context, onReply }: Props) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
       setStage(null)
+      if (!signal.aborted) setDone(text)
     }
   }
 
@@ -69,11 +78,12 @@ export default function WishField({ context, onReply }: Props) {
         <label htmlFor="wish-text">Своими словами</label>
         <textarea id="wish-text" rows={2} maxLength={MAX_WISH} value={text} disabled={stage !== null} aria-describedby="wish-hint"
           onChange={(e) => { setText(e.target.value); saveText(e.target.value, WISH_TEXT) }} />
-        <p className="hint" id="wish-hint">Например: «больше рыбы, уложиться в 4000», «хочу пиццу» или «что завтра на ужин?».</p>
+        <p className="hint" id="wish-hint">Например: «больше рыбы, уложиться в 4000», «хочу пиццу» или «что завтра на ужин?». Потом нажмите «Разобрать».</p>
       </div>
       {stage === null
-        ? <button type="button" className="tonal" disabled={text.trim() === ''} onClick={() => void read()}>Разобрать</button>
-        : <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Остановить</button>}
+        ? <button type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>Разобрать</button>
+        : <button type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}>Остановить</button>}
+      {nudge && unread && stage === null && <p className="warn" role="alert">Пожелание ещё не разобрано. Нажмите «Разобрать», чтобы меню его учло, или сотрите текст.</p>}
       <div role="status">
         {stage && <p>{stage}</p>}
         {source && <>{source === 'rules' ? <p className="hint">Ответ без нейросети</p> : <SourceNote source={source} />}<p>{said}</p></>}

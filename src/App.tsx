@@ -38,7 +38,7 @@ import { Toast } from './app/Toast'
 import { Welcome } from './app/Welcome'
 import { cardPhoto, heroPhoto, transition } from './app/transition'
 import { describeMenu, replaceDish, type Missing } from './planner'
-import { SLOTS, type Settings, type Slot } from './planner/types'
+import { ALL_SLOTS, type Settings, type Slot } from './planner/types'
 /** Разделы в меню. «Готовка» ведёт на ближайшую готовку, отдельного экрана у неё нет. */
 const NAV = ['today', 'cook', 'shopping', 'dishes', 'settings'] as const
 const NAV_ICONS: Record<(typeof NAV)[number], typeof Sun> = { today: Sun, cook: CookingPot, shopping: ShoppingCart, dishes: BookOpen, settings: SlidersHorizontal }
@@ -110,7 +110,7 @@ export function App() {
   const unfit = useMemo(() => (plan ? unfitDishes(plan.menu, plan.settings, catalog) : []), [plan, catalog])
   const report = useMemo(() => plan && describeMenu(plan.menu, plan.settings, catalog), [plan, catalog])
   const inMenu = report === null || !('block' in wanted || 'day' in wanted)
-    || ('block' in wanted ? wanted.block < report.blocks.length : report.cookings.some((c) => c.day === wanted.day))
+    || ('block' in wanted ? report.blocks[wanted.block]?.day.dishes[ALL_SLOTS.indexOf(wanted.slot)] !== undefined : report.cookings.some((c) => c.day === wanted.day))
   const route = inMenu ? wanted : { screen: 'today' as const }
   const { screen } = route
   const shown = useRef(route)
@@ -221,7 +221,7 @@ export function App() {
     dishes: 'Рецепты', card: card?.name ?? 'Рецепты', recipes: 'Свои рецепты', recipe: edited?.name ?? 'Новый рецепт', today: 'Сегодня', cook: 'Готовка', shopping: 'Покупки', prices: 'Цены', credits: 'Авторы фото', settings: 'Настройки',
   }
   const links = plan ? NAV : NAV.filter((s) => s === 'today' || s === 'dishes' || s === 'settings')
-  useEffect(() => { document.title = `${route.screen === 'cook' ? 'Готовка' : 'block' in route && report ? `${route.screen === 'swap' ? 'Замена: ' : ''}${report.blocks[route.block]!.day.dishes[SLOTS.indexOf(route.slot)]!.recipe.name}` : titles[screen as keyof typeof titles]} · Prepka` })
+  useEffect(() => { document.title = `${route.screen === 'cook' ? 'Готовка' : 'block' in route && report ? `${route.screen === 'swap' ? 'Замена: ' : ''}${report.blocks[route.block]!.day.dishes[ALL_SLOTS.indexOf(route.slot)]!.recipe.name}` : titles[screen as keyof typeof titles]} · Prepka` })
 
   return (
     <>
@@ -303,7 +303,7 @@ export function App() {
           ) : route.screen === 'recipe' ? (
             <RecipeScreen key={route.id} id={route.id} exists={edited !== undefined} own={state.own} catalog={catalog} busy={busy}
               saved={edited ? recipeDraft(edited, catalog.ingredient) : EMPTY_RECIPE}
-              inMenu={plan !== null && plan.menu.some((row) => SLOTS.some((s) => row[s] === route.id))} onProduct={saveProduct}
+              inMenu={plan !== null && plan.menu.some((row) => ALL_SLOTS.some((s) => row[s] === route.id))} onProduct={saveProduct}
               onSave={(recipe) => {
                 const { recipes } = state.own
                 setState((s) => ({ ...s, own: { ...s.own, recipes: edited ? recipes.map((r) => (r.id === recipe.id ? recipe : r)) : [...recipes, recipe] } }))

@@ -5,7 +5,7 @@ import { LEMON_WEDGES } from '../planner/portions'
 import type { Kind, Meat } from '../planner/prefer'
 import type { CookTimes, Slot } from '../planner/types'
 
-export const SLOT: Record<Slot, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }
+export const SLOT: Record<Slot, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус', snack2: 'Второй перекус' }
 export const MEAL: Record<MealType, string> = { breakfast: 'Завтрак', main: 'Обед или ужин', snack: 'Перекус' }
 export const ALLERGEN: Record<Allergen, string> = {
   gluten: 'Глютен', milk: 'Молоко', eggs: 'Яйца', fish: 'Рыба', crustaceans: 'Ракообразные',
@@ -23,6 +23,7 @@ export const MEAT: Record<Meat, string> = {
 export const KIND: Record<Kind, string> = {
   porridge: 'Каши', soup: 'Супы', pasta: 'Паста и лапша', rice: 'С рисом', buckwheat: 'С гречкой',
   potato: 'С картошкой', legumes: 'Чечевица и бобовые', wrap: 'Лаваш и тортильи', bake: 'Запеканки и выпечка', eggs: 'Яйца и омлеты', cottage: 'С творогом',
+  spicy: 'Острое', vegetables: 'Много овощей', sweet: 'Фрукты и сладкое', dairy: 'Молочное',
 }
 export const COOK: Record<CookTimes, string> = { 1: '1 раз', 2: '2 раза', 3: '3 раза', 7: 'Каждый день' }
 

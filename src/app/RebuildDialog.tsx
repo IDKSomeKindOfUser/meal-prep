@@ -5,10 +5,10 @@ import { isWish } from '../planner/prefer'
 import type { Report } from '../planner'
 import type { Catalog, Slot } from '../planner/types'
 import { DishPicture } from './DishPicture'
-import { Checks, Choice, options } from './fields'
+import { Checks, Choice, Disclose, options, ProductChecks } from './fields'
 import { dayMonth, weekday, weekdayShort } from './dates'
 import { KIND, MEAT, num, signed, SLOT } from './labels'
-import { answersFrom, SIMPLE_MINUTES, type Answers } from './questions'
+import { answersFrom, refuse, SIMPLE_MINUTES, want, type Answers } from './questions'
 import { clearText, WISH_TEXT } from './recipeText'
 import type { SavedPlan } from './storage'
 import { keep, NOTHING, wishParts } from './wishParts'
@@ -54,6 +54,12 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
   const [off, setOff] = useState<string[]>([])
   const parts = wish ? wishParts(wish, catalog.ingredient) : []
   const on = parts.filter((p) => !off.includes(p.key))
+  /** Products refused here, on top of those in the settings. */
+  const [refused, setRefused] = useState<string[]>([])
+  const used = new Set(catalog.recipes.flatMap((r) => r.ingredients.map((i) => i.id)))
+  const choosable = products.filter((p) => p.buyBy !== 'free' && used.has(p.id) && !plan.settings.excluded.includes(p.id))
+  const [unread, setUnread] = useState(false)
+  const [nudge, setNudge] = useState(false)
   const [resets, setResets] = useState(0)
 
   function understood(reply: Reply | null) {
@@ -71,6 +77,8 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
   }
   function reset() {
     setAnswers(EMPTY)
+    setRefused([])
+    setNudge(false)
     setWish(null)
     setSwap(null)
     // The field comes back without its reply.
@@ -90,13 +98,19 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
       <form noValidate onSubmit={(e) => {
         e.preventDefault()
         if (swap) return
-        onBuild(answers, wish ? keep(wish, parts, off) : NOTHING)
+        if (unread) {
+          setNudge(true)
+          document.getElementById('wish-read')?.focus()
+          return
+        }
+        const extra = wish ? keep(wish, parts, off) : NOTHING
+        onBuild(answers, { ...extra, excluded: [...new Set([...extra.excluded, ...refused])] })
         clearText(WISH_TEXT)
         ref.current?.close()
       }}>
         <h2 id="rebuild-title">Каким будет новое меню?</h2>
         {cookDay && !swap && <p className="hint">Поменяются блюда только готовки {weekdayShort(cookDay)}, {dayMonth(cookDay)}. Остальные готовки останутся как есть.</p>}
-        <Suspense fallback={null}><WishField key={resets} context={{ plan, report, catalog, products, today, cookDay }} onReply={understood} /></Suspense>
+        <Suspense fallback={null}><WishField key={resets} context={{ plan, report, catalog, products, today, cookDay }} onReply={understood} onUnread={setUnread} nudge={nudge} /></Suspense>
         {swap && now ? (
           <div className="group">
             <h3>{SLOT[swap.slot]}, {weekday(swap.date)}, {dayMonth(swap.date)}</h3>
@@ -127,12 +141,16 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
         {parts.length > 0 && <Checks legend="Ещё понял" options={parts.map((p) => [p.key, p.label] as const)} value={on.map((p) => p.key)}
           onChange={(keys) => setOff(parts.map((p) => p.key).filter((k) => !keys.includes(k)))}
           hint="Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же." />}
-        {wish?.like.avoid && <Checks legend="Каких блюд не хочется" options={wish.like.avoid.map((k) => [k, KIND[k]] as const)} value={answers.avoid ?? []} onChange={set('avoid')}
-          hint="Попадутся, только если больше ничего не подойдёт." />}
         <p className="hint">Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.</p>
         {(budget || on.some((p) => p.key === 'budget')) && <p className="hint">Бюджет задан, поэтому дешёвые блюда важнее пожеланий: отмеченное может и не попасться.</p>}
         <Checks legend="Что из мяса и рыбы хочется" options={options(MEAT)} value={answers.meats} onChange={set('meats')} />
-        <Checks legend="Какие блюда хочется" options={options(KIND)} value={answers.kinds} onChange={set('kinds')} />
+        <Checks legend="Какие блюда хочется" options={options(KIND)} value={answers.kinds} onChange={(kinds) => setAnswers((a) => want(a, kinds))} />
+        <Checks legend="Не хочу блюда" options={options(KIND)} value={answers.avoid ?? []} onChange={(avoid) => setAnswers((a) => refuse(a, avoid))}
+          hint="Попадутся, только если больше ничего не подойдёт." />
+        <Disclose id="refuse-list" title={`Не хочу продукты${refused.length > 0 ? `: ${refused.length}` : ''}`}>
+          <p className="hint">В новых блюдах их не будет. Запрет останется в настройках, снять его можно там же.</p>
+          <ProductChecks products={choosable} value={refused} onChange={setRefused} />
+        </Disclose>
         <Choice name="effort" legend="Сложность блюд" options={options(EFFORT)} value={answers.effort} onChange={(effort) => {
           setAnswers((a) => ({ ...a, effort }))
           setOff((keys) => [...keys, 'minutes'])
@@ -145,7 +163,7 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
         <div className="actions">
           {!swap && <button type="submit" className="go">Собрать меню</button>}
           <button type="button" className="textbtn" onClick={() => ref.current?.close()}>Отмена</button>
-          {(wish || !isEmpty(answers)) && <button type="button" className="textbtn" onClick={reset}>Сбросить</button>}
+          {(wish || refused.length > 0 || !isEmpty(answers)) && <button type="button" className="textbtn" onClick={reset}>Сбросить</button>}
         </div>
       </form>
     </dialog>

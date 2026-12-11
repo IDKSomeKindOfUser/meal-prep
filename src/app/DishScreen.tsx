@@ -5,7 +5,7 @@ import { Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Sno
 import { recipeAllergens } from '../data'
 import type { Report } from '../planner'
 import { frozenDays, type Block } from '../planner/schedule'
-import { SLOTS, type Catalog, type Slot } from '../planner/types'
+import { ALL_SLOTS, slotsOf, type Catalog, type Slot } from '../planner/types'
 import { addDays, dayMonth, weekday, weekdayShort } from './dates'
 import { DishPicture } from './DishPicture'
 import { ALLERGEN, amount, count, daysCount, num, SLOT } from './labels'
@@ -53,7 +53,7 @@ export function Ingredients({ items }: { items: { id: string; name: string; text
 
 export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, onSwap, onCooked }: Props) {
   const { block, day } = report.blocks[index]!
-  const dish = day.dishes[SLOTS.indexOf(slot)]!
+  const dish = day.dishes[ALL_SLOTS.indexOf(slot)]!
   const { recipe } = dish
   const frozen = frozenDays(recipe, block)
   const percent = Math.round(dish.scale * 100)
@@ -67,7 +67,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const key = cookedKey(index, slot)
   const cooked = plan.cooked?.includes(key) ?? false
   // Блюда той же готовки: когда отмечено последнее, праздник больше.
-  const session = report.blocks.flatMap((b, i) => (b.block.cookDay === block.cookDay ? SLOTS.map((s) => cookedKey(i, s)) : []))
+  const session = report.blocks.flatMap((b, i) => (b.block.cookDay === block.cookDay ? slotsOf(plan.menu[i]!).map((s) => cookedKey(i, s)) : []))
   const last = session.every((k) => k === key || plan.cooked?.includes(k))
   return (
     <article className="recipe">

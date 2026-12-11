@@ -5,12 +5,14 @@ import type { Block } from './schedule'
 import { buyingUnit } from './shopping'
 import type { Catalog, Settings } from './types'
 
-/** One recipe per slot, in the order of `SLOTS`, for every block. */
+/** One recipe per slot, in the order of `ALL_SLOTS`, for every block. */
 export type Picks = Recipe[][]
 export type Goal = 'balanced' | 'cheapest'
 
 const LUNCH = 1
 const DINNER = 2
+const SNACK = 3
+const SNACK2 = 4
 
 /** mulberry32 */
 export function randomFrom(seed: number): () => number {
@@ -266,7 +268,7 @@ export function search(
   start: Picks, options: readonly (readonly Recipe[])[][], schedule: readonly Block[],
   settings: Settings, catalog: Catalog, goal: Goal, steps: number, random: () => number, deadline: number,
   taste: (recipe: Recipe) => number = () => 0,
-  previous?: readonly (readonly string[])[],
+  previous?: readonly (readonly (string | undefined)[])[],
 ): Found {
   const picks = start.map((row) => [...row])
   const size = (row: readonly Recipe[], i: number) =>
@@ -332,6 +334,8 @@ export function search(
     if (next === old) continue
     // Lunch and dinner of one day are never the same dish.
     if ((slot === LUNCH && next === picks[i]![DINNER]) || (slot === DINNER && next === picks[i]![LUNCH])) continue
+    // So are the two snacks of a hearty day.
+    if ((slot === SNACK && next === picks[i]![SNACK2]) || (slot === SNACK2 && next === picks[i]![SNACK])) continue
     // И две похожие основы («Плов с курицей» и «Плов со свининой») в один день тоже не ставим.
     const other = slot === LUNCH ? picks[i]![DINNER] : slot === DINNER ? picks[i]![LUNCH] : undefined
     if (other && dishFamily(next) === dishFamily(other)) continue

@@ -2,7 +2,7 @@ import type { Recipe } from '../data/types'
 
 export const MEATS = ['chicken', 'turkey', 'beef', 'pork', 'fish', 'none'] as const
 export type Meat = (typeof MEATS)[number]
-export const KINDS = ['porridge', 'soup', 'pasta', 'rice', 'buckwheat', 'potato', 'legumes', 'wrap', 'bake', 'eggs', 'cottage'] as const
+export const KINDS = ['porridge', 'soup', 'pasta', 'rice', 'buckwheat', 'potato', 'legumes', 'wrap', 'bake', 'eggs', 'cottage', 'spicy', 'vegetables', 'sweet', 'dairy'] as const
 export type Kind = (typeof KINDS)[number]
 
 /** Soft wishes: matching dishes are chosen more often, others stay possible. Empty lists mean no wish. */
@@ -44,9 +44,15 @@ const KIND_BY_INGREDIENT: [Kind, string[]][] = [
   ['legumes', ['lentr', 'lentg', 'beans', 'chickpea']],
   ['wrap', ['lavash', 'tortilla']],
   ['cottage', ['cottage']],
+  ['dairy', ['cottage', 'milk', 'cowmilk', 'kefir', 'yogurt', 'cheese']],
 ]
 /** Grams in a portion, about two eggs: less only binds a dough. */
 const EGG_DISH = 100
+const VEGETABLES = ['onion', 'carrot', 'pepper', 'tomato', 'ctomato', 'cucumber', 'zucchini', 'broccoli', 'cabbage', 'peking', 'iceberg', 'spinach', 'daikon', 'vegmix', 'greens', 'mush', 'gbeans', 'corn']
+/** Grams in a portion: less is just the onion and the sauce of an ordinary dish. */
+const VEGETABLE_DISH = 200
+/** In a main dish these are only a part of the sauce. */
+const SWEET = ['banana', 'apple', 'berries', 'dates', 'mandarin', 'choc', 'honey']
 
 export function kindsOf(recipe: Recipe): Kind[] {
   const ids = new Set(recipe.ingredients.map((i) => i.id))
@@ -54,6 +60,9 @@ export function kindsOf(recipe: Recipe): Kind[] {
     ...KIND_BY_NAME.filter(([, name]) => name.test(recipe.name)).map(([kind]) => kind),
     ...KIND_BY_INGREDIENT.filter(([, list]) => list.some((id) => ids.has(id))).map(([kind]) => kind),
     ...(recipe.ingredients.some((i) => i.id === 'egg' && i.grams >= EGG_DISH) ? ['eggs' as const] : []),
+    ...(recipe.spicy ? ['spicy' as const] : []),
+    ...(recipe.ingredients.reduce((sum, i) => sum + (VEGETABLES.includes(i.id) ? i.grams : 0), 0) >= VEGETABLE_DISH ? ['vegetables' as const] : []),
+    ...(recipe.type !== 'main' && SWEET.some((id) => ids.has(id)) ? ['sweet' as const] : []),
   ]
 }
 

@@ -17,6 +17,8 @@ const LIKES: [RegExp, { meat: Meat } | { kind: Kind }][] = [
   [/(^| )рис/, { kind: 'rice' }], [/греч/, { kind: 'buckwheat' }], [/картоф|картош|пюре/, { kind: 'potato' }], [/бобов|чечев|фасол|(^| )нут/, { kind: 'legumes' }],
   [/лаваш|тортил|шаурм/, { kind: 'wrap' }], [/запекан|выпечк/, { kind: 'bake' }],
   [/яйц|яиц|яичн|омлет/, { kind: 'eggs' }], [/творо|сырник/, { kind: 'cottage' }],
+  [/молочн|молочк|^лактоз/, { kind: 'dairy' }], [/овощ/, { kind: 'vegetables' }],
+  [/фрукт|ягод(?!иц)|сладост|десерт|(^| )(слад(ко|кое|кого|еньк\S*)|послаще)$/, { kind: 'sweet' }], [/(^| )(по)?остр(?!ов)|пикантн/, { kind: 'spicy' }],
 ]
 export const likeFor = (name: string) => LIKES.find(([pattern]) => pattern.test(plain(name)))?.[1]
 /** Items in a list of the model: with nothing to stop it, it may repeat one word till the answer is cut off. */
@@ -84,7 +86,7 @@ type Ban = { allergen?: Allergen; ids?: string[]; meat?: Meat; tool?: string; mi
 /** A listed allergen is banned as a whole when the phrase is about an allergy, otherwise only the products are. The first match wins. */
 const BANS: [RegExp, Ban][] = [
   [/духовк/, { tool: 'духовка' }], [/аэрогрил/, { tool: 'аэрогриль' }], [/(^| )плит[аыу]/, { tool: 'плита' }],
-  [/(^| )остр(ое|ого|ая|ые|ых|ой)( блюд\S*| ед\S*)?$/, { mild: true }],
+  [/(^| )остр(ое|ого|ая|ые|ых|ой)( блюд\S*| ед\S*| пер(ец|ц)\S*)?$/, { mild: true }],
   [/шоколад/, { ids: ['choc'] }],
   [/лактоз/, { noLactose: true }], [/глютен|целиак|пшениц/, { allergen: 'gluten' }], [/молочн|молочк/, { allergen: 'milk' }],
   [/арахис/, { allergen: 'peanuts', ids: ['pbutter'] }], [/орех/, { allergen: 'nuts', ids: ['nuts'] }],
@@ -169,7 +171,9 @@ export function readWish(value: unknown, phrase: string, products: Ingredient[])
     const like = likeFor(word)
     if (like && 'meat' in like) meats.add(like.meat)
     else if (like) kinds.add(like.kind)
-    else if (word.trim() && !/быстр|прощ/.test(word) && said.includes(plain(word).slice(0, 4))) unknown.push(word.trim())
+    // «Острая лапша» is two wishes.
+    if (like && /(^| )остр/.test(plain(word))) kinds.add('spicy')
+    if (!like && word.trim() && !/быстр|прощ/.test(word) && said.includes(plain(word).slice(0, 4))) unknown.push(word.trim())
   }
   function apply(ban: Ban) {
     if (ban.allergen && (allergy || !ban.ids)) allergens.add(ban.allergen)

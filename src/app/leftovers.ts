@@ -1,6 +1,6 @@
 import type { Report } from '../planner'
 import { buyingUnit } from '../planner/shopping'
-import { SLOTS, type Catalog } from '../planner/types'
+import { ALL_SLOTS, type Catalog } from '../planner/types'
 import { daysBetween } from './dates'
 import { cookedKey, type SavedPlan } from './storage'
 
@@ -28,9 +28,10 @@ export function leftovers(plan: SavedPlan, report: Report, catalog: Catalog, tod
       if (bought) add(id, units * (buyingUnit(catalog.ingredient(id), catalog.price)?.usable ?? 0))
     }
   })
-  report.blocks.forEach(({ block, day }, i) => SLOTS.forEach((slot, s) => {
+  report.blocks.forEach(({ block, day }, i) => day.dishes.forEach(({ batch }, s) => {
+    const slot = ALL_SLOTS[s]!
     if ((block.cookDay >= builtDay && block.cookDay < passed) || cooked.has(cookedKey(i, slot)))
-      for (const { id, grams } of day.dishes[s]!.batch) if (left.has(id)) add(id, -grams)
+      for (const { id, grams } of batch) if (left.has(id)) add(id, -grams)
   }))
   return Object.fromEntries([...left].map(([id, grams]) => [id, Math.round(grams)] as const)
     .filter(([id, grams]) => grams >= MIN_GRAMS && isKnown(id, catalog)))

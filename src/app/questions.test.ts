@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { NO_LIMITS, type Settings } from '../planner/types'
 import { EMPTY_FORM, readForm } from './form'
-import { answersFrom, applyToForm, applyToSettings, canDropMilk } from './questions'
+import { answersFrom, applyToForm, applyToSettings, canDropMilk, refuse, want } from './questions'
 import { parseState } from './storage'
 
 const settings: Settings = { ...NO_LIMITS, kcal: 2000, protein: 120, weeks: 1, cookTimes: 2, budget: null, maxMinutes: 45 }
@@ -38,6 +38,12 @@ test('answers for one cooking leave the wishes of the others alone', () => {
   expect(whole.preferAt).toBeUndefined()
   // The form keeps the common wishes when one cooking changes.
   expect(applyToForm({ ...form, prefer: rice }, fish, 0).prefer).toEqual(rice)
+})
+test('a kind of dish cannot be both wanted and refused', () => {
+  const soup = want(answersFrom(undefined), ['soup', 'rice'])
+  const no = refuse(soup, ['soup'])
+  expect(no).toMatchObject({ kinds: ['rice'], avoid: ['soup'] })
+  expect(want(no, ['rice', 'soup'])).toMatchObject({ kinds: ['rice', 'soup'], avoid: [] })
 })
 test('a broken saved wish is dropped', () => {
   const state = parseState(JSON.stringify({ version: 1, form: { ...form, prefer: { meats: ['dragon'], kinds: [] } } }))
