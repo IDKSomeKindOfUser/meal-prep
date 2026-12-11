@@ -27,7 +27,7 @@ export function CreditsScreen() {
           {rows.map((r) => (
             <li key={r.id}>
               <b>{r.name}</b>
-              <span>{person(r.author)}, {r.license && <><a href={r.licenseUrl} target="_blank" rel="noreferrer">{r.license}</a>, </>}<a href={r.source} target="_blank" rel="noreferrer">{t('источник')}</a></span>
+              <span>{person(r.author)}, {r.license && <>{r.licenseUrl ? <a href={r.licenseUrl} target="_blank" rel="noreferrer">{r.license}</a> : r.license}, </>}<a href={r.source} target="_blank" rel="noreferrer">{t('источник')}</a></span>
             </li>
           ))}
         </ul>

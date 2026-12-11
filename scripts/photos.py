@@ -17,7 +17,6 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -127,7 +126,9 @@ def run_search(out: Path) -> None:
 
     def thumb(item: dict) -> Image.Image:
         try:
-            return square(get(item['thumb']), 150)
+            # Wikimedia answers 429 to bursts: small previews, one at a time.
+            time.sleep(2)
+            return square(get(re.sub(r'/\d+px-', '/330px-', item['thumb'])), 150)
         except Exception as error:  # noqa: BLE001 - a broken thumbnail only leaves a grey tile
             print('thumb failed', item['title'], error)
             return Image.new('RGB', (150, 150), 'grey')
@@ -142,8 +143,7 @@ def run_search(out: Path) -> None:
         for row, recipe in enumerate(chunk):
             y = row * 160
             draw.text((6, y + 60), recipe, fill='black', font=font)
-            with ThreadPoolExecutor(4) as pool:
-                tiles = list(pool.map(thumb, found[recipe]))
+            tiles = [thumb(item) for item in found[recipe]]
             for col, tile in enumerate(tiles):
                 x = 170 + col * 160
                 sheet.paste(tile, (x, y + 5))
@@ -170,6 +170,7 @@ def run_build(out: Path) -> None:
     for recipe, pick in choice.items():
         if recipe in credits and (PHOTOS / f'{recipe}.webp').exists():
             continue
+        time.sleep(3)
         item = by_title(pick) if isinstance(pick, str) else found[recipe][pick - 1]
         target = PHOTOS / f'{recipe}.webp'
         target.write_bytes(webp(square(get(item['thumb']), SIDE)))
