@@ -837,3 +837,9 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 
 /* Поиск по продуктам на экране цен. */
 .price-find { display: block; inline-size: 100%; max-inline-size: 720px; min-height: 48px; margin-bottom: var(--space-3); padding-inline: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); color: inherit; font: inherit; }
+
+/* Смена языка: страница гаснет перед перезагрузкой и проявляется после неё. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-leaving] body { opacity: 0; transition: opacity .15s var(--ease); }
+  body { animation: swap-in .25s var(--ease) backwards; }
+}

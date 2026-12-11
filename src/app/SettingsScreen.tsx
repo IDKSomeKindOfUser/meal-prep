@@ -196,12 +196,17 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         {cloudReady && <Group title={t('Облако')}><AccountForm cloud={cloud} unsent={unsent} /></Group>}
         <Group title={t('Нейросеть')}><ModelSettings /></Group>
         <Group title={t('Вид')}>
-          <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => { setTheme(next); applyTheme(next) }}
+          <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => swap(() => { setTheme(next); applyTheme(next) })}
             options={[['system', t('Как в системе')], ['light', t('Светлая')], ['dark', t('Тёмная')]]} />
           <Choice name="lang" legend={t('Язык')} value={lang} options={LANGS.map((l) => [l, LANG_NAMES[l]] as const)}
-            onChange={(next) => { if (saveLang(next)) location.reload(); else setLangStuck(true) }}
+            onChange={(next) => {
+              if (!saveLang(next)) { setLangStuck(true); return }
+              /* The page fades out first, so the reload is not a flash. */
+              if (matchMedia('(prefers-reduced-motion: reduce)').matches) location.reload()
+              else { document.documentElement.dataset.leaving = ''; setTimeout(() => location.reload(), 160) }
+            }}
             error={langStuck ? t('Браузер не даёт сохранять данные, поэтому язык остался прежним.') : undefined} />
-          <Choice name="currency" legend={t('Валюта')} value={currency} onChange={setCurrency}
+          <Choice name="currency" legend={t('Валюта')} value={currency} onChange={(next) => swap(() => setCurrency(next))}
             options={CURRENCIES.map((c) => [c, SIGN[c]] as const)}
             hint={currency === 'RUB' ? undefined
               : rates ? t('По курсу ЦБ на {date}. Бюджет и свои цены вводятся в рублях.', { date: dayMonth(rates.date) })
