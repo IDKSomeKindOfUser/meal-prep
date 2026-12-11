@@ -87,7 +87,6 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
         <ul className="meals">
           {found.map((r) => {
             const { contains, may } = recipeAllergens(r, catalog.ingredient)
-            const lactose = recipeLactose(r, catalog.ingredient)
             const fresh = isNew(r, today)
             return (
               <li key={r.id} className="dish" data-slot={COLOR[r.type]} data-new={fresh || undefined} {...tintProps(dishTints(r))}>
@@ -96,10 +95,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
                   <ul className="facts">
                     <li>{MEAL[r.type]}</li>
                     {fresh && <li className="new">{t('Новое')}</li>}
-                    <MacroFacts kcal={r.kcal} protein={r.protein} minutes={r.minutes} />
-                    <li className="ico keep"><Refrigerator aria-hidden="true" />{daysCount(r.keepDays)}</li>
-                    {r.freezable && <li className="ico cold"><Snowflake aria-hidden="true" />{t('заморозка')}</li>}
-                    {(lactose !== 'none' || contains.includes('milk')) && <li className="ico dairy"><Milk aria-hidden="true" />{LACTOSE[lactose]}</li>}
+                    <MacroFacts kcal={r.kcal} minutes={r.minutes} />
                     {contains.length > 0 && <li className="ico warn"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
                     {may.length > 0 && <li className="ico warn maybe">{t('возможно, {list}', { list: names(may) })}</li>}
                   </ul>
@@ -123,6 +119,7 @@ interface CardProps {
 /** A dish as written in the recipe: one portion, outside of any menu. */
 export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
   const { contains, may } = recipeAllergens(recipe, catalog.ingredient)
+  const lactose = recipeLactose(recipe, catalog.ingredient)
   const source = recipe.source as { name: string; url: string } | null
   const slot = COLOR[recipe.type]
   return (
@@ -144,6 +141,7 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
           <WeightChip recipe={recipe} />
           <li className="keep"><Refrigerator aria-hidden="true" />{t('в холодильнике {days}', { days: daysCount(recipe.keepDays) })}</li>
           {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />{t('можно заморозить')}</li>}
+          {(lactose !== 'none' || contains.includes('milk')) && <li className="cold"><Milk aria-hidden="true" />{LACTOSE[lactose]}</li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
           {may.length > 0 && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: names(may) })}</li>}
         </ul>

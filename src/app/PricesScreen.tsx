@@ -62,6 +62,9 @@ export function PricesScreen({ overrides, onChange }: Props) {
   const count = Object.keys(overrides).length
   /** Rows keep what is typed; a reset of everything starts them over. */
   const [resets, setRound] = useState(0)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const shown = q ? products.filter((p) => t(p.name).toLowerCase().includes(q)) : products
   return (
     <>
       <header>
@@ -75,8 +78,10 @@ export function PricesScreen({ overrides, onChange }: Props) {
         )}
       </header>
       <section>
+        <input type="search" className="price-find" autoComplete="off" aria-label={t('Поиск по продукту')} placeholder={t('Найти продукт…')} value={query} onChange={(e) => setQuery(e.target.value)} />
+        {shown.length === 0 && <p className="hint" role="status">{t('Такого продукта нет.')}</p>}
         <ul className="priced">
-          {products.map((p) => (
+          {shown.map((p) => (
             <Row key={`${p.id}-${resets}`} id={p.id} own={overrides[p.id]}
               onChange={(next) => {
                 const copy = { ...overrides }

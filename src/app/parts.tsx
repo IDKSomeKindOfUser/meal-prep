@@ -20,11 +20,11 @@ export function BackLink({ href, onClick, children }: { href: string; onClick?: 
 export const GoIcon = () => <ChevronRight className="go-icon" aria-hidden="true" />
 
 /** Calories, protein and time as chips of a `.facts` list, each with its own colored icon. */
-export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein: number; minutes: number }) {
+export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein?: number; minutes: number }) {
   return (
     <>
       <li className="ico kcal"><Flame aria-hidden="true" />{t('{n} ккал', { n: num(kcal) })}</li>
-      <li className="ico protein"><Drumstick aria-hidden="true" />{t('{n} г белка', { n: num(protein) })}</li>
+      {protein !== undefined && <li className="ico protein"><Drumstick aria-hidden="true" />{t('{n} г белка', { n: num(protein) })}</li>}
       <li className="ico mins"><Clock aria-hidden="true" />{t('{n} мин', { n: minutes })}</li>
     </>
   )

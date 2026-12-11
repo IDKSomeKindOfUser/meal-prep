@@ -9469,8 +9469,7 @@
   "protein": 38,
   "fat": 22,
   "carbs": 52,
-  "cookedGrams": 387,
-  "added": "2026-12-11"
+  "cookedGrams": 387
  },
  {
   "id": "b-v-tofupotato",
@@ -9527,8 +9526,7 @@
   "protein": 37,
   "fat": 24,
   "carbs": 47,
-  "cookedGrams": 450,
-  "added": "2026-12-11"
+  "cookedGrams": 450
  },
  {
   "id": "b-v-lentpan",
@@ -9586,8 +9584,7 @@
   "protein": 32,
   "fat": 11,
   "carbs": 86,
-  "cookedGrams": 521,
-  "added": "2026-12-11"
+  "cookedGrams": 521
  },
  {
   "id": "b-v-lentwrap",
@@ -9652,8 +9649,7 @@
   "protein": 30,
   "fat": 7,
   "carbs": 94,
-  "cookedGrams": 513,
-  "added": "2026-12-11"
+  "cookedGrams": 513
  },
  {
   "id": "b-v-beans",
@@ -9715,8 +9711,7 @@
   "protein": 34,
   "fat": 12,
   "carbs": 72,
-  "cookedGrams": 625,
-  "added": "2026-12-11"
+  "cookedGrams": 625
  },
  {
   "id": "b-v-chickpeas",
@@ -9778,8 +9773,7 @@
   "protein": 34,
   "fat": 11,
   "carbs": 83,
-  "cookedGrams": 647,
-  "added": "2026-12-11"
+  "cookedGrams": 647
  },
  {
   "id": "b-v-tofuoats",
@@ -9830,8 +9824,7 @@
   "protein": 36,
   "fat": 19,
   "carbs": 61,
-  "cookedGrams": 419,
-  "added": "2026-12-11"
+  "cookedGrams": 419
  },
  {
   "id": "b-v-tofubake",
@@ -9884,8 +9877,7 @@
   "protein": 35,
   "fat": 19,
   "carbs": 62,
-  "cookedGrams": 350,
-  "added": "2026-12-11"
+  "cookedGrams": 350
  },
  {
   "id": "b-v-tofurice",
@@ -9947,8 +9939,7 @@
   "protein": 33,
   "fat": 17,
   "carbs": 64,
-  "cookedGrams": 461,
-  "added": "2026-12-11"
+  "cookedGrams": 461
  },
  {
   "id": "b-v-soyhash",
@@ -10010,8 +10001,7 @@
   "protein": 36,
   "fat": 13,
   "carbs": 74,
-  "cookedGrams": 594,
-  "added": "2026-12-11"
+  "cookedGrams": 594
  },
  {
   "id": "b-v-soywrap",
@@ -10076,8 +10066,7 @@
   "protein": 34,
   "fat": 10,
   "carbs": 78,
-  "cookedGrams": 452,
-  "added": "2026-12-11"
+  "cookedGrams": 452
  },
  {
   "id": "b-d-turkeyhash",
@@ -10135,8 +10124,7 @@
   "protein": 38,
   "fat": 18,
   "carbs": 59,
-  "cookedGrams": 463,
-  "added": "2026-12-11"
+  "cookedGrams": 463
  },
  {
   "id": "b-d-buckchick",
@@ -10198,8 +10186,7 @@
   "protein": 40,
   "fat": 18,
   "carbs": 59,
-  "cookedGrams": 489,
-  "added": "2026-12-11"
+  "cookedGrams": 489
  },
  {
   "id": "b-d-hummuswrap",
@@ -10255,8 +10242,7 @@
   "protein": 38,
   "fat": 18,
   "carbs": 57,
-  "cookedGrams": 357,
-  "added": "2026-12-11"
+  "cookedGrams": 357
  },
  {
   "id": "m-vg-tofurice",
@@ -10314,8 +10300,7 @@
   "protein": 37,
   "fat": 20,
   "carbs": 55,
-  "cookedGrams": 511,
-  "added": "2026-12-11"
+  "cookedGrams": 511
  },
  {
   "id": "m-vg-tofustew",
@@ -10381,8 +10366,7 @@
   "protein": 38,
   "fat": 19,
   "carbs": 58,
-  "cookedGrams": 608,
-  "added": "2026-12-11"
+  "cookedGrams": 608
  },
  {
   "id": "m-vg-tofubuck",
@@ -10444,8 +10428,7 @@
   "protein": 44,
   "fat": 21,
   "carbs": 52,
-  "cookedGrams": 548,
-  "added": "2026-12-11"
+  "cookedGrams": 548
  },
  {
   "id": "m-vg-tofunoodle",
@@ -10507,8 +10490,7 @@
   "protein": 38,
   "fat": 19,
   "carbs": 59,
-  "cookedGrams": 480,
-  "added": "2026-12-11"
+  "cookedGrams": 480
  },
  {
   "id": "m-vg-tofuchick",
@@ -10570,8 +10552,7 @@
   "protein": 41,
   "fat": 22,
   "carbs": 48,
-  "cookedGrams": 573,
-  "added": "2026-12-11"
+  "cookedGrams": 573
  },
  {
   "id": "m-vg-tofubake",
@@ -10625,8 +10606,7 @@
   "protein": 39,
   "fat": 22,
   "carbs": 48,
-  "cookedGrams": 533,
-  "added": "2026-12-11"
+  "cookedGrams": 533
  },
  {
   "id": "m-vg-soypasta",
@@ -10692,8 +10672,7 @@
   "protein": 40,
   "fat": 6,
   "carbs": 83,
-  "cookedGrams": 641,
-  "added": "2026-12-11"
+  "cookedGrams": 641
  },
  {
   "id": "m-vg-soychili",
@@ -10759,8 +10738,7 @@
   "protein": 45,
   "fat": 9,
   "carbs": 67,
-  "cookedGrams": 737,
-  "added": "2026-12-11"
+  "cookedGrams": 737
  },
  {
   "id": "m-vg-soypilaf",
@@ -10818,8 +10796,7 @@
   "protein": 36,
   "fat": 9,
   "carbs": 80,
-  "cookedGrams": 636,
-  "added": "2026-12-11"
+  "cookedGrams": 636
  },
  {
   "id": "m-vg-soypie",
@@ -10886,8 +10863,7 @@
   "protein": 39,
   "fat": 7,
   "carbs": 84,
-  "cookedGrams": 632,
-  "added": "2026-12-11"
+  "cookedGrams": 632
  },
  {
   "id": "m-vg-soycabbage",
@@ -10953,8 +10929,7 @@
   "protein": 38,
   "fat": 9,
   "carbs": 80,
-  "cookedGrams": 742,
-  "added": "2026-12-11"
+  "cookedGrams": 742
  },
  {
   "id": "m-vg-soybuck",
@@ -11020,8 +10995,7 @@
   "protein": 40,
   "fat": 11,
   "carbs": 79,
-  "cookedGrams": 664,
-  "added": "2026-12-11"
+  "cookedGrams": 664
  },
  {
   "id": "m-vg-dal",
@@ -11083,8 +11057,7 @@
   "protein": 37,
   "fat": 6,
   "carbs": 93,
-  "cookedGrams": 687,
-  "added": "2026-12-11"
+  "cookedGrams": 687
  },
  {
   "id": "m-vg-lentsoup",
@@ -11154,8 +11127,7 @@
   "protein": 36,
   "fat": 6,
   "carbs": 95,
-  "cookedGrams": 740,
-  "added": "2026-12-11"
+  "cookedGrams": 740
  },
  {
   "id": "m-vg-lentmush",
@@ -11217,8 +11189,7 @@
   "protein": 39,
   "fat": 6,
   "carbs": 93,
-  "cookedGrams": 645,
-  "added": "2026-12-11"
+  "cookedGrams": 645
  },
  {
   "id": "m-vg-lentcutlet",
@@ -11285,8 +11256,7 @@
   "protein": 37,
   "fat": 5,
   "carbs": 97,
-  "cookedGrams": 760,
-  "added": "2026-12-11"
+  "cookedGrams": 760
  },
  {
   "id": "m-vg-beanmush",
@@ -11348,8 +11318,7 @@
   "protein": 40,
   "fat": 5,
   "carbs": 81,
-  "cookedGrams": 724,
-  "added": "2026-12-11"
+  "cookedGrams": 724
  },
  {
   "id": "m-vg-beanbroc",
@@ -11415,8 +11384,7 @@
   "protein": 39,
   "fat": 6,
   "carbs": 86,
-  "cookedGrams": 715,
-  "added": "2026-12-11"
+  "cookedGrams": 715
  },
  {
   "id": "m-vg-beansoup",
@@ -11482,8 +11450,7 @@
   "protein": 39,
   "fat": 5,
   "carbs": 84,
-  "cookedGrams": 856,
-  "added": "2026-12-11"
+  "cookedGrams": 856
  },
  {
   "id": "m-vg-beancab",
@@ -11553,8 +11520,7 @@
   "protein": 38,
   "fat": 4,
   "carbs": 87,
-  "cookedGrams": 776,
-  "added": "2026-12-11"
+  "cookedGrams": 776
  },
  {
   "id": "m-vt-potcheese",
@@ -11617,8 +11583,7 @@
   "protein": 42,
   "fat": 23,
   "carbs": 43,
-  "cookedGrams": 424,
-  "added": "2026-12-11"
+  "cookedGrams": 424
  },
  {
   "id": "m-vt-frittata",
@@ -11677,8 +11642,7 @@
   "protein": 37,
   "fat": 27,
   "carbs": 41,
-  "cookedGrams": 464,
-  "added": "2026-12-11"
+  "cookedGrams": 464
  },
  {
   "id": "m-vt-pasta",
@@ -11732,8 +11696,7 @@
   "protein": 42,
   "fat": 13,
   "carbs": 67,
-  "cookedGrams": 443,
-  "added": "2026-12-11"
+  "cookedGrams": 443
  },
  {
   "id": "m-vt-buckegg",
@@ -11799,8 +11762,7 @@
   "protein": 36,
   "fat": 25,
   "carbs": 49,
-  "cookedGrams": 508,
-  "added": "2026-12-11"
+  "cookedGrams": 508
  },
  {
   "id": "m-vt-lavash",
@@ -11862,8 +11824,7 @@
   "protein": 43,
   "fat": 20,
   "carbs": 50,
-  "cookedGrams": 333,
-  "added": "2026-12-11"
+  "cookedGrams": 333
  },
  {
   "id": "m-vt-beancheese",
@@ -11926,8 +11887,7 @@
   "protein": 37,
   "fat": 19,
   "carbs": 51,
-  "cookedGrams": 540,
-  "added": "2026-12-11"
+  "cookedGrams": 540
  },
  {
   "id": "m-vt-zucchini",
@@ -11990,8 +11950,7 @@
   "protein": 46,
   "fat": 21,
   "carbs": 44,
-  "cookedGrams": 513,
-  "added": "2026-12-11"
+  "cookedGrams": 513
  },
  {
   "id": "m-vt-shakshuka",
@@ -12053,8 +12012,7 @@
   "protein": 36,
   "fat": 26,
   "carbs": 39,
-  "cookedGrams": 536,
-  "added": "2026-12-11"
+  "cookedGrams": 536
  },
  {
   "id": "s-v-chickmand",
@@ -12098,8 +12056,7 @@
   "protein": 14,
   "fat": 6,
   "carbs": 60,
-  "cookedGrams": 341,
-  "added": "2026-12-11"
+  "cookedGrams": 341
  },
  {
   "id": "s-v-tofusticks",
@@ -12147,8 +12104,7 @@
   "protein": 31,
   "fat": 16,
   "carbs": 21,
-  "cookedGrams": 426,
-  "added": "2026-12-11"
+  "cookedGrams": 426
  },
  {
   "id": "s-v-beanpate",
@@ -12202,8 +12158,7 @@
   "protein": 15,
   "fat": 6,
   "carbs": 54,
-  "cookedGrams": 331,
-  "added": "2026-12-11"
+  "cookedGrams": 331
  },
  {
   "id": "s-v-tofumousse",
@@ -12245,8 +12200,7 @@
   "protein": 25,
   "fat": 13,
   "carbs": 36,
-  "cookedGrams": 285,
-  "added": "2026-12-11"
+  "cookedGrams": 285
  },
  {
   "id": "s-v-ricepud",
@@ -12298,8 +12252,7 @@
   "protein": 5,
   "fat": 1,
   "carbs": 80,
-  "cookedGrams": 455,
-  "added": "2026-12-11"
+  "cookedGrams": 455
  },
  {
   "id": "s-v-wedges",
@@ -12351,8 +12304,7 @@
   "protein": 9,
   "fat": 7,
   "carbs": 63,
-  "cookedGrams": 396,
-  "added": "2026-12-11"
+  "cookedGrams": 396
  },
  {
   "id": "s-v-beansalad",
@@ -12410,8 +12362,7 @@
   "protein": 16,
   "fat": 9,
   "carbs": 47,
-  "cookedGrams": 432,
-  "added": "2026-12-11"
+  "cookedGrams": 432
  },
  {
   "id": "s-v-peadip",
@@ -12463,8 +12414,7 @@
   "protein": 15,
   "fat": 10,
   "carbs": 48,
-  "cookedGrams": 486,
-  "added": "2026-12-11"
+  "cookedGrams": 486
  },
  {
   "id": "s-v-oatberry",
@@ -12512,8 +12462,7 @@
   "protein": 10,
   "fat": 5,
   "carbs": 70,
-  "cookedGrams": 272,
-  "added": "2026-12-11"
+  "cookedGrams": 272
  },
  {
   "id": "s-v-smoothie",
@@ -12559,8 +12508,7 @@
   "protein": 19,
   "fat": 10,
   "carbs": 48,
-  "cookedGrams": 411,
-  "added": "2026-12-11"
+  "cookedGrams": 411
  },
  {
   "id": "b-v-beantomato",
@@ -12621,8 +12569,7 @@
   "protein": 31,
   "fat": 7,
   "carbs": 83,
-  "cookedGrams": 643,
-  "added": "2026-12-11"
+  "cookedGrams": 643
  },
  {
   "id": "b-v-chickpatty",
@@ -12681,8 +12628,7 @@
   "protein": 32,
   "fat": 12,
   "carbs": 79,
-  "cookedGrams": 543,
-  "added": "2026-12-11"
+  "cookedGrams": 543
  },
  {
   "id": "b-v-peapotato",
@@ -12739,8 +12685,7 @@
   "protein": 32,
   "fat": 7,
   "carbs": 87,
-  "cookedGrams": 648,
-  "added": "2026-12-11"
+  "cookedGrams": 648
  },
  {
   "id": "b-v-ricebeans",
@@ -12801,8 +12746,7 @@
   "protein": 33,
   "fat": 5,
   "carbs": 89,
-  "cookedGrams": 620,
-  "added": "2026-12-11"
+  "cookedGrams": 620
  },
  {
   "id": "b-v-hashchick",
@@ -12863,8 +12807,7 @@
   "protein": 31,
   "fat": 9,
   "carbs": 91,
-  "cookedGrams": 647,
-  "added": "2026-12-11"
+  "cookedGrams": 647
  },
  {
   "id": "b-v-stuffpotato",
@@ -12927,8 +12870,7 @@
   "protein": 32,
   "fat": 5,
   "carbs": 87,
-  "cookedGrams": 598,
-  "added": "2026-12-11"
+  "cookedGrams": 598
  },
  {
   "id": "b-d-berrybowl",
@@ -12979,8 +12921,7 @@
   "protein": 45,
   "fat": 23,
   "carbs": 44,
-  "cookedGrams": 521,
-  "added": "2026-12-11"
+  "cookedGrams": 521
  },
  {
   "id": "b-d-peafrittata",
@@ -13039,8 +12980,7 @@
   "protein": 33,
   "fat": 20,
   "carbs": 57,
-  "cookedGrams": 504,
-  "added": "2026-12-11"
+  "cookedGrams": 504
  },
  {
   "id": "b-d-beanmuffins",
@@ -13097,8 +13037,7 @@
   "protein": 40,
   "fat": 20,
   "carbs": 48,
-  "cookedGrams": 539,
-  "added": "2026-12-11"
+  "cookedGrams": 539
  },
  {
   "id": "b-d-eggrice",
@@ -13160,8 +13099,7 @@
   "protein": 32,
   "fat": 20,
   "carbs": 58,
-  "cookedGrams": 480,
-  "added": "2026-12-11"
+  "cookedGrams": 480
  },
  {
   "id": "b-d-beanshak",
@@ -13218,8 +13156,7 @@
   "protein": 38,
   "fat": 20,
   "carbs": 47,
-  "cookedGrams": 584,
-  "added": "2026-12-11"
+  "cookedGrams": 584
  },
  {
   "id": "m-vg-beanzucchini",
@@ -13280,8 +13217,7 @@
   "protein": 39,
   "fat": 7,
   "carbs": 79,
-  "cookedGrams": 770,
-  "added": "2026-12-11"
+  "cookedGrams": 770
  },
  {
   "id": "m-vg-peasoup",
@@ -13346,8 +13282,7 @@
   "protein": 40,
   "fat": 8,
   "carbs": 84,
-  "cookedGrams": 954,
-  "added": "2026-12-11"
+  "cookedGrams": 954
  },
  {
   "id": "m-vg-mushchili",
@@ -13412,8 +13347,7 @@
   "protein": 38,
   "fat": 6,
   "carbs": 82,
-  "cookedGrams": 776,
-  "added": "2026-12-11"
+  "cookedGrams": 776
  },
  {
   "id": "m-vg-greensalad",
@@ -13478,8 +13412,7 @@
   "protein": 38,
   "fat": 6,
   "carbs": 87,
-  "cookedGrams": 769,
-  "added": "2026-12-11"
+  "cookedGrams": 769
  },
  {
   "id": "m-vg-beancutlet",
@@ -13542,8 +13475,7 @@
   "protein": 38,
   "fat": 7,
   "carbs": 81,
-  "cookedGrams": 715,
-  "added": "2026-12-11"
+  "cookedGrams": 715
  },
  {
   "id": "m-vg-stuffpepper",
@@ -13606,8 +13538,7 @@
   "protein": 36,
   "fat": 7,
   "carbs": 79,
-  "cookedGrams": 754,
-  "added": "2026-12-11"
+  "cookedGrams": 754
  },
  {
   "id": "m-vg-chickcoco",
@@ -13668,8 +13599,7 @@
   "protein": 36,
   "fat": 12,
   "carbs": 81,
-  "cookedGrams": 758,
-  "added": "2026-12-11"
+  "cookedGrams": 758
  },
  {
   "id": "m-vg-minestrone",
@@ -13742,8 +13672,7 @@
   "protein": 38,
   "fat": 5,
   "carbs": 86,
-  "cookedGrams": 987,
-  "added": "2026-12-11"
+  "cookedGrams": 987
  },
  {
   "id": "m-vg-broccbake",
@@ -13802,8 +13731,7 @@
   "protein": 36,
   "fat": 5,
   "carbs": 86,
-  "cookedGrams": 694,
-  "added": "2026-12-11"
+  "cookedGrams": 694
  },
  {
   "id": "m-vt-cottpotato",
@@ -13862,8 +13790,7 @@
   "protein": 42,
   "fat": 14,
   "carbs": 65,
-  "cookedGrams": 537,
-  "added": "2026-12-11"
+  "cookedGrams": 537
  },
  {
   "id": "m-vt-brocccott",
@@ -13918,8 +13845,7 @@
   "protein": 48,
   "fat": 22,
   "carbs": 40,
-  "cookedGrams": 539,
-  "added": "2026-12-11"
+  "cookedGrams": 539
  },
  {
   "id": "m-vt-peaeggsoup",
@@ -13984,8 +13910,7 @@
   "protein": 36,
   "fat": 18,
   "carbs": 58,
-  "cookedGrams": 663,
-  "added": "2026-12-11"
+  "cookedGrams": 663
  },
  {
   "id": "m-vt-tortilla",
@@ -14043,8 +13968,7 @@
   "protein": 38,
   "fat": 25,
   "carbs": 44,
-  "cookedGrams": 473,
-  "added": "2026-12-11"
+  "cookedGrams": 473
  },
  {
   "id": "s-v-chicksalad",
@@ -14099,8 +14023,7 @@
   "protein": 16,
   "fat": 9,
   "carbs": 53,
-  "cookedGrams": 458,
-  "added": "2026-12-11"
+  "cookedGrams": 458
  },
  {
   "id": "s-v-applenut",
@@ -14145,8 +14068,7 @@
   "protein": 6,
   "fat": 14,
   "carbs": 57,
-  "cookedGrams": 299,
-  "added": "2026-12-11"
+  "cookedGrams": 299
  },
  {
   "id": "s-v-chickdip",
@@ -14197,8 +14119,7 @@
   "protein": 14,
   "fat": 9,
   "carbs": 55,
-  "cookedGrams": 416,
-  "added": "2026-12-11"
+  "cookedGrams": 416
  },
  {
   "id": "s-v-cocorice",
@@ -14251,8 +14172,7 @@
   "protein": 5,
   "fat": 9,
   "carbs": 61,
-  "cookedGrams": 434,
-  "added": "2026-12-11"
+  "cookedGrams": 434
  },
  {
   "id": "s-v-pbmousse",
@@ -14298,8 +14218,7 @@
   "protein": 9,
   "fat": 13,
   "carbs": 55,
-  "cookedGrams": 270,
-  "added": "2026-12-11"
+  "cookedGrams": 270
  },
  {
   "id": "s-vt-cottdip",
@@ -14350,8 +14269,7 @@
   "protein": 37,
   "fat": 11,
   "carbs": 25,
-  "cookedGrams": 530,
-  "added": "2026-12-11"
+  "cookedGrams": 530
  },
  {
   "id": "b-e-pinkpotato",
@@ -14408,8 +14326,7 @@
   "protein": 35,
   "fat": 16,
   "carbs": 66,
-  "cookedGrams": 457,
-  "added": "2026-12-11"
+  "cookedGrams": 457
  },
  {
   "id": "b-e-fishcakes",
@@ -14466,8 +14383,7 @@
   "protein": 36,
   "fat": 20,
   "carbs": 53,
-  "cookedGrams": 371,
-  "added": "2026-12-11"
+  "cookedGrams": 371
  },
  {
   "id": "b-e-cottagebun",
@@ -14520,8 +14436,7 @@
   "protein": 39,
   "fat": 18,
   "carbs": 56,
-  "cookedGrams": 266,
-  "added": "2026-12-11"
+  "cookedGrams": 266
  },
  {
   "id": "b-e-vareniki",
@@ -14574,8 +14489,7 @@
   "protein": 37,
   "fat": 13,
   "carbs": 70,
-  "cookedGrams": 340,
-  "added": "2026-12-11"
+  "cookedGrams": 340
  },
  {
   "id": "b-e-bulgurchick",
@@ -14628,8 +14542,7 @@
   "protein": 36,
   "fat": 12,
   "carbs": 79,
-  "cookedGrams": 439,
-  "added": "2026-12-11"
+  "cookedGrams": 439
  },
  {
   "id": "b-e-couscousturkey",
@@ -14682,8 +14595,7 @@
   "protein": 37,
   "fat": 12,
   "carbs": 70,
-  "cookedGrams": 345,
-  "added": "2026-12-11"
+  "cookedGrams": 345
  },
  {
   "id": "b-e-semobake",
@@ -14736,8 +14648,7 @@
   "protein": 33,
   "fat": 12,
   "carbs": 77,
-  "cookedGrams": 333,
-  "added": "2026-12-11"
+  "cookedGrams": 333
  },
  {
   "id": "b-e-tofumuff",
@@ -14790,8 +14701,7 @@
   "protein": 34,
   "fat": 21,
   "carbs": 58,
-  "cookedGrams": 357,
-  "added": "2026-12-11"
+  "cookedGrams": 357
  },
  {
   "id": "b-e-peapancake",
@@ -14848,8 +14758,7 @@
   "protein": 32,
   "fat": 19,
   "carbs": 59,
-  "cookedGrams": 365,
-  "added": "2026-12-11"
+  "cookedGrams": 365
  },
  {
   "id": "b-e-porklavash",
@@ -14902,8 +14811,7 @@
   "protein": 40,
   "fat": 12,
   "carbs": 69,
-  "cookedGrams": 298,
-  "added": "2026-12-11"
+  "cookedGrams": 298
  },
  {
   "id": "b-e-beefhash",
@@ -14956,8 +14864,7 @@
   "protein": 36,
   "fat": 16,
   "carbs": 65,
-  "cookedGrams": 455,
-  "added": "2026-12-11"
+  "cookedGrams": 455
  },
  {
   "id": "b-e-lentegg",
@@ -15014,8 +14921,7 @@
   "protein": 34,
   "fat": 18,
   "carbs": 63,
-  "cookedGrams": 421,
-  "added": "2026-12-11"
+  "cookedGrams": 421
  },
  {
   "id": "b-e-pastabake",
@@ -15069,8 +14975,7 @@
   "protein": 32,
   "fat": 18,
   "carbs": 62,
-  "cookedGrams": 399,
-  "added": "2026-12-11"
+  "cookedGrams": 399
  },
  {
   "id": "b-e-soyoats",
@@ -15127,8 +15032,7 @@
   "protein": 34,
   "fat": 15,
   "carbs": 70,
-  "cookedGrams": 317,
-  "added": "2026-12-11"
+  "cookedGrams": 317
  },
  {
   "id": "b-e-oatbake",
@@ -15177,8 +15081,7 @@
   "protein": 37,
   "fat": 16,
   "carbs": 66,
-  "cookedGrams": 272,
-  "added": "2026-12-11"
+  "cookedGrams": 272
  },
  {
   "id": "b-e-tortillabeans",
@@ -15231,8 +15134,7 @@
   "protein": 31,
   "fat": 23,
   "carbs": 51,
-  "cookedGrams": 299,
-  "added": "2026-12-11"
+  "cookedGrams": 299
  },
  {
   "id": "m-e-chicksoup",
@@ -15297,8 +15199,7 @@
   "protein": 45,
   "fat": 13,
   "carbs": 59,
-  "cookedGrams": 565,
-  "added": "2026-12-11"
+  "cookedGrams": 565
  },
  {
   "id": "m-e-tkbucksoup",
@@ -15363,8 +15264,7 @@
   "protein": 46,
   "fat": 14,
   "carbs": 60,
-  "cookedGrams": 574,
-  "added": "2026-12-11"
+  "cookedGrams": 574
  },
  {
   "id": "m-e-salmonsoup",
@@ -15421,8 +15321,7 @@
   "protein": 36,
   "fat": 19,
   "carbs": 57,
-  "cookedGrams": 599,
-  "added": "2026-12-11"
+  "cookedGrams": 599
  },
  {
   "id": "m-e-fricassee",
@@ -15483,8 +15382,7 @@
   "protein": 46,
   "fat": 12,
   "carbs": 63,
-  "cookedGrams": 440,
-  "added": "2026-12-11"
+  "cookedGrams": 440
  },
  {
   "id": "m-e-stuffzucchini",
@@ -15542,8 +15440,7 @@
   "protein": 46,
   "fat": 14,
   "carbs": 58,
-  "cookedGrams": 552,
-  "added": "2026-12-11"
+  "cookedGrams": 552
  },
  {
   "id": "m-e-fishmarinade",
@@ -15604,8 +15501,7 @@
   "protein": 40,
   "fat": 18,
   "carbs": 56,
-  "cookedGrams": 443,
-  "added": "2026-12-11"
+  "cookedGrams": 443
  },
  {
   "id": "m-e-fishbuck",
@@ -15662,8 +15558,7 @@
   "protein": 41,
   "fat": 19,
   "carbs": 57,
-  "cookedGrams": 464,
-  "added": "2026-12-11"
+  "cookedGrams": 464
  },
  {
   "id": "m-e-salmoncouscous",
@@ -15716,8 +15611,7 @@
   "protein": 38,
   "fat": 19,
   "carbs": 56,
-  "cookedGrams": 428,
-  "added": "2026-12-11"
+  "cookedGrams": 428
  },
  {
   "id": "m-e-tkbulgur",
@@ -15774,8 +15668,7 @@
   "protein": 46,
   "fat": 14,
   "carbs": 63,
-  "cookedGrams": 469,
-  "added": "2026-12-11"
+  "cookedGrams": 469
  },
  {
   "id": "m-e-chickbulgur",
@@ -15832,8 +15725,7 @@
   "protein": 45,
   "fat": 15,
   "carbs": 59,
-  "cookedGrams": 380,
-  "added": "2026-12-11"
+  "cookedGrams": 380
  },
  {
   "id": "m-e-milletchick",
@@ -15890,8 +15782,7 @@
   "protein": 45,
   "fat": 15,
   "carbs": 57,
-  "cookedGrams": 338,
-  "added": "2026-12-11"
+  "cookedGrams": 338
  },
  {
   "id": "m-e-kulesh",
@@ -15956,8 +15847,7 @@
   "protein": 45,
   "fat": 14,
   "carbs": 59,
-  "cookedGrams": 482,
-  "added": "2026-12-11"
+  "cookedGrams": 482
  },
  {
   "id": "m-e-porksweet",
@@ -16030,8 +15920,7 @@
   "protein": 42,
   "fat": 15,
   "carbs": 60,
-  "cookedGrams": 404,
-  "added": "2026-12-11"
+  "cookedGrams": 404
  },
  {
   "id": "m-e-porkpotato",
@@ -16084,8 +15973,7 @@
   "protein": 45,
   "fat": 15,
   "carbs": 57,
-  "cookedGrams": 454,
-  "added": "2026-12-11"
+  "cookedGrams": 454
  },
  {
   "id": "m-e-porkbeans",
@@ -16142,8 +16030,7 @@
   "protein": 47,
   "fat": 15,
   "carbs": 49,
-  "cookedGrams": 512,
-  "added": "2026-12-11"
+  "cookedGrams": 512
  },
  {
   "id": "m-e-stroganoff",
@@ -16200,8 +16087,7 @@
   "protein": 42,
   "fat": 16,
   "carbs": 58,
-  "cookedGrams": 420,
-  "added": "2026-12-11"
+  "cookedGrams": 420
  },
  {
   "id": "m-e-lazycabbage",
@@ -16258,8 +16144,7 @@
   "protein": 36,
   "fat": 14,
   "carbs": 70,
-  "cookedGrams": 538,
-  "added": "2026-12-11"
+  "cookedGrams": 538
  },
  {
   "id": "m-e-shepherd",
@@ -16317,8 +16202,7 @@
   "protein": 36,
   "fat": 12,
   "carbs": 74,
-  "cookedGrams": 490,
-  "added": "2026-12-11"
+  "cookedGrams": 490
  },
  {
   "id": "m-e-beefbulgur",
@@ -16375,8 +16259,7 @@
   "protein": 43,
   "fat": 16,
   "carbs": 61,
-  "cookedGrams": 457,
-  "added": "2026-12-11"
+  "cookedGrams": 457
  },
  {
   "id": "m-e-beefbeansoup",
@@ -16441,8 +16324,7 @@
   "protein": 42,
   "fat": 15,
   "carbs": 58,
-  "cookedGrams": 594,
-  "added": "2026-12-11"
+  "cookedGrams": 594
  },
  {
   "id": "m-e-steamcutlets",
@@ -16503,8 +16385,7 @@
   "protein": 46,
   "fat": 16,
   "carbs": 53,
-  "cookedGrams": 418,
-  "added": "2026-12-11"
+  "cookedGrams": 418
  },
  {
   "id": "m-e-souffle",
@@ -16562,8 +16443,7 @@
   "protein": 46,
   "fat": 17,
   "carbs": 49,
-  "cookedGrams": 417,
-  "added": "2026-12-11"
+  "cookedGrams": 417
  },
  {
   "id": "m-e-tknoodlesoup",
@@ -16624,8 +16504,7 @@
   "protein": 45,
   "fat": 12,
   "carbs": 64,
-  "cookedGrams": 521,
-  "added": "2026-12-11"
+  "cookedGrams": 521
  },
  {
   "id": "m-e-shrimpcouscous",
@@ -16686,8 +16565,7 @@
   "protein": 42,
   "fat": 15,
   "carbs": 61,
-  "cookedGrams": 474,
-  "added": "2026-12-11"
+  "cookedGrams": 474
  },
  {
   "id": "m-e-fishpasta",
@@ -16744,8 +16622,7 @@
   "protein": 43,
   "fat": 16,
   "carbs": 59,
-  "cookedGrams": 376,
-  "added": "2026-12-11"
+  "cookedGrams": 376
  },
  {
   "id": "m-e-mujaddara",
@@ -16798,8 +16675,7 @@
   "protein": 36,
   "fat": 13,
   "carbs": 74,
-  "cookedGrams": 487,
-  "added": "2026-12-11"
+  "cookedGrams": 487
  },
  {
   "id": "m-e-tofulentil",
@@ -16856,8 +16732,7 @@
   "protein": 42,
   "fat": 17,
   "carbs": 60,
-  "cookedGrams": 487,
-  "added": "2026-12-11"
+  "cookedGrams": 487
  },
  {
   "id": "m-e-soymeatballs",
@@ -16918,8 +16793,7 @@
   "protein": 36,
   "fat": 9,
   "carbs": 78,
-  "cookedGrams": 516,
-  "added": "2026-12-11"
+  "cookedGrams": 516
  },
  {
   "id": "s-e-mandarinyog",
@@ -16961,8 +16835,7 @@
   "protein": 25,
   "fat": 15,
   "carbs": 31,
-  "cookedGrams": 379,
-  "added": "2026-12-11"
+  "cookedGrams": 379
  },
  {
   "id": "s-e-datescheese",
@@ -17004,8 +16877,7 @@
   "protein": 10,
   "fat": 16,
   "carbs": 47,
-  "cookedGrams": 99,
-  "added": "2026-12-11"
+  "cookedGrams": 99
  },
  {
   "id": "s-e-quesadilla",
@@ -17050,8 +16922,7 @@
   "protein": 16,
   "fat": 12,
   "carbs": 42,
-  "cookedGrams": 147,
-  "added": "2026-12-11"
+  "cookedGrams": 147
  },
  {
   "id": "s-e-turkeyroll",
@@ -17096,8 +16967,7 @@
   "protein": 42,
   "fat": 11,
   "carbs": 17,
-  "cookedGrams": 159,
-  "added": "2026-12-11"
+  "cookedGrams": 159
  },
  {
   "id": "s-e-cottagecookie",
@@ -17146,8 +17016,7 @@
   "protein": 18,
   "fat": 11,
   "carbs": 44,
-  "cookedGrams": 141,
-  "added": "2026-12-11"
+  "cookedGrams": 141
  },
  {
   "id": "s-e-carrotmuffin",
@@ -17200,8 +17069,7 @@
   "protein": 6,
   "fat": 9,
   "carbs": 59,
-  "cookedGrams": 176,
-  "added": "2026-12-11"
+  "cookedGrams": 176
  },
  {
   "id": "s-e-oatcookie",
@@ -17250,8 +17118,7 @@
   "protein": 9,
   "fat": 11,
   "carbs": 56,
-  "cookedGrams": 159,
-  "added": "2026-12-11"
+  "cookedGrams": 159
  },
  {
   "id": "s-e-falafel",
@@ -17300,8 +17167,7 @@
   "protein": 19,
   "fat": 11,
   "carbs": 42,
-  "cookedGrams": 229,
-  "added": "2026-12-11"
+  "cookedGrams": 229
  },
  {
   "id": "s-e-semolinapud",
@@ -17354,8 +17220,7 @@
   "protein": 7,
   "fat": 12,
   "carbs": 53,
-  "cookedGrams": 325,
-  "added": "2026-12-11"
+  "cookedGrams": 325
  },
  {
   "id": "s-e-lentildip",
@@ -17408,8 +17273,7 @@
   "protein": 14,
   "fat": 9,
   "carbs": 52,
-  "cookedGrams": 187,
-  "added": "2026-12-11"
+  "cookedGrams": 187
  },
  {
   "id": "s-e-bananaice",
@@ -17451,8 +17315,7 @@
   "protein": 4,
   "fat": 13,
   "carbs": 58,
-  "cookedGrams": 289,
-  "added": "2026-12-11"
+  "cookedGrams": 289
  },
  {
   "id": "s-e-milletpud",
@@ -17505,7 +17368,6 @@
   "protein": 11,
   "fat": 4,
   "carbs": 68,
-  "cookedGrams": 378,
-  "added": "2026-12-11"
+  "cookedGrams": 378
  }
 ]

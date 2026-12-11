@@ -67,5 +67,5 @@ export const SECOND_SNACK_KCAL = 3500
 export const slotsFor = (kcal: number): readonly Slot[] => (kcal >= SECOND_SNACK_KCAL ? ALL_SLOTS : SLOTS)
 /** The meals a saved day has: it may have been built for another norm. */
 export const slotsOf = (row: MenuRow): readonly Slot[] => (row.snack2 ? ALL_SLOTS : SLOTS)
-/** Order on screen: from the lightest meal to the heaviest. Dishes are still stored in ALL_SLOTS order. */
-export const SHOWN_SLOTS: readonly Slot[] = ['snack', 'snack2', 'breakfast', 'lunch', 'dinner']
+/** Order on screen: as the meals go in a day, each snack after the meal before it. Dishes are still stored in ALL_SLOTS order. */
+export const SHOWN_SLOTS: readonly Slot[] = ['breakfast', 'snack', 'lunch', 'snack2', 'dinner']

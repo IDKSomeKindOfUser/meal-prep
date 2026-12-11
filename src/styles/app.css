@@ -284,6 +284,8 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 }
 @media (hover: hover) { .chip:hover span { border-color: var(--ink); } }
 .chip:active span { scale: .97; }
+/* Чипы с одной цифрой не уже 44 px, как остальные цели касания. */
+.chip [name=people] + span { min-width: 44px; justify-content: center; }
 @media (hover: hover) { .chip:hover :checked + span { background: color-mix(in oklab, var(--accent), var(--ink) 14%); } }
 @media (prefers-reduced-motion: reduce) { .chip span { transition: none; } .chip:active span { scale: none; } }
 .chip :checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -738,8 +740,9 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .find-open { transition: background-color .2s var(--ease), scale .3s var(--spring), opacity .2s var(--ease); }
 @starting-style { .find-open { scale: .6; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .find input, .find-open, .find-clear { transition: none; } }
-.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); max-width: none; }
-.filters button { padding-inline: var(--space-4); }
+.filters { display: flex; gap: var(--space-1); max-width: none; }
+.filters button { flex: 1 1 auto; padding-inline: var(--space-2); }
+@media (min-width: 480px) { .filters button { flex: 0 1 auto; padding-inline: var(--space-4); } }
 .found:empty { display: none; }
 .found { padding: 0 var(--space-5) var(--space-2); color: var(--muted); font-size: var(--text-s); }
 .dishes-empty { margin-inline: var(--space-5); }
@@ -747,22 +750,11 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 /* Смена фильтра, дня, недели или вкладки: экран на месте, новое содержимое проявляется без сдвига. */
 :root[data-swap]::view-transition-new(root) { animation: swap-in .22s var(--ease) both; }
 @keyframes swap-in { from { opacity: 0; } }
-
-/* Оттенки блюда: полоса слева перетекает от цвета приёма к цветам самого блюда, фон чуть тонирован. */
+/* Оттенки блюда: фон карточки чуть тонирован. Цветной полосы слева нет: у карточек фото, цвет приёма несёт метка. */
 .dish[data-slot] {
   overflow: clip; box-shadow: var(--shadow-card);
   background: radial-gradient(130% 110% at 0% 100%, color-mix(in oklab, var(--tint-1, var(--mark)) 11%, transparent), transparent 62%), var(--surface);
 }
-.dish[data-slot]::before {
-  content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 6px; block-size: 200%; pointer-events: none;
-  /* У блюда без своих оттенков полоса переливается светлым и тёмным тоном цвета приёма. */
-  --flow-1: var(--tint-1, color-mix(in oklab, var(--mark), #fff 40%));
-  --flow-2: var(--tint-2, color-mix(in oklab, var(--mark), #000 30%));
-  background: linear-gradient(var(--mark), var(--flow-1), var(--flow-2), var(--mark), var(--flow-1), var(--flow-2), var(--mark));
-}
-/* Полоса вдвое выше карточки и повторяет узор, поэтому медленный сдвиг на половину выглядит как перетекание лава-лампы. */
-@media (prefers-reduced-motion: no-preference) { .dish[data-slot]::before { animation: lava 14s ease-in-out infinite alternate; } }
-@keyframes lava { to { translate: 0 -50%; } }
 
 /* Новое блюдо: пастельная радужная рамка медленно бежит по кругу. */
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -773,8 +765,6 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 }
 @media (prefers-reduced-motion: no-preference) { .dish[data-new]::after { animation: spin 5s linear infinite; } }
 @keyframes spin { to { --spin: 360deg; } }
-/* У нового блюда только рамка: полоса приёма слева спорила бы с ней. */
-.dish[data-new]::before { display: none; }
 .facts .new { background: linear-gradient(90deg, #e8b4c4, #f0c9b0, #e6d9ae, #b8d8c4, #b4cde4, #cbbde8); color: #1d1a24; }
 
 /* Чипы с цветными иконками: ккал, белок, время, хранение, молоко, аллергены. */
@@ -798,8 +788,6 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 }
 .meals .dish > .art, .meals .dish:has(> div) > .art { order: -1; inline-size: 100%; block-size: auto; aspect-ratio: 2 / 1; border-radius: 0; }
 .meals .dish > div { padding: var(--space-4); align-self: start; }
-/* Полосы приёма у карточки с фото нет: цвет приёма несёт первая метка. */
-.meals .dish[data-slot]::before { display: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .meals .dish:has(> div):hover .art { scale: 1.04; } }
 @media (min-width: 600px) {
   /* Четыре карточки в ряд, если хватает ширины, иначе две: ряд из трёх и одной смотрится оборванным. */
@@ -829,15 +817,15 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
   .chip:hover :checked + span { background: color-mix(in oklab, var(--accent) 24%, var(--surface)); }
 }
 @media (prefers-reduced-motion: reduce) { .go:active, :is(.textbtn, .tonal):active { translate: none; } }
-/* Полосы у карточки с фото нет, поэтому оттенки блюда переливаются в метке приёма. Оттенки смешаны с цветом приёма, чтобы текст метки читался. */
+/* Полосы у карточки с фото нет, поэтому оттенки блюда переливаются в метке приёма. Оттенка в смеси 10%: при большей доле светлый оттенок #e3d6b8 опускает белый текст «Ужина» ниже 4.5:1. */
 .meals .dish[data-tinted] .facts > li:first-child {
-  background: linear-gradient(90deg, var(--mark), color-mix(in oklab, var(--tint-1, var(--mark)) 50%, var(--mark)), color-mix(in oklab, var(--tint-2, var(--mark)) 50%, var(--mark)), var(--mark)) 0 0 / 300% 100%;
+  background: linear-gradient(90deg, var(--mark), color-mix(in oklab, var(--tint-1, var(--mark)) 10%, var(--mark)), color-mix(in oklab, var(--tint-2, var(--mark)) 10%, var(--mark)), var(--mark)) 0 0 / 300% 100%;
 }
 @media (prefers-reduced-motion: no-preference) { .meals .dish[data-tinted] .facts > li:first-child { animation: tag-flow 6s ease-in-out infinite alternate; } }
 @keyframes tag-flow { to { background-position: 100% 0; } }
 
 /* Продукты ближайшей готовки: свёрнутый список с цветом отдела. */
-.cook-products summary { cursor: pointer; color: var(--muted); padding-block: var(--space-1); }
+.cook-products summary { cursor: pointer; color: var(--muted); padding-block: var(--space-3); }
 .cook-products ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-s); }
 .cook-products li { display: flex; justify-content: space-between; gap: var(--space-2); padding-inline-start: var(--space-3); position: relative; }
 .cook-products li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: .55em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--cat); }
@@ -846,3 +834,6 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 
 /* «Снять все» под чипами. */
 .clear { margin-top: var(--space-3); }
+
+/* Поиск по продуктам на экране цен. */
+.price-find { display: block; inline-size: 100%; max-inline-size: 720px; min-height: 48px; margin-bottom: var(--space-3); padding-inline: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); color: inherit; font: inherit; }
