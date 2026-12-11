@@ -59,6 +59,8 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
   const [draft, setDraft] = useState(() => loadDraft(id, saved))
   const [submitted, setSubmitted] = useState(false)
   const [addingProduct, setAddingProduct] = useState(false)
+  /** The row the person just added: it fades in, the others stay put. */
+  const [added, setAdded] = useState<number | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const changed = JSON.stringify(draft) !== JSON.stringify(saved)
   useEffect(() => {
@@ -130,7 +132,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
               const error = errors[`row-${row.key}`]
               const described = [error && `row-${row.key}-error`, row.doubt && `row-${row.key}-doubt`].filter(Boolean).join(' ') || undefined
               return (
-                <li key={row.key}>
+                <li key={row.key} className={row.key === added ? 'enter' : undefined}>
                   <select id={`row-${row.key}`} aria-label={t('Продукт')} value={product ? row.id : ''} aria-invalid={error && !product ? true : undefined}
                     aria-describedby={described}
                     onChange={(e) => changeRow(row.key, { id: e.target.value })}>
@@ -163,6 +165,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
           <button type="button" id="add-row" className="textbtn" aria-invalid={errors.rows ? true : undefined} aria-describedby={errors.rows ? 'rows-error' : undefined}
             onClick={() => {
               set('rows')([...draft.rows, { key: nextKey, id: '', amount: '' }])
+              setAdded(nextKey)
               focusLater(`row-${nextKey}`)
             }}>{t('Ещё продукт')}</button>
           <button type="button" className="textbtn" onClick={() => setAddingProduct(true)}>{t('Нет в списке? Новый продукт')}</button>
@@ -173,10 +176,10 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
             )}
           </div>
           <Field label={t('Специи, если нужны')} value={draft.spices} onChange={(e) => set('spices')(e.target.value)} hint={t('Считаются имеющимися дома, в покупки не попадут.')} />
-          {draft.spices.trim() !== '' && (
+          <div className="reveal" data-open={draft.spices.trim() !== '' || undefined} inert={draft.spices.trim() === ''}><div>
             <Checks legend={t('Аллергены в специях')} value={draft.spiceAllergens} onChange={set('spiceAllergens')}
               options={ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)} hint={t('В готовых смесях бывают кунжут, горчица и сельдерей. Проверьте состав на упаковке.')} />
-          )}
+          </div></div>
         </section>
         <section className="group">
           <h2>{t('Готовка')}</h2>
@@ -197,7 +200,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
         </section>
         <div className="build">
           {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
-          {changed && <p className="hint">{t('Изменения не сохранены.')}</p>}
+          {changed && <p className="hint enter">{t('Изменения не сохранены.')}</p>}
           <button type="submit" className="go" disabled={busy}>{t('Сохранить рецепт')}</button>
           {changed && (
             <button type="button" className="textbtn" onClick={() => {
@@ -220,7 +223,10 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
             onProduct(product)
             const empty = draft.rows.find((r) => r.id === '')
             if (empty) changeRow(empty.key, { id: product.id })
-            else set('rows')([...draft.rows, { key: nextKey, id: product.id, amount: '' }])
+            else {
+              set('rows')([...draft.rows, { key: nextKey, id: product.id, amount: '' }])
+              setAdded(nextKey)
+            }
             focusLater(`amount-${empty?.key ?? nextKey}`)
           }} />
       )}

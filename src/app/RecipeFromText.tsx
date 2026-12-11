@@ -7,6 +7,7 @@ import type { Ingredient } from '../data/types'
 import { draftFromText, recipeTask } from './fromText'
 import type { RecipeDraft } from './own'
 import { loadText, saveText } from './recipeText'
+import { useMorph } from './morph'
 
 interface Props {
   products: Ingredient[]
@@ -24,6 +25,8 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
   const [source, setSource] = useState<Source | null>(null)
   const [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  useMorph(button, stage === null)
   useEffect(() => {
     let gone = false
     Promise.all([isDownloaded(), isSupported()])
@@ -58,8 +61,8 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
     }
   }
 
-  if (state === 'unfit') return null
   return (
+    <div className="reveal" data-open={state !== 'unfit' || undefined} inert={state === 'unfit'}><div>
     <form className="settings from-text" onSubmit={(e) => { e.preventDefault(); void read() }}>
       <section className="group">
         <h2>{t('Из текста')}</h2>
@@ -72,16 +75,19 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
               <p className="hint" id="recipe-text-hint">{t('Вставьте рецепт, и нейросеть заполнит форму ниже. Сохраните её сами, когда проверите.')}</p>
             </div>
             {stage === null
-              ? <button type="submit" className="tonal" disabled={text.trim() === ''}>{t('Разобрать')}</button>
-              : <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>}
-            <div role="status">
-              {stage && <p>{stage}</p>}
-              {source && <><p>{t('Форма заполнена. Проверьте продукты, вес и аллергены специй, допишите остальное.')}</p><SourceNote source={source} /></>}
+              ? <button ref={button} type="submit" className="tonal" disabled={text.trim() === ''}>{t('Разобрать')}</button>
+              : <button ref={button} type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>}
+            <div role="status" className="reveal" data-open={stage !== null || source !== null || undefined}>
+              <div className="said">
+                {stage && <p>{stage}</p>}
+                {source && <><p>{t('Форма заполнена. Проверьте продукты, вес и аллергены специй, допишите остальное.')}</p><SourceNote source={source} /></>}
+              </div>
             </div>
-            {error && <p className="warn" role="alert">{error}</p>}
+            {error && <p className="warn enter" role="alert">{error}</p>}
           </>
         )}
       </section>
     </form>
+    </div></div>
   )
 }

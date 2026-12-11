@@ -312,6 +312,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 /* Закрытый блок не держит пустой зазор: отступ живёт внутри и раскрывается вместе с высотой. */
 .group > .reveal, .product form > .reveal { margin-top: 0; }
 .group > .reveal > div > :first-child, .product form > .reveal > div > :first-child { margin-top: var(--space-5); }
+.group > h2 + .reveal > div > :first-child { margin-top: 0; }
 /* Ответ помощника и предупреждения проступают снизу, а не возникают разом. */
 @media (prefers-reduced-motion: no-preference) {
   .said > *, .enter { animation: rise .4s var(--ease) backwards; }

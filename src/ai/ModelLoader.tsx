@@ -40,9 +40,9 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
     }
   }
 
-  if (!offered) return null
   const percent = Math.floor((done ?? 0) * 100)
   return (
+    <div className="reveal" data-open={offered || undefined} inert={!offered}><div>
     <div className="model-loader">
       {done === null ? (
         <>
@@ -63,6 +63,7 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
       )}
       <p className="warn" role={error ? 'alert' : 'status'}>{error && `${t('Не удалось загрузить нейросеть. Проверьте сеть и свободное место.')} (${error})`}</p>
     </div>
+    </div></div>
   )
 }
 

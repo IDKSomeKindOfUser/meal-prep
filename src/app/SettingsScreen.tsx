@@ -182,7 +182,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
             </div>
           )}
           {submitted && Object.keys(errors).length + (startError ? 1 : 0) > 0 && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
-          {changed && <p className="hint">{t('Настройки изменены, меню пока прежнее.')}</p>}
+          {changed && <p className="hint enter">{t('Настройки изменены, меню пока прежнее.')}</p>}
           <div className="actions">
             {wizard && step > 0 && <button type="button" className="back" onClick={() => go(step - 1)}><ArrowLeft aria-hidden="true" />{t('Назад')}</button>}
             <button type="submit" className="go" disabled={busy}>{!last ? t('Дальше') : busy ? t('Собираем…') : t('Собрать меню')}</button>
