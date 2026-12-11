@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { spiceText, stepsOf, t } from './i18n'
 import { BackLink, tintProps, WeightChip, WeightNote } from './parts'
 import { dishTints } from './tints'
 import { Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
@@ -71,55 +72,55 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const last = session.every((k) => k === key || plan.cooked?.includes(k))
   return (
     <article className="recipe">
-      <div className="top"><BackLink href="#today">Назад к меню дня</BackLink></div>
+      <div className="top"><BackLink href="#today">{t('Назад к меню дня')}</BackLink></div>
       <div className="dish hero" data-slot={slot} {...tintProps(dishTints(recipe))}>
-        <h1 tabIndex={-1}>{recipe.name}</h1>
+        <h1 tabIndex={-1}>{t(recipe.name)}</h1>
         <p>{SLOT[slot]}, {blockDays(plan.start, block)}</p>
-        <dl className="macros" aria-label="Одна порция">
-          <div><dt>ккал</dt><dd>{num(dish.kcal)}</dd></div>
-          <div><dt>белки, г</dt><dd>{num(dish.protein)}</dd></div>
-          <div><dt>жиры, г</dt><dd>{num(dish.fat)}</dd></div>
-          <div><dt>углеводы, г</dt><dd>{num(dish.carbs)}</dd></div>
+        <dl className="macros" aria-label={t('Одна порция')}>
+          <div><dt>{t('ккал')}</dt><dd>{num(dish.kcal)}</dd></div>
+          <div><dt>{t('белки, г')}</dt><dd>{num(dish.protein)}</dd></div>
+          <div><dt>{t('жиры, г')}</dt><dd>{num(dish.fat)}</dd></div>
+          <div><dt>{t('углеводы, г')}</dt><dd>{num(dish.carbs)}</dd></div>
         </dl>
         <DishPicture recipe={recipe} />
-        <ul className="chips-info" aria-label="Коротко о блюде">
-          <li className="mins"><Clock aria-hidden="true" />около {recipe.minutes}&nbsp;мин.</li>
-          <li className="mins"><Scale aria-hidden="true" />порция ≈&nbsp;{num(portion)}&nbsp;г</li>
+        <ul className="chips-info" aria-label={t('Коротко о блюде')}>
+          <li className="mins"><Clock aria-hidden="true" />{t('около {n} мин.', { n: recipe.minutes })}</li>
+          <li className="mins"><Scale aria-hidden="true" />{t('порция ≈ {n} г', { n: num(portion) })}</li>
           <WeightChip recipe={recipe} />
-          <li className="keep"><Refrigerator aria-hidden="true" />в холодильнике {daysCount(recipe.keepDays)}</li>
-          {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />можно заморозить</li>}
+          <li className="keep"><Refrigerator aria-hidden="true" />{t('в холодильнике {days}', { days: daysCount(recipe.keepDays) })}</li>
+          {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />{t('можно заморозить')}</li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
-          {may.length > 0 && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />возможно, {names(may)}</li>}
+          {may.length > 0 && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: names(may) })}</li>}
         </ul>
         <dl className="about">
-          <div><dt>Готовим</dt><dd>{weekday(cook)}, {dayMonth(cook)}</dd></div>
-          {frozen.length > 0 && <div><dt>В морозилку</dt><dd>порции на {frozen.map((d) => weekdayShort(addDays(plan.start, d))).join(', ')}</dd></div>}
+          <div><dt>{t('Готовим')}</dt><dd>{weekday(cook)}, {dayMonth(cook)}</dd></div>
+          {frozen.length > 0 && <div><dt>{t('В морозилку')}</dt><dd>{t('порции на {days}', { days: frozen.map((d) => weekdayShort(addDays(plan.start, d))).join(', ') })}</dd></div>}
         </dl>
         <div className="actions">
           <button type="button" className="tonal" data-on={cooked || undefined} onClick={(e) => { if (!cooked) celebrate(last ? 'cooking' : 'dish', e.currentTarget); onCooked(key, !cooked) }}>
-            <Check aria-hidden="true" />{cooked ? 'Приготовлено' : 'Отметить приготовленным'}
+            <Check aria-hidden="true" />{cooked ? t('Приготовлено') : t('Отметить приготовленным')}
           </button>
-          <a className="go" href={swapHash(index, slot)} onClick={onSwap}>Заменить блюдо</a>
-          {isOwn(recipe.id) && <a className="back" href={recipeHash(recipe.id)}><Pencil aria-hidden="true" />Изменить рецепт</a>}
+          <a className="go" href={swapHash(index, slot)} onClick={onSwap}>{t('Заменить блюдо')}</a>
+          {isOwn(recipe.id) && <a className="back" href={recipeHash(recipe.id)}><Pencil aria-hidden="true" />{t('Изменить рецепт')}</a>}
         </div>
       </div>
       <div className="cols" data-slot-mark={slot}>
       <section className="panel">
-        <h2><ShoppingBasket aria-hidden="true" />Продукты</h2>
-        <p>На {count(served, 'порцию', 'порции', 'порций')}, вес сырых продуктов. Готовое блюдо разделите на {served} {served === 1 ? 'порцию' : 'равные порции'} по ≈&nbsp;{num(portion)}&nbsp;г. Нажмите на продукт, чтобы отметить его.</p>
-        <Ingredients key={`${index}${slot}${recipe.id}`} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: product.name, text: amount(product, grams) } })} />
-        {recipe.spices && <p className="note">Специи: {recipe.spices}.</p>}
+        <h2><ShoppingBasket aria-hidden="true" />{t('Продукты')}</h2>
+        <p>{t('На {portions}, вес сырых продуктов. Готовое блюдо разделите на {served} {word} по ≈ {n} г. Нажмите на продукт, чтобы отметить его.', { portions: count(served, 'порцию', 'порции', 'порций'), served, word: served === 1 ? t('порцию') : t('равные порции'), n: num(portion) })}</p>
+        <Ingredients key={`${index}${slot}${recipe.id}`} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: t(product.name), text: amount(product, grams) } })} />
+        {recipe.spices && <p className="note">{t('Специи: {list}.', { list: spiceText(recipe.spices) })}</p>}
         <WeightNote recipe={recipe} />
       </section>
       <section className="panel">
-        <h2><ChefHat aria-hidden="true" />Как готовить</h2>
+        <h2><ChefHat aria-hidden="true" />{t('Как готовить')}</h2>
         {Math.abs(percent - 100) > 5 && (
-          <p>Шаги написаны для обычной порции. Ваша порция {percent > 100 ? 'больше' : 'меньше'} на {Math.abs(percent - 100)}%: граммы в шагах берите на столько же {percent > 100 ? 'больше' : 'меньше'}.</p>
+          <p>{percent > 100 ? t('Шаги написаны для обычной порции. Ваша порция больше на {n}%: граммы в шагах берите на столько же больше.', { n: Math.abs(percent - 100) }) : t('Шаги написаны для обычной порции. Ваша порция меньше на {n}%: граммы в шагах берите на столько же меньше.', { n: Math.abs(percent - 100) })}</p>
         )}
-        {recipe.steps.length === 0 && <p>Шаги не записаны.</p>}
-        <Steps key={`${index}${slot}${recipe.id}`} steps={recipe.steps} />
-        <p className="note">Всего выйдет ≈&nbsp;{num(portion * served)}&nbsp;г готового блюда: на {count(served, 'порцию', 'порции', 'порций')} по ≈&nbsp;{num(portion)}&nbsp;г.</p>
-        {source && <p className="note">Источник: <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></p>}
+        {recipe.steps.length === 0 && <p>{t('Шаги не записаны.')}</p>}
+        <Steps key={`${index}${slot}${recipe.id}`} steps={stepsOf(recipe)} />
+        <p className="note">{t('Всего выйдет ≈ {total} г готового блюда: на {portions} по ≈ {n} г.', { total: num(portion * served), portions: count(served, 'порцию', 'порции', 'порций'), n: num(portion) })}</p>
+        {source && <p className="note">{t('Источник:')} <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></p>}
       </section>
       </div>
     </article>

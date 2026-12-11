@@ -71,12 +71,12 @@ export function shown(roubles: number): { amount: number; currency: Currency } {
 export function inRoubles(text: string): string {
   const { rates } = state
   if (!rates) return text
-  const sum = '\\d{1,3}(?:[ \\u00a0]\\d{3})+|\\d+(?:[.,]\\d+)?'
+  const sum = '\\d{1,3}(?:[ \\u00a0,]\\d{3})+|\\d+(?:[.,]\\d+)?'
   const convert = (amount: string, unit: string) => {
-    const rate = /^(\$|долл|бакс)/i.test(unit) ? rates.USD : rates.EUR
-    return `${Math.round(Number(amount.replace(/\s/g, '').replace(',', '.')) * rate)} рублей`
+    const rate = /^(\$|долл|бакс|dollar|buck|usd)/i.test(unit) ? rates.USD : rates.EUR
+    return `${Math.round(Number(amount.replace(/[\s,](?=\d{3}(?!\d))/g, '').replace(',', '.')) * rate)} рублей`
   }
   return text
     .replace(new RegExp(`([$€])\\s?(${sum})`, 'g'), (_, unit: string, amount: string) => convert(amount, unit))
-    .replace(new RegExp(`(${sum})\\s?(\\$|€|долл[а-я]*|бакс[а-я]*|евро)(?![а-я])`, 'gi'), (_, amount: string, unit: string) => convert(amount, unit))
+    .replace(new RegExp(`(${sum})\\s?(\\$|€|долл[а-я]*|бакс[а-я]*|евро|dollars?|bucks?|usd|euros?|eur)(?![а-яa-z])`, 'gi'), (_, amount: string, unit: string) => convert(amount, unit))
 }

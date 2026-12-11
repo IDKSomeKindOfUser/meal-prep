@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { CSSProperties, ReactNode } from 'react'
 import { ArrowLeft, ChevronRight, Clock, Drumstick, Feather, Flame, Weight } from 'lucide-react'
 import type { Recipe } from '../data/types'
@@ -22,9 +23,9 @@ export const GoIcon = () => <ChevronRight className="go-icon" aria-hidden="true"
 export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein: number; minutes: number }) {
   return (
     <>
-      <li className="ico kcal"><Flame aria-hidden="true" />{num(kcal)} ккал</li>
-      <li className="ico protein"><Drumstick aria-hidden="true" />{num(protein)} г белка</li>
-      <li className="ico mins"><Clock aria-hidden="true" />{minutes} мин</li>
+      <li className="ico kcal"><Flame aria-hidden="true" />{t('{n} ккал', { n: num(kcal) })}</li>
+      <li className="ico protein"><Drumstick aria-hidden="true" />{t('{n} г белка', { n: num(protein) })}</li>
+      <li className="ico mins"><Clock aria-hidden="true" />{t('{n} мин', { n: minutes })}</li>
     </>
   )
 }
@@ -33,12 +34,12 @@ export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein: 
 export function WeightChip({ recipe }: { recipe: Recipe }) {
   const weight = weightOf(recipe)
   if (weight === null) return null
-  return weight === 'light' ? <li><Feather aria-hidden="true" />лёгкое</li> : <li><Weight aria-hidden="true" />тяжёлое</li>
+  return weight === 'light' ? <li><Feather aria-hidden="true" />{t('лёгкое')}</li> : <li><Weight aria-hidden="true" />{t('тяжёлое')}</li>
 }
 
 /** Goes with the chip: what it is based on. */
 export function WeightNote({ recipe }: { recipe: Recipe }) {
-  return weightOf(recipe) === null ? null : <p className="note">Лёгкое блюдо или тяжёлое, сайт прикидывает по составу. Это не медицинский совет.</p>
+  return weightOf(recipe) === null ? null : <p className="note">{t('Лёгкое блюдо или тяжёлое, сайт прикидывает по составу. Это не медицинский совет.')}</p>
 }
 
 /** The extra colors of a dish card; app.css blends them with the meal color. */
@@ -51,11 +52,11 @@ export function DishField({ slot, dish, href, note, big, cooked }: { slot: Slot;
   return (
     <li className={`dish${big ? ' big' : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))}>
       <div>
-        <h2><a href={href}>{dish.recipe.name}<GoIcon /></a></h2>
+        <h2><a href={href}>{t(dish.recipe.name)}<GoIcon /></a></h2>
         <ul className="facts">
           <li>{SLOT[slot]}</li>
           <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} />
-          {cooked && <li className="cooked">Приготовлено</li>}
+          {cooked && <li className="cooked">{t('Приготовлено')}</li>}
         </ul>
         {note && <p className="from">{note}</p>}
       </div>
@@ -66,17 +67,17 @@ export function DishField({ slot, dish, href, note, big, cooked }: { slot: Slot;
 
 /** Where the portion of this day comes from. */
 export function portionNote(dish: PortionedDish, block: Block, day: number): string {
-  if (day === block.cookDay) return 'готовим в этот день'
-  return frozenDays(dish.recipe, block).includes(day) ? 'из морозилки' : 'из холодильника'
+  if (day === block.cookDay) return t('готовим в этот день')
+  return frozenDays(dish.recipe, block).includes(day) ? t('из морозилки') : t('из холодильника')
 }
 
 export function WeekTabs({ weeks, week, onChange }: { weeks: number; week: number; onChange: (week: number) => void }) {
   if (weeks === 1) return null
   return (
-    <div className="tabs" role="group" aria-label="Неделя">
+    <div className="tabs" role="group" aria-label={t('Неделя')}>
       {Array.from({ length: weeks }, (_, i) => (
-        <button key={i} type="button" aria-pressed={i === week} aria-label={`Неделя ${i + 1}`} onClick={() => swap(() => onChange(i))}>
-          <span className="wide">Неделя</span><span className="short">Нед.</span> {i + 1}
+        <button key={i} type="button" aria-pressed={i === week} aria-label={`${t('Неделя')} ${i + 1}`} onClick={() => swap(() => onChange(i))}>
+          <span className="wide">{t('Неделя')}</span><span className="short">{t('Нед.')}</span> {i + 1}
         </button>
       ))}
     </div>
@@ -87,10 +88,10 @@ export function Warnings({ report, edited, children }: { report: Report; edited:
   return (
     <>
       {report.warnings.includes('kcal') && (
-        <p className="note">В части дней калории отличаются от нормы больше чем на 5%{edited ? '' : ': точнее при этих ограничениях не вышло'}.</p>
+        <p className="note">{edited ? t('В части дней калории отличаются от нормы больше чем на 5%.') : t('В части дней калории отличаются от нормы больше чем на 5%: точнее при этих ограничениях не вышло.')}</p>
       )}
       {report.warnings.includes('protein') && (
-        <p className="note">В части дней белка меньше 90% цели{edited ? '' : ': больше при этих ограничениях не вышло'}.</p>
+        <p className="note">{edited ? t('В части дней белка меньше 90% цели.') : t('В части дней белка меньше 90% цели: больше при этих ограничениях не вышло.')}</p>
       )}
       {children}
     </>

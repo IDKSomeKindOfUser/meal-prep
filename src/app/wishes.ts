@@ -4,7 +4,8 @@ import { alternatives, type Alternative, type Menu } from '../planner'
 import { kindsOf, meatsOf, type Kind, type Meat, type Prefer } from '../planner/prefer'
 import { blocks } from '../planner/schedule'
 import type { Catalog, Settings, Slot } from '../planner/types'
-import { addDays, dayOfPlan, weekday } from './dates'
+import { addDays, dayOfPlan } from './dates'
+import { t } from './i18n'
 import type { Form } from './form'
 import { find, object, plain } from './fromText'
 
@@ -23,7 +24,9 @@ const LIKES: [RegExp, { meat: Meat } | { kind: Kind }][] = [
 export const likeFor = (name: string) => LIKES.find(([pattern]) => pattern.test(plain(name)))?.[1]
 /** Items in a list of the model: with nothing to stop it, it may repeat one word till the answer is cut off. */
 const MAX_ITEMS = 8
+/** As the user names them, whatever the language of the dates on the screen. */
 const WEEK = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье']
+export const dayName = (iso: string) => WEEK[(new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7]!
 export const NEAR = ['сегодня', 'завтра', 'послезавтра']
 export const DAYS = ['', ...NEAR, ...WEEK]
 export const MEALS: Record<string, Slot | null> = { '': null, завтрак: 'breakfast', обед: 'lunch', ужин: 'dinner', перекус: 'snack' }
@@ -79,8 +82,8 @@ export interface Wish extends Bans {
   unknown: string[]
 }
 
-export const NOT_UNDERSTOOD = 'Не понял пожелание. Скажите иначе, например: «больше рыбы, уложиться в 4000» или «замени ужин в среду на рыбу».'
-export const NO_DISH = 'Не понял, какое блюдо заменить. Назовите день и приём пищи, например: «замени ужин в среду на рыбу».'
+export const NOT_UNDERSTOOD = t('Не понял пожелание. Скажите иначе, например: «больше рыбы, уложиться в 4000» или «замени ужин в среду на рыбу».')
+export const NO_DISH = t('Не понял, какое блюдо заменить. Назовите день и приём пищи, например: «замени ужин в среду на рыбу».')
 
 type Ban = { allergen?: Allergen; ids?: string[]; meat?: Meat; tool?: string; mild?: true; noLactose?: true }
 /** A listed allergen is banned as a whole when the phrase is about an allergy, otherwise only the products are. The first match wins. */
@@ -93,7 +96,7 @@ const BANS: [RegExp, Ban][] = [
   [/кревет|морепродукт|ракообраз/, { allergen: 'crustaceans', ids: ['shrimp'] }],
   [/^рыб\S*$/, { allergen: 'fish', ids: ['salmon', 'pink', 'salmsalt'], meat: 'fish' }],
   [/^молок\S*$/, { allergen: 'milk', ids: ['milk', 'cowmilk'] }], [/яйц|яиц/, { allergen: 'eggs', ids: ['egg'] }],
-  [/^соя$|^сои$|соев/, { allergen: 'soy', ids: ['soy'] }], [/кунжут/, { allergen: 'sesame', ids: ['sesoil'] }], [/горчиц/, { allergen: 'mustard' }],
+  [/^со[яиюе]$|^соей$|соев/, { allergen: 'soy', ids: ['soy'] }], [/кунжут/, { allergen: 'sesame', ids: ['sesoil'] }], [/горчиц/, { allergen: 'mustard' }],
   [/^мяс\S*$/, { ids: ['chicken', 'thigh', 'turkey', 'beef', 'bmince', 'bfat', 'pork'] }],
   [/^кур(иц|ин)\S*$/, { ids: ['chicken', 'thigh'], meat: 'chicken' }], [/^говядин\S*$/, { ids: ['beef', 'bmince', 'bfat'], meat: 'beef' }],
   [/^свинин\S*$/, { ids: ['pork'], meat: 'pork' }], [/^индейк\S*$/, { ids: ['turkey'], meat: 'turkey' }],
@@ -276,9 +279,9 @@ export function swapOptions(
   const all = blocks(settings.cookTimes, settings.weeks)
   const blockOf = (d: number) => all.findIndex((b) => d >= b.firstDay && d < b.firstDay + b.days)
   const day = name === '' ? days.find((d) => addDays(start, all[blockOf(d)]!.cookDay) === cookDay) ?? days[0]
-    : days.find((d) => near >= 0 ? addDays(start, d) === addDays(today, near) : weekday(addDays(start, d)) === name)
-  if (day === undefined && name === '') throw new Error('Это меню уже закончилось, поменять в нём ничего нельзя.')
-  if (day === undefined) throw new Error(`В меню нет такого дня: ${name}. Прошедшие дни поменять нельзя.`)
+    : days.find((d) => near >= 0 ? addDays(start, d) === addDays(today, near) : dayName(addDays(start, d)) === name)
+  if (day === undefined && name === '') throw new Error(t('Это меню уже закончилось, поменять в нём ничего нельзя.'))
+  if (day === undefined) throw new Error(t('В меню нет такого дня: {name}. Прошедшие дни поменять нельзя.', { name: t(name) }))
   const block = blockOf(day)
   const strict: Settings = { ...ban(settings, wish), preferAt: { [all[block]!.cookDay]: wish.like } }
   const found = alternatives(plan.menu, block, slot, strict, catalog).filter((o) => wish.minutes === null || o.recipe.minutes <= wish.minutes)

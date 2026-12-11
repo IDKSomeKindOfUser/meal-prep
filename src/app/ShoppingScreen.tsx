@@ -4,6 +4,7 @@ import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
 import type { Catalog } from '../planner/types'
 import { addDays, dayMonth } from './dates'
+import { LOCALE, t } from './i18n'
 import { aisleColor, count, num, money, vegPieces } from './labels'
 import { WeekTabs } from './parts'
 import { celebrate } from './confetti'
@@ -25,14 +26,14 @@ const DENSITY: Record<string, number> = { milk: 1.03, kefir: 1.03, oil: 0.92, se
 export const ORDER = ['Овощи', 'Фрукты', 'Мясо', 'Рыба и креветки', 'Яйца и молочное', 'Крупы и хлеб', 'Консервы', 'Бакалея и соусы']
 
 const trim = (n: number) => num(Math.round(n * 10) / 10)
-const weight = (g: number) => (g >= 1000 ? `${trim(g / 1000)} кг` : `${num(g)} г`)
-const volume = (ml: number) => (ml >= 1000 ? `${trim(ml / 1000)} л` : `${num(ml)} мл`)
+const weight = (g: number) => (g >= 1000 ? `${trim(g / 1000)} ${t('кг')}` : `${num(g)} ${t('г')}`)
+const volume = (ml: number) => (ml >= 1000 ? `${trim(ml / 1000)} ${t('л')}` : `${num(ml)} ${t('мл')}`)
 
 /** What to buy, short: "2 кг", "20 шт.", "1 л". */
 export function buyAmount({ id, unit, units, grams }: ShoppingItem, pieceGrams: number | null = null): string {
   if (id === 'garlic') return count(units, 'головка', 'головки', 'головок')
-  if (unit === 'piece') return `${num(units)} шт.`
-  if (unit === 'pack' && pieceGrams) return `${num(Math.round(grams / pieceGrams))} шт.`
+  if (unit === 'piece') return `${num(units)} ${t('шт.')}`
+  if (unit === 'pack' && pieceGrams) return `${num(Math.round(grams / pieceGrams))} ${t('шт.')}`
   const density = DENSITY[id]
   return density ? volume(Math.round(grams / density / 10) * 10) : weight(grams)
 }
@@ -44,7 +45,7 @@ function detail(item: ShoppingItem): string {
   if (pieces) parts.push(pieces)
   if (item.unit === 'pack') parts.push(count(item.units, 'пачка', 'пачки', 'пачек'))
   const need = Math.round(item.need)
-  if (Math.abs(item.grams - need) / Math.max(need, 1) > 0.05) parts.push(`по рецептам нужно ${num(need)} г${item.grams < need ? ', остальное есть дома' : ''}`)
+  if (Math.abs(item.grams - need) / Math.max(need, 1) > 0.05) parts.push(`${t('по рецептам нужно {n} г', { n: num(need) })}${item.grams < need ? t(', остальное есть дома') : ''}`)
   return parts.join(', ')
 }
 
@@ -59,7 +60,7 @@ function Row({ item, catalog, checked, week, onCheck }: {
       <label>
         <input type="checkbox" checked={checked} onChange={(e) => onCheck(checkKey(week, item.id), e.target.checked)} />
         <span className="what">
-          <span className="name"><span className="line">{product.name}</span></span>
+          <span className="name"><span className="line">{t(product.name)}</span></span>
           <span className="hint">{more}</span>
         </span>
         <span className="qty"><span className="line">{amount}</span></span>
@@ -74,7 +75,7 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
 }) {
   if (items.length === 0) return null
   const byName = (a: ShoppingItem, b: ShoppingItem) =>
-    catalog.ingredient(a.id).name.localeCompare(catalog.ingredient(b.id).name, 'ru')
+    t(catalog.ingredient(a.id).name).localeCompare(t(catalog.ingredient(b.id).name), LOCALE)
   const isDone = (i: ShoppingItem) => checked.has(checkKey(week, i.id))
   // Купленное остаётся на месте и просто зачёркивается: меньше лишних нажатий.
   const cats = [...new Set(items.map((i) => catalog.ingredient(i.id).category))]
@@ -85,7 +86,7 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
       <div className="sum"><h2>{title}</h2><b>{money(cost)}</b></div>
       {cats.map((cat) => (
         <div key={cat}>
-          <h3 className="aisle" style={{ '--cat': aisleColor(cat) } as CSSProperties}>{cat}</h3>
+          <h3 className="aisle" style={{ '--cat': aisleColor(cat) } as CSSProperties}>{t(cat)}</h3>
           <ul className="buy">{items.filter((i) => catalog.ingredient(i.id).category === cat).sort(byName).map(row)}</ul>
         </div>
       ))}
@@ -96,7 +97,7 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
 /** Plain text of what is still to buy, for a messenger or notes. */
 export function listText(items: ShoppingItem[], catalog: Catalog): string {
   return items
-    .map((i) => `${catalog.ingredient(i.id).name}: ${buyAmount(i, catalog.ingredient(i.id).pieceGrams)}`)
+    .map((i) => `${t(catalog.ingredient(i.id).name)}: ${buyAmount(i, catalog.ingredient(i.id).pieceGrams)}`)
     .join('\n')
 }
 
@@ -121,22 +122,22 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
   return (
     <>
       <header>
-        <h1 tabIndex={-1}>Покупки</h1>
+        <h1 tabIndex={-1}>{t('Покупки')}</h1>
         <p className="sub">{dayMonth(first)} – {dayMonth(addDays(first, 6))}</p>
         <WeekTabs weeks={plan.settings.weeks} week={week} onChange={onWeek} />
         <div className="sum total">
-          <span>Итого за неделю</span><b>{money(list.marketCost + list.storeCost)}</b>
+          <span>{t('Итого за неделю')}</span><b>{money(list.marketCost + list.storeCost)}</b>
         </div>
-        <p className="hint" role="status">Куплено {done} из {all.length}</p>
+        <p className="hint" role="status">{t('Куплено {done} из {all}', { done, all: all.length })}</p>
         <div className="actions-row">
-          <button type="button" className="link" onClick={copy}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Скопировано' : 'Скопировать список'}</button>
-          <span className={copied === null ? 'warn' : 'sr-only'} role="status">{copied === null ? 'Не удалось скопировать' : copied ? 'Список скопирован' : ''}</span>
-          <a className="tonal" href="#prices"><Pencil aria-hidden="true" />Править цены</a>
+          <button type="button" className="link" onClick={copy}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? t('Скопировано') : t('Скопировать список')}</button>
+          <span className={copied === null ? 'warn' : 'sr-only'} role="status">{copied === null ? t('Не удалось скопировать') : copied ? t('Список скопирован') : ''}</span>
+          <a className="tonal" href="#prices"><Pencil aria-hidden="true" />{t('Править цены')}</a>
         </div>
-        <p className="hint">Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.</p>
+        <p className="hint">{t('Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.')}</p>
       </header>
-      <Group title="Рынок" cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
-      <Group title="Магазин" cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
+      <Group title={t('Рынок')} cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
+      <Group title={t('Магазин')} cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
     </>
   )
 }

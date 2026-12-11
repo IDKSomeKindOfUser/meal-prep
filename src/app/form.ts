@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { Allergen, Lactose } from '../data/types'
 import { dailyNorm, type Profile } from '../planner/norm'
 import { isWish, type Prefer } from '../planner/prefer'
@@ -43,12 +44,12 @@ export const EMPTY_FORM: Form = {
 }
 
 const NUMBERS = {
-  age: { min: 18, max: 100, text: 'Возраст: целое число от 18 до 100 лет.' },
-  height: { min: 120, max: 230, text: 'Рост: число от 120 до 230 см.' },
-  weight: { min: 35, max: 250, text: 'Вес: число от 35 до 250 кг.' },
-  kcal: { min: 1200, max: 5000, text: 'Калории: число от 1200 до 5000.' },
-  protein: { min: 30, max: 350, text: 'Белок: число от 30 до 350 г.' },
-  budget: { min: 500, max: 1_000_000, text: 'Бюджет: сумма от 500 ₽. Если предела нет, оставьте поле пустым.' },
+  age: { min: 18, max: 100, text: t('Возраст: целое число от 18 до 100 лет.') },
+  height: { min: 120, max: 230, text: t('Рост: число от 120 до 230 см.') },
+  weight: { min: 35, max: 250, text: t('Вес: число от 35 до 250 кг.') },
+  kcal: { min: 1200, max: 5000, text: t('Калории: число от 1200 до 5000.') },
+  protein: { min: 30, max: 350, text: t('Белок: число от 30 до 350 г.') },
+  budget: { min: 500, max: 1_000_000, text: t('Бюджет: сумма от 500 ₽. Если предела нет, оставьте поле пустым.') },
 }
 type NumberField = keyof typeof NUMBERS
 export type Errors = Partial<Record<NumberField | 'sex', string>>
@@ -89,7 +90,7 @@ export function norm(form: Form): { kcal: number; protein: number } | null {
 export function readForm(form: Form): { ok: true; settings: Settings } | { ok: false; errors: Errors } {
   const errors: Errors = {}
   const required: NumberField[] = form.normBy === 'manual' ? ['kcal', 'protein'] : ['age', 'height', 'weight']
-  if (form.normBy === 'profile' && form.sex === '') errors.sex = 'Выберите пол: от него зависит норма калорий.'
+  if (form.normBy === 'profile' && form.sex === '') errors.sex = t('Выберите пол: от него зависит норма калорий.')
   for (const field of required) if (number(form, field) === null) errors[field] = NUMBERS[field].text
   const budget = number(form, 'budget')
   if (form.budget.trim() !== '' && budget === null) errors.budget = NUMBERS.budget.text

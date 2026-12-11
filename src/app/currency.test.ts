@@ -102,4 +102,17 @@ describe('the currency', () => {
     expect(app.inRoubles('12,5 €')).toBe('1125 рублей')
     expect(app.inRoubles('до 4000 и 2 яйца')).toBe('до 4000 и 2 яйца')
   })
+
+  // 43д-4: the same sums said in English.
+  it('reads English sums in a wish', async () => {
+    vi.stubGlobal('fetch', reply(answer()))
+    const app = await open()
+    app.setCurrency('USD')
+    await app.refreshRates()
+    expect(app.inRoubles('up to 50 dollars')).toBe('up to 4000 рублей')
+    expect(app.inRoubles('about 50 bucks, no onions')).toBe('about 4000 рублей, no onions')
+    expect(app.inRoubles('1,000 euros a month')).toBe('90000 рублей a month')
+    expect(app.inRoubles('50 USD')).toBe('4000 рублей')
+    expect(app.inRoubles('2 eggs and 4000')).toBe('2 eggs and 4000')
+  })
 })

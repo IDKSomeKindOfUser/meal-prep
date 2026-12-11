@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
+import { t } from './i18n'
 import { useModal } from './modal'
 import type { Ingredient } from '../data/types'
 import { isWish } from '../planner/prefer'
@@ -16,8 +17,8 @@ import type { Reply } from './assistant'
 import type { Extra, Swap, Wish } from './wishes'
 const WishField = lazy(() => import('./WishField'))
 
-const EFFORT: Record<Answers['effort'], string> = { keep: 'Как сейчас', simple: `Попроще, до ${SIMPLE_MINUTES} минут`, any: 'Можно сложнее' }
-const DAIRY: Record<Answers['dairy'], string> = { keep: 'Как сейчас', none: 'Без молочного' }
+const EFFORT: Record<Answers['effort'], string> = { keep: t('Как сейчас'), simple: t('Попроще, до {n} минут', { n: SIMPLE_MINUTES }), any: t('Можно сложнее') }
+const DAIRY: Record<Answers['dairy'], string> = { keep: t('Как сейчас'), none: t('Без молочного') }
 
 const likes = ({ like }: Wish) => isWish(like)
 
@@ -108,62 +109,62 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
         clearText(WISH_TEXT)
         ref.current?.close()
       }}>
-        <h2 id="rebuild-title">Каким будет новое меню?</h2>
-        {cookDay && !swap && <p className="hint">Поменяются блюда только готовки {weekdayShort(cookDay)}, {dayMonth(cookDay)}. Остальные готовки останутся как есть.</p>}
+        <h2 id="rebuild-title">{t('Каким будет новое меню?')}</h2>
+        {cookDay && !swap && <p className="hint">{t('Поменяются блюда только готовки {day}, {date}. Остальные готовки останутся как есть.', { day: weekdayShort(cookDay), date: dayMonth(cookDay) })}</p>}
         <Suspense fallback={null}><WishField key={resets} context={{ plan, report, catalog, products, today, cookDay }} onReply={understood} onUnread={setUnread} nudge={nudge} /></Suspense>
         {swap && now ? (
           <div className="group">
             <h3>{SLOT[swap.slot]}, {weekday(swap.date)}, {dayMonth(swap.date)}</h3>
-            {parts.some((p) => p.key !== 'budget') && <p className="hint">Учтено только для этой замены: {parts.filter((p) => p.key !== 'budget').map((p) => p.label.toLowerCase()).join(', ')}.</p>}
+            {parts.some((p) => p.key !== 'budget') && <p className="hint">{t('Учтено только для этой замены: {list}.', { list: parts.filter((p) => p.key !== 'budget').map((p) => p.label.toLowerCase()).join(', ') })}</p>}
             <ul className="options">
               {swap.options.map(({ recipe, kcal, protein, costChange }) => (
                 <li key={recipe.id}>
                   <span className="thumb"><DishPicture recipe={recipe} /></span>
                   <div>
-                    <h4>{recipe.name}</h4>
+                    <h4>{t(recipe.name)}</h4>
                     <p className="facts">
-                      <span>{num(kcal)} ккал <b>{signed(kcal - now.day.kcal)}</b></span>
-                      <span>белок {num(protein)} г <b>{signed(protein - now.day.protein)}</b></span>
-                      <span>чек <b>{signedMoney(costChange)}</b></span>
-                      <span>{recipe.minutes} мин</span>
+                      <span>{num(kcal)} {t('ккал')} <b>{signed(kcal - now.day.kcal)}</b></span>
+                      <span>{t('белок {n} г', { n: num(protein) })} <b>{signed(protein - now.day.protein)}</b></span>
+                      <span>{t('чек')} <b>{signedMoney(costChange)}</b></span>
+                      <span>{t('{n} мин', { n: recipe.minutes })}</span>
                     </p>
                   </div>
-                  <button type="button" aria-label={`Выбрать: ${recipe.name}`} onClick={() => {
+                  <button type="button" aria-label={t('Выбрать: {name}', { name: t(recipe.name) })} onClick={() => {
                     onSwap(swap.block, swap.slot, recipe.id)
                     clearText(WISH_TEXT)
                     ref.current?.close()
-                  }}>Выбрать</button>
+                  }}>{t('Выбрать')}</button>
                 </li>
               ))}
             </ul>
           </div>
         ) : <>
-        {parts.length > 0 && <Checks legend="Ещё понял" options={parts.map((p) => [p.key, p.label] as const)} value={on.map((p) => p.key)}
+        {parts.length > 0 && <Checks legend={t('Ещё понял')} options={parts.map((p) => [p.key, p.label] as const)} value={on.map((p) => p.key)}
           onChange={(keys) => setOff(parts.map((p) => p.key).filter((k) => !keys.includes(k)))}
-          hint="Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же." />}
-        <p className="hint">Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.</p>
-        {(budget || on.some((p) => p.key === 'budget')) && <p className="hint">Бюджет задан, поэтому дешёвые блюда важнее пожеланий: отмеченное может и не попасться.</p>}
-        {(plan.settings.diet ?? 'any') === 'any' && <Checks legend="Что из мяса и рыбы хочется" options={options(MEAT)} value={answers.meats} onChange={set('meats')} />}
-        <Checks legend="Какие блюда хочется" options={options(KIND)} value={answers.kinds} onChange={(kinds) => setAnswers((a) => want(a, kinds))} />
-        <Checks legend="Не хочу блюда" options={options(KIND)} value={answers.avoid ?? []} onChange={(avoid) => setAnswers((a) => refuse(a, avoid))}
-          hint="Попадутся, только если больше ничего не подойдёт." />
-        <Disclose id="refuse-list" title={`Не хочу продукты${refused.length > 0 ? `: ${refused.length}` : ''}`}>
-          <p className="hint">В новых блюдах их не будет. Запрет останется в настройках, снять его можно там же.</p>
+          hint={t('Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же.')} />}
+        <p className="hint">{t('Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.')}</p>
+        {(budget || on.some((p) => p.key === 'budget')) && <p className="hint">{t('Бюджет задан, поэтому дешёвые блюда важнее пожеланий: отмеченное может и не попасться.')}</p>}
+        {(plan.settings.diet ?? 'any') === 'any' && <Checks legend={t('Что из мяса и рыбы хочется')} options={options(MEAT)} value={answers.meats} onChange={set('meats')} />}
+        <Checks legend={t('Какие блюда хочется')} options={options(KIND)} value={answers.kinds} onChange={(kinds) => setAnswers((a) => want(a, kinds))} />
+        <Checks legend={t('Не хочу блюда')} options={options(KIND)} value={answers.avoid ?? []} onChange={(avoid) => setAnswers((a) => refuse(a, avoid))}
+          hint={t('Попадутся, только если больше ничего не подойдёт.')} />
+        <Disclose id="refuse-list" title={refused.length > 0 ? t('Не хочу продукты: {n}', { n: refused.length }) : t('Не хочу продукты')}>
+          <p className="hint">{t('В новых блюдах их не будет. Запрет останется в настройках, снять его можно там же.')}</p>
           <ProductChecks products={choosable} value={refused} onChange={setRefused} />
         </Disclose>
-        <Choice name="effort" legend="Сложность блюд" options={options(EFFORT)} value={answers.effort} onChange={(effort) => {
+        <Choice name="effort" legend={t('Сложность блюд')} options={options(EFFORT)} value={answers.effort} onChange={(effort) => {
           setAnswers((a) => ({ ...a, effort }))
           setOff((keys) => [...keys, 'minutes'])
         }} />
-        {milk === 'banned' ? <p className="hint">Молочное: уже исключено в настройках.</p>
-          : milk === 'impossible' ? <p className="hint">Молочное: без него пока не собрать, во всех завтраках есть молоко.</p>
-          : <Choice name="dairy" legend="Молочное" options={options(DAIRY)} value={answers.dairy} onChange={set('dairy')}
-              hint="«Без молочного» добавит молоко в аллергены. Вернуть можно в настройках." />}
+        {milk === 'banned' ? <p className="hint">{t('Молочное: уже исключено в настройках.')}</p>
+          : milk === 'impossible' ? <p className="hint">{t('Молочное: без него пока не собрать, во всех завтраках есть молоко.')}</p>
+          : <Choice name="dairy" legend={t('Молочное')} options={options(DAIRY)} value={answers.dairy} onChange={set('dairy')}
+              hint={t('«Без молочного» добавит молоко в аллергены. Вернуть можно в настройках.')} />}
         </>}
         <div className="actions">
-          {!swap && <button type="submit" className="go">Собрать меню</button>}
-          <button type="button" className="textbtn" onClick={() => ref.current?.close()}>Отмена</button>
-          {(wish || refused.length > 0 || !isEmpty(answers)) && <button type="button" className="textbtn" onClick={reset}>Сбросить</button>}
+          {!swap && <button type="submit" className="go">{t('Собрать меню')}</button>}
+          <button type="button" className="textbtn" onClick={() => ref.current?.close()}>{t('Отмена')}</button>
+          {(wish || refused.length > 0 || !isEmpty(answers)) && <button type="button" className="textbtn" onClick={reset}>{t('Сбросить')}</button>}
         </div>
       </form>
     </dialog>

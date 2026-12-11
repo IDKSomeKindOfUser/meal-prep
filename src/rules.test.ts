@@ -256,3 +256,34 @@ describe('R15 the text stays on the device when the model is there', () => {
     expect(send).not.toHaveBeenCalled()
   })
 })
+
+// R16
+describe('R16 an English phrase bans the same as a Russian one', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const bans = ({ wish }: ReturnType<typeof hear>) => wish && { allergens: [...wish.allergens].sort(), excluded: [...wish.excluded].sort(), tools: wish.tools, mild: wish.mild, noLactose: wish.noLactose }
+  it('loses no allergy', async () => {
+    vi.resetModules()
+    vi.stubGlobal('localStorage', { getItem: () => 'en' })
+    await (await import('./app/i18n')).loadWords()
+    const english = await import('./app/assistant')
+    for (const [en, ru] of [
+      ["I'm allergic to fish and peanuts", 'аллергия на рыбу и арахис'],
+      ['hello, nut allergy', 'привет, аллергия на орехи'],
+      ['egg and milk allergy, want rice', 'аллергия на яйца и молоко, хочу рис'],
+      ['Swap Friday dinner for chicken, I am allergic to nuts', 'замени ужин в пятницу на курицу, аллергия на орехи'],
+      ["I want pizza but I'm allergic to milk", 'хочу пиццу, но аллергия на молоко'],
+      ['lactose intolerant', 'непереносимость лактозы'],
+      ['gluten-free, no pork', 'без глютена и без свинины'],
+      ['nothing spicy and the oven is broken', 'не острое, духовка сломалась'],
+    ] as const) {
+      const heard = english.hear(en, products, defaultCatalog.recipes), expected = bans(listen(ru))
+      expect(expected, ru).not.toBeNull()
+      expect(bans(heard), en).toEqual(expected)
+      // What the model has read takes nothing away.
+      const read = { like: ['chicken'], without: ['mustard'], budget: 0, minutes: 0, day: '', meal: '' }
+      const after = english.heardByModel(heard, read, products).wish!
+      expect(after.allergens, en).toEqual(expect.arrayContaining(heard.wish!.allergens))
+      if (!heard.wish!.swap) expect(after.allergens, en).toContain('mustard')
+    }
+  })
+})

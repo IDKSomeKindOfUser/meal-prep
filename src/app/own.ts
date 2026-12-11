@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { getIngredient, ingredients, yields } from '../data'
 import { ALLERGENS, type Allergen, type Ingredient, type Lactose, type MealType, type Origin, type Recipe } from '../data/types'
 import type { Menu } from '../planner'
@@ -85,28 +86,28 @@ const known = (list: Allergen[]) => ALLERGENS.filter((a) => list.includes(a))
 export function readProduct(d: ProductDraft, id: string): Read<OwnProduct> {
   const errors: Errors = {}
   const name = d.name.trim()
-  if (!name || name.length > NAME_LIMIT) errors.name = `Введите название, до ${NAME_LIMIT} знаков.`
+  if (!name || name.length > NAME_LIMIT) errors.name = t('Введите название, до {n} знаков.', { n: NAME_LIMIT })
   const kcal = number(d.kcal, 0, 900)
-  if (kcal === null) errors.kcal = 'Калории на 100 г: число от 0 до 900.'
+  if (kcal === null) errors.kcal = t('Калории на 100 г: число от 0 до 900.')
   const [protein, fat, carbs] = (['protein', 'fat', 'carbs'] as const).map((key) => {
     const value = number(d[key], 0, 100)
-    if (value === null) errors[key] = 'Число от 0 до 100 г.'
+    if (value === null) errors[key] = t('Число от 0 до 100 г.')
     return value
   })
   if (protein != null && fat != null && carbs != null && protein + fat + carbs > 100)
-    errors.carbs = 'Белков, жиров и углеводов вместе больше 100 г на 100 г продукта.'
-  if (!d.place) errors.place = 'Выберите, где покупаете продукт.'
-  if (!d.buyBy) errors.buyBy = 'Выберите, как продаётся продукт.'
+    errors.carbs = t('Белков, жиров и углеводов вместе больше 100 г на 100 г продукта.')
+  if (!d.place) errors.place = t('Выберите, где покупаете продукт.')
+  if (!d.buyBy) errors.buyBy = t('Выберите, как продаётся продукт.')
   const price = number(d.price, 0.01, 1_000_000)
-  if (price === null) errors.price = 'Цена: число больше нуля.'
+  if (price === null) errors.price = t('Цена: число больше нуля.')
   const grams = d.buyBy === 'pack' ? number(d.packGrams, 1, 50_000) : 1000
-  if (grams === null) errors.packGrams = 'Вес пачки: число от 1 до 50 000 г.'
+  if (grams === null) errors.packGrams = t('Вес пачки: число от 1 до 50 000 г.')
   const contains = known(d.allergens)
   const may = known(d.mayContain).filter((a) => !contains.includes(a))
   const any = contains.length + may.length > 0
   if (any === d.noAllergens)
-    errors.allergens = any ? 'Отмечено и «нет аллергенов», и аллергены. Оставьте одно.' : 'Отметьте аллергены или «Аллергенов нет».'
-  if (!d.lactose) errors.lactose = 'Укажите, есть ли лактоза.'
+    errors.allergens = any ? t('Отмечено и «нет аллергенов», и аллергены. Оставьте одно.') : t('Отметьте аллергены или «Аллергенов нет».')
+  if (!d.lactose) errors.lactose = t('Укажите, есть ли лактоза.')
   if (Object.keys(errors).length > 0) return { ok: false, errors }
   return {
     ok: true,
@@ -131,9 +132,9 @@ export function productDraft(p: OwnProduct): ProductDraft {
 
 /** How the amount of a product is typed: a lemon in wedges, garlic in cloves, eggs in pieces, the rest in grams. */
 export function amountUnit({ id, pieceGrams }: Ingredient): { label: string; grams: number } {
-  if (pieceGrams === null) return { label: 'г', grams: 1 }
-  if (id === 'lemon') return { label: 'дольки', grams: pieceGrams / LEMON_WEDGES }
-  return { label: id === 'garlic' ? 'зубчики' : 'шт.', grams: pieceGrams }
+  if (pieceGrams === null) return { label: t('г'), grams: 1 }
+  if (id === 'lemon') return { label: t('дольки'), grams: pieceGrams / LEMON_WEDGES }
+  return { label: id === 'garlic' ? t('зубчики') : t('шт.'), grams: pieceGrams }
 }
 
 /** A new product keeps the weight: 100 g must not become 100 pieces. What the user has changed needs no doubt. */
@@ -141,13 +142,13 @@ export function changeDraftRow(row: RecipeDraft['rows'][number], change: { id?: 
   const { doubt: _, ...rest } = row
   const scale = (id: string) => {
     const product = products.find((p) => p.id === id)
-    return product ? amountUnit(product) : { label: 'г', grams: 1 }
+    return product ? amountUnit(product) : { label: t('г'), grams: 1 }
   }
   const amount = Number(row.amount.replace(',', '.'))
   if (change.id === undefined || !row.source || !(amount > 0)) return { ...rest, ...change }
   const to = scale(change.id)
   const found = amount * scale(row.id).grams / to.grams
-  return { ...rest, ...change, amount: scale(row.id).label === to.label ? row.amount : String(to.label === 'г' ? Math.round(found) : Number(found.toFixed(2))) }
+  return { ...rest, ...change, amount: scale(row.id).label === to.label ? row.amount : String(to.label === t('г') ? Math.round(found) : Number(found.toFixed(2))) }
 }
 
 const has = (id: string, lookup: Catalog['ingredient']): Ingredient | null => {
@@ -172,23 +173,23 @@ export function draftIngredients(d: RecipeDraft, lookup: Catalog['ingredient']):
 export function readRecipe(d: RecipeDraft, id: string, lookup: Catalog['ingredient']): Read<OwnRecipe> {
   const errors: Errors = {}
   const name = d.name.trim()
-  if (!name || name.length > NAME_LIMIT) errors.name = `Введите название, до ${NAME_LIMIT} знаков.`
-  if (!d.type) errors.type = 'Выберите приём пищи.'
+  if (!name || name.length > NAME_LIMIT) errors.name = t('Введите название, до {n} знаков.', { n: NAME_LIMIT })
+  if (!d.type) errors.type = t('Выберите приём пищи.')
   const portions = whole(d.portions, 1, 50)
-  if (portions === null) errors.portions = 'Целое число от 1 до 50.'
+  if (portions === null) errors.portions = t('Целое число от 1 до 50.')
   const minutes = whole(d.minutes, 1, 1440)
-  if (minutes === null) errors.minutes = 'Целое число от 1 до 1440 минут.'
+  if (minutes === null) errors.minutes = t('Целое число от 1 до 1440 минут.')
   const keepDays = whole(d.keepDays, 1, 30)
-  if (keepDays === null) errors.keepDays = 'Целое число от 1 до 30 дней.'
+  if (keepDays === null) errors.keepDays = t('Целое число от 1 до 30 дней.')
   const rows = d.rows.filter((r) => r.id !== '' || r.amount.trim() !== '')
   for (const row of rows) {
-    if (!has(row.id, lookup)) errors[`row-${row.key}`] = 'Выберите продукт.'
-    else if (number(row.amount, 0.01, 50_000) === null) errors[`row-${row.key}`] = 'Количество: число больше нуля.'
+    if (!has(row.id, lookup)) errors[`row-${row.key}`] = t('Выберите продукт.')
+    else if (number(row.amount, 0.01, 50_000) === null) errors[`row-${row.key}`] = t('Количество: число больше нуля.')
   }
   const parts = draftIngredients(d, lookup)
-  if (rows.length === 0) errors.rows = 'Добавьте хотя бы один продукт.'
+  if (rows.length === 0) errors.rows = t('Добавьте хотя бы один продукт.')
   else if (!rows.some((r) => errors[`row-${r.key}`]) && parts.every((p) => lookup(p.id).kcal * p.grams === 0))
-    errors.rows = 'Добавьте продукт, в котором есть калории.'
+    errors.rows = t('Добавьте продукт, в котором есть калории.')
   if (Object.keys(errors).length > 0) return { ok: false, errors }
   const tools = TOOLS.filter((t) => d.tools.includes(t))
   const spices = d.spices.trim()
@@ -225,7 +226,7 @@ export function nutrition(parts: { id: string; grams: number }[], portions: numb
 export function toRecipe({ portions, ...r }: OwnRecipe, lookup: Catalog['ingredient']): Recipe {
   const parts = r.ingredients.map(({ id, grams }) => ({ id, grams: grams / portions }))
   return {
-    ...r, ingredients: parts, cuisine: 'Своё', source: null, ...nutrition(parts, 1, lookup),
+    ...r, ingredients: parts, cuisine: t('Своё'), source: null, ...nutrition(parts, 1, lookup),
     cookedGrams: Math.round(parts.reduce((a, p) => a + p.grams * (yields[p.id] ?? 1), 0)),
   }
 }

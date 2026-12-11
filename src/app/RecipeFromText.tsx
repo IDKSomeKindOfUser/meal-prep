@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from './i18n'
 import { ai, MAX_TEXT, type Source } from '../ai'
 import { isDownloaded, isSupported } from '../ai/device'
 import { ModelLoader, SourceNote } from '../ai/ModelLoader'
 import type { Ingredient } from '../data/types'
-import { draftFromText, RECIPE_TASK } from './fromText'
+import { draftFromText, recipeTask } from './fromText'
 import type { RecipeDraft } from './own'
 import { loadText, saveText } from './recipeText'
 
@@ -32,21 +33,21 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
   }, [])
 
   async function read() {
-    if (changed && !confirm('Заполнить форму заново? Введённое пропадёт.')) return
+    if (changed && !confirm(t('Заполнить форму заново? Введённое пропадёт.'))) return
     const { signal } = abort.current = new AbortController()
     setSource(null)
     setError('')
-    setStage('Запускаем нейросеть…')
+    setStage(t('Запускаем нейросеть…'))
     try {
-      const { value, source } = await ai.parse(RECIPE_TASK, text, {
+      const { value, source } = await ai.parse(recipeTask(text), text, {
         signal,
-        onLoad: (done) => setStage(done < 1 ? `Загружаем нейросеть в память: ${Math.floor(done * 100)} %` : 'Читает рецепт…'),
+        onLoad: (done) => setStage(done < 1 ? t('Загружаем нейросеть в память: {percent} %', { percent: Math.floor(done * 100) }) : t('Читает рецепт…')),
       })
       let draft: RecipeDraft
       try {
         draft = draftFromText(value, text, products)
       } catch {
-        throw new Error('Нейросеть не нашла здесь рецепта. Проверьте текст.')
+        throw new Error(t('Нейросеть не нашла здесь рецепта. Проверьте текст.'))
       }
       onDraft(draft)
       setSource(source)
@@ -61,21 +62,21 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
   return (
     <form className="settings from-text" onSubmit={(e) => { e.preventDefault(); void read() }}>
       <section className="group">
-        <h2>Из текста</h2>
+        <h2>{t('Из текста')}</h2>
         {state === 'absent' ? <ModelLoader onReady={() => setState('ready')} /> : (
           <>
             <div className="field">
-              <label htmlFor="recipe-text">Текст рецепта</label>
+              <label htmlFor="recipe-text">{t('Текст рецепта')}</label>
               <textarea id="recipe-text" rows={6} maxLength={MAX_TEXT} value={text} disabled={stage !== null} aria-describedby="recipe-text-hint"
                 onChange={(e) => { setText(e.target.value); saveText(e.target.value) }} />
-              <p className="hint" id="recipe-text-hint">Вставьте рецепт, и нейросеть заполнит форму ниже. Сохраните её сами, когда проверите.</p>
+              <p className="hint" id="recipe-text-hint">{t('Вставьте рецепт, и нейросеть заполнит форму ниже. Сохраните её сами, когда проверите.')}</p>
             </div>
             {stage === null
-              ? <button type="submit" className="tonal" disabled={text.trim() === ''}>Разобрать</button>
-              : <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>}
+              ? <button type="submit" className="tonal" disabled={text.trim() === ''}>{t('Разобрать')}</button>
+              : <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>}
             <div role="status">
               {stage && <p>{stage}</p>}
-              {source && <><p>Форма заполнена. Проверьте продукты, вес и аллергены специй, допишите остальное.</p><SourceNote source={source} /></>}
+              {source && <><p>{t('Форма заполнена. Проверьте продукты, вес и аллергены специй, допишите остальное.')}</p><SourceNote source={source} /></>}
             </div>
             {error && <p className="warn" role="alert">{error}</p>}
           </>

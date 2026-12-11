@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { BackLink } from './parts'
 import { useRef, useState } from 'react'
 import { ALLERGEN, MEAL, money, num } from './labels'
@@ -18,11 +19,11 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
   const addRef = useRef<HTMLButtonElement>(null)
   return (
     <>
-      <div className="top"><BackLink href="#settings">Назад к настройкам</BackLink></div>
+      <div className="top"><BackLink href="#settings">{t('Назад к настройкам')}</BackLink></div>
       <header>
-        <h1 tabIndex={-1}>Свои рецепты</h1>
-        <p className="sub">Участвуют в подборе наравне с готовыми. Аллергены и калории берутся из продуктов.</p>
-        {own.recipes.length > 0 && <a className="go" href={recipeHash('new')}>Добавить рецепт</a>}
+        <h1 tabIndex={-1}>{t('Свои рецепты')}</h1>
+        <p className="sub">{t('Участвуют в подборе наравне с готовыми. Аллергены и калории берутся из продуктов.')}</p>
+        {own.recipes.length > 0 && <a className="go" href={recipeHash('new')}>{t('Добавить рецепт')}</a>}
       </header>
       <section>
         {own.recipes.length === 0 && (
@@ -31,9 +32,9 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
               <circle cx="24" cy="26" r="12" /><circle cx="24" cy="26" r="6.5" />
               <path d="M8 10v9a3 3 0 0 0 3 3v16M11 10v8M14 10v9a3 3 0 0 1-3 3M38 10c-3 2-4 6-4 10h4v18" />
             </svg>
-            <b>Своих рецептов пока нет</b>
-            <p>Добавьте блюдо, которое готовите сами: оно попадёт в подбор меню наравне с готовыми.</p>
-            <a className="go" href={recipeHash('new')}>Добавить первый рецепт</a>
+            <b>{t('Своих рецептов пока нет')}</b>
+            <p>{t('Добавьте блюдо, которое готовите сами: оно попадёт в подбор меню наравне с готовыми.')}</p>
+            <a className="go" href={recipeHash('new')}>{t('Добавить первый рецепт')}</a>
           </div>
         )}
         <ul className="own">
@@ -41,15 +42,15 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
             <li key={r.id}>
               <span>
                 <a className="link" href={recipeHash(r.id)}>{r.name}</a>
-                <span className="hint">{MEAL[r.type]}, {r.minutes} мин, порций: {r.portions}</span>
+                <span className="hint">{t('{meal}, {n} мин, порций: {portions}', { meal: MEAL[r.type], n: r.minutes, portions: r.portions })}</span>
               </span>
             </li>
           ))}
         </ul>
       </section>
       <section>
-        <h2>Свои продукты</h2>
-        {own.products.length === 0 && <p>Нужны, только если продукта нет в общем списке.</p>}
+        <h2>{t('Свои продукты')}</h2>
+        {own.products.length === 0 && <p>{t('Нужны, только если продукта нет в общем списке.')}</p>}
         <ul className="own">
           {own.products.map((p) => {
             const recipes = own.recipes.filter((r) => r.ingredients.some((i) => i.id === p.id))
@@ -59,25 +60,25 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
                 <span>
                   <b>{p.name}</b>
                   <span className="hint">
-                    {money(p.price.price)} за {p.buyBy === 'pack' ? `пачку ${num(p.price.grams)} г` : 'кг'}, {all.length > 0 ? `аллергены: ${all.join(', ')}` : 'аллергенов нет'}
-                    {recipes.length > 0 && `. Есть в рецептах: ${recipes.map((r) => r.name).join(', ')}`}
+                    {t('{price} за {unit}, {allergens}', { price: money(p.price.price), unit: p.buyBy === 'pack' ? t('пачку {n} г', { n: num(p.price.grams) }) : t('кг'), allergens: all.length > 0 ? t('аллергены: {list}', { list: all.join(', ') }) : t('аллергенов нет') })}
+                    {recipes.length > 0 && t('. Есть в рецептах: {list}', { list: recipes.map((r) => r.name).join(', ') })}
                   </span>
                 </span>
                 <span className="acts">
-                  <button type="button" className="textbtn" disabled={busy} aria-label={`Изменить: ${p.name}`} onClick={() => setEdited(p)}>Изменить</button>
+                  <button type="button" className="textbtn" disabled={busy} aria-label={t('Изменить: {name}', { name: p.name })} onClick={() => setEdited(p)}>{t('Изменить')}</button>
                   {recipes.length === 0 && (
-                    <button type="button" className="textbtn" disabled={busy} aria-label={`Удалить: ${p.name}`} onClick={() => {
-                      if (!confirm(`Удалить продукт «${p.name}»?`)) return
+                    <button type="button" className="textbtn" disabled={busy} aria-label={t('Удалить: {name}', { name: p.name })} onClick={() => {
+                      if (!confirm(t('Удалить продукт «{name}»?', { name: p.name }))) return
                       onDeleteProduct(p.id)
                       addRef.current?.focus()
-                    }}>Удалить</button>
+                    }}>{t('Удалить')}</button>
                   )}
                 </span>
               </li>
             )
           })}
         </ul>
-        <button ref={addRef} type="button" className="textbtn" disabled={busy} onClick={() => setEdited('new')}>Добавить продукт</button>
+        <button ref={addRef} type="button" className="textbtn" disabled={busy} onClick={() => setEdited('new')}>{t('Добавить продукт')}</button>
       </section>
       {edited && <ProductDialog product={edited === 'new' ? null : edited} onSave={onProduct} onClose={() => setEdited(null)} />}
     </>

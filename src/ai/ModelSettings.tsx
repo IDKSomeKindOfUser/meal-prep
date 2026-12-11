@@ -1,3 +1,4 @@
+import { t } from '../app/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { AiError, readJson, type Task } from './ai'
 import { recipeHash } from '../app/route'
@@ -33,18 +34,18 @@ export function ModelSettings() {
     const start = performance.now()
     setResult('')
     setError('')
-    setStage('Запускаем…')
+    setStage(t('Запускаем…'))
     try {
       const raw = await device.parse(TRIAL, TRIAL_TEXT, {
         signal,
-        onLoad: (done) => setStage(done < 1 ? `Загружаем в память: ${Math.floor(done * 100)} %` : 'Читает текст…'),
+        onLoad: (done) => setStage(done < 1 ? `${t('Загружаем в память')}: ${Math.floor(done * 100)} %` : t('Читает текст…')),
       })
       const { products } = readJson(raw) as { products: string[] }
-      setResult(`Работает. Ответ за ${Math.round((performance.now() - start) / 1000)} с: ${products.join(', ')}.`)
+      setResult(t('Работает. Ответ за {n} с: {products}.', { n: Math.round((performance.now() - start) / 1000), products: products.join(', ') }))
     } catch (e) {
       if (!signal.aborted) {
         const { message } = e instanceof AiError && e.cause instanceof Error ? e.cause : e instanceof Error ? e : new Error(String(e))
-        setError(`Не сработало. ${message}`)
+        setError(`${t('Не сработало.')} ${message}`)
       }
     } finally {
       setStage(null)
@@ -58,23 +59,23 @@ export function ModelSettings() {
       await remove()
       setState('absent')
     } catch {
-      setError('Не удалось удалить нейросеть.')
+      setError(t('Не удалось удалить нейросеть.'))
     }
   }
 
-  if (state === 'checking') return <p>Проверяем устройство…</p>
-  if (state === 'unfit') return <p>Этот браузер не может запустить нейросеть. Нужен свежий Chrome или Brave и видеочип с WebGPU.</p>
+  if (state === 'checking') return <p>{t('Проверяем устройство…')}</p>
+  if (state === 'unfit') return <p>{t('Этот браузер не может запустить нейросеть. Нужен свежий Chrome или Brave и видеочип с WebGPU.')}</p>
   if (state === 'absent') return <ModelLoader onReady={() => setState('ready')} />
   return (
     <>
-      <p className="hint">Нейросеть понимает обычные фразы. Чтобы поменять меню, нажмите «Собрать меню заново» на экране «Сегодня» и напишите, например: «замени ужин в среду на рыбу». Ещё она заполняет форму рецепта по скопированному тексту.</p>
-      <p><a className="link" href="#today">Открыть «Сегодня»</a> · <a className="link" href={recipeHash('new')}>Рецепт из текста</a></p>
-      <p role="status">{stage ?? (result || 'Нейросеть скачана.')}</p>
+      <p className="hint">{t('Нейросеть понимает обычные фразы. Чтобы поменять меню, нажмите «Собрать меню заново» на экране «Сегодня» и напишите, например: «замени ужин в среду на рыбу». Ещё она заполняет форму рецепта по скопированному тексту.')}</p>
+      <p><a className="link" href="#today">{t('Открыть «Сегодня»')}</a> · <a className="link" href={recipeHash('new')}>{t('Рецепт из текста')}</a></p>
+      <p role="status">{stage ?? (result || t('Нейросеть скачана.'))}</p>
       {stage !== null
-        ? <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>Отмена</button>
+        ? <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>
         : <>
-          <button type="button" className="textbtn" onClick={() => void attempt()}>Проверить</button>
-          <button type="button" className="textbtn" onClick={() => void erase()}>Удалить</button>
+          <button type="button" className="textbtn" onClick={() => void attempt()}>{t('Проверить')}</button>
+          <button type="button" className="textbtn" onClick={() => void erase()}>{t('Удалить')}</button>
         </>}
       {error && <p className="warn" role="alert">{error}</p>}
     </>

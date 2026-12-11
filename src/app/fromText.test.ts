@@ -13,6 +13,11 @@ const row = (name: string, amount: number, unit: string) => {
 }
 
 describe('a recipe out of a text', () => {
+  it('tells wheat from millet', () => {
+    expect(row('пшеничная мука', 100, 'г')[0]).toBe('flour')
+    expect(row('пшеничная тортилья', 100, 'г')[0]).toBe('tortilla')
+    expect(row('пшено', 100, 'г')[0]).toBe('millet')
+  })
   it('finds products and turns units into what the form asks for', () => {
     expect(row('куриная грудка', 0.5, 'кг')).toEqual(['chicken', '500', false])
     expect(row('яйца', 2, 'шт')).toEqual(['egg', '2', false])

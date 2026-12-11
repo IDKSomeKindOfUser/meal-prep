@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { LOCALE, t } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { vegPieces } from './labels'
 import { isKnown } from './leftovers'
@@ -30,7 +31,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
     .map(([id, grams]) => ({ id, amount: String(Number((grams / amountUnit(catalog.ingredient(id)).grams).toFixed(1))).replace('.', ',') }))
     .sort((a, b) => {
       const [x, y] = [catalog.ingredient(a.id), catalog.ingredient(b.id)]
-      return place(x.category) - place(y.category) || x.name.localeCompare(y.name, 'ru')
+      return place(x.category) - place(y.category) || t(x.name).localeCompare(t(y.name), LOCALE)
     }))
   const [adding, setAdding] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -64,9 +65,9 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
         onBuild(home)
         ref.current?.close()
       }}>
-        <h2 ref={title} id="home-title" tabIndex={-1}>По расчёту осталось</h2>
-        {shown.length > 0 && <p className="hint">Эти продукты не придётся покупать снова. Поправьте количество или уберите лишнее.</p>}
-        {shown.length === 0 ? <p>Список пуст, всё войдёт в покупки.</p> : (
+        <h2 ref={title} id="home-title" tabIndex={-1}>{t('По расчёту осталось')}</h2>
+        {shown.length > 0 && <p className="hint">{t('Эти продукты не придётся покупать снова. Поправьте количество или уберите лишнее.')}</p>}
+        {shown.length === 0 ? <p>{t('Список пуст, всё войдёт в покупки.')}</p> : (
           <ul className="rows home">
             {shown.map(({ id, amount }) => {
               const product = catalog.ingredient(id)
@@ -76,30 +77,30 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
               const pieces = product.pieceGrams === null && n ? vegPieces(id, n) : ''
               return (
                 <li key={id}>
-                  <span>{product.name}{pieces && <span className="hint">{pieces}</span>}</span>
-                  <input id={`home-${id}`} inputMode="decimal" autoComplete="off" aria-label={`${product.name}, ${unit.label}`} value={amount}
+                  <span>{t(product.name)}{pieces && <span className="hint">{pieces}</span>}</span>
+                  <input id={`home-${id}`} inputMode="decimal" autoComplete="off" aria-label={`${t(product.name)}, ${unit.label}`} value={amount}
                     aria-invalid={error || undefined} aria-describedby={error ? `home-${id}-error` : undefined}
                     onChange={(e) => setRows(rows.map((r) => (r.id === id ? { ...r, amount: e.target.value } : r)))} />
                   <span className="unit" aria-hidden="true">{unit.label}</span>
-                  <button type="button" className="remove" aria-label={`Убрать: ${product.name}`} onClick={() => {
+                  <button type="button" className="remove" aria-label={t('Убрать: {name}', { name: t(product.name) })} onClick={() => {
                     setRows(rows.filter((r) => r.id !== id))
                     focusLater('home-add')
                   }}><X aria-hidden="true" size={16} strokeWidth={1.5} /></button>
-                  {error && <p className="warn" id={`home-${id}-error`}>Введите число до 50 000.</p>}
+                  {error && <p className="warn" id={`home-${id}-error`}>{t('Введите число до 50 000.')}</p>}
                 </li>
               )
             })}
           </ul>
         )}
-        {shown.length > 0 && <button type="button" className="textbtn" onClick={() => { setRows([]); focusLater('home-add') }}>Убрать всё</button>}
+        {shown.length > 0 && <button type="button" className="textbtn" onClick={() => { setRows([]); focusLater('home-add') }}>{t('Убрать всё')}</button>}
         <div className="add-home">
           <div className="field">
-            <label htmlFor="home-add">Есть ещё продукт</label>
+            <label htmlFor="home-add">{t('Есть ещё продукт')}</label>
             <select id="home-add" value={adding} onChange={(e) => setAdding(e.target.value)}>
-              <option value="">Выберите продукт</option>
+              <option value="">{t('Выберите продукт')}</option>
               {groups.map(([title, products]) => products.some((p) => free(p.id)) && (
-                <optgroup key={title} label={title}>
-                  {products.filter((p) => free(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                <optgroup key={title} label={t(title)}>
+                  {products.filter((p) => free(p.id)).map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}
                 </optgroup>
               ))}
             </select>
@@ -108,11 +109,11 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
             setRows([...rows, { id: adding, amount: '' }])
             setAdding('')
             focusLater(`home-${adding}`)
-          }}>Добавить</button>
+          }}>{t('Добавить')}</button>
         </div>
         <div className="actions">
-          <button type="submit" className="go">Собрать меню</button>
-          <button type="button" className="textbtn" onClick={() => ref.current?.close()}>Отмена</button>
+          <button type="submit" className="go">{t('Собрать меню')}</button>
+          <button type="button" className="textbtn" onClick={() => ref.current?.close()}>{t('Отмена')}</button>
         </div>
       </form>
     </dialog>

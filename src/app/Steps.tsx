@@ -1,5 +1,6 @@
 import { Timer as TimerIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { t } from './i18n'
 import { splitTimes } from './stepTime'
 import { celebrate } from './confetti'
 
@@ -55,11 +56,11 @@ function Timer({ text, seconds }: { text: string; seconds: number }) {
   return (
     <>
     <button type="button" className="timer" data-on={running || undefined}
-      aria-label={running ? `Остановить таймер, осталось ${clock(left)}` : `Запустить таймер на ${text}`}
+      aria-label={running ? t('Остановить таймер, осталось {time}', { time: clock(left) }) : t('Запустить таймер на {time}', { time: text })}
       onClick={() => { if (running) { setEnd(null); setLeft(seconds) } else { wakeAudio(); setLeft(seconds); setEnd(Date.now() + seconds * 1000) } }}>
-      <TimerIcon aria-hidden="true" />{running ? clock(left) : done ? 'Готово' : text}
+      <TimerIcon aria-hidden="true" />{running ? clock(left) : done ? t('Готово') : text}
     </button>
-    <span className="sr-only" role="status">{done ? `Таймер на ${text} закончился` : ''}</span>
+    <span className="sr-only" role="status">{done ? t('Таймер на {time} закончился', { time: text }) : ''}</span>
     </>
   )
 }
@@ -83,9 +84,9 @@ export function Steps({ steps }: { steps: string[] }) {
     <>
     {total > 0 && (
       <div className="progress">
-        <p aria-live="polite">{done.size} из {total} {total % 10 === 1 && total % 100 !== 11 ? 'шага' : 'шагов'}</p>
+        <p aria-live="polite">{t('{done} из {total} {steps}', { done: done.size, total, steps: total % 10 === 1 && total % 100 !== 11 ? t('шага') : t('шагов') })}</p>
         {/* Not <progress>: browsers do not animate its fill. */}
-        <div className="track" role="progressbar" aria-label="Сделано шагов" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done.size}>
+        <div className="track" role="progressbar" aria-label={t('Сделано шагов')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done.size}>
           <i style={{ scale: `${done.size / total} 1` }} />
         </div>
       </div>

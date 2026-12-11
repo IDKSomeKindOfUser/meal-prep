@@ -1,3 +1,4 @@
+import { LOCALE } from './i18n'
 /** Calendar days as `YYYY-MM-DD`. Arithmetic goes through UTC, so clock changes do not shift it. */
 const DAY = 86_400_000
 const utc = (iso: string) => Date.parse(`${iso}T00:00:00Z`)
@@ -22,7 +23,7 @@ export function dayOfPlan(start: string, length: number, today: string): PlanDay
 }
 
 const format = (options: Intl.DateTimeFormatOptions) => {
-  const f = new Intl.DateTimeFormat('ru-RU', { ...options, timeZone: 'UTC' })
+  const f = new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: 'UTC' })
   return (iso: string) => f.format(utc(iso))
 }
 export const weekdayShort = format({ weekday: 'short' })

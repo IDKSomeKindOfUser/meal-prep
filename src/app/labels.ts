@@ -1,3 +1,4 @@
+import { lang, LOCALE, t } from './i18n'
 import type { Allergen, Ingredient, Lactose, MealType } from '../data/types'
 import { shown, SIGN } from './currency'
 import type { Profile } from '../planner/norm'
@@ -6,32 +7,32 @@ import { LEMON_WEDGES } from '../planner/portions'
 import type { Kind, Meat } from '../planner/prefer'
 import type { CookTimes, Diet, Slot } from '../planner/types'
 
-export const SLOT: Record<Slot, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус', snack2: 'Второй перекус' }
-export const MEAL: Record<MealType, string> = { breakfast: 'Завтрак', main: 'Обед или ужин', snack: 'Перекус' }
+export const SLOT: Record<Slot, string> = { breakfast: t('Завтрак'), lunch: t('Обед'), dinner: t('Ужин'), snack: t('Перекус'), snack2: t('Второй перекус') }
+export const MEAL: Record<MealType, string> = { breakfast: t('Завтрак'), main: t('Обед или ужин'), snack: t('Перекус') }
 export const ALLERGEN: Record<Allergen, string> = {
-  gluten: 'Глютен', milk: 'Молоко', eggs: 'Яйца', fish: 'Рыба', crustaceans: 'Ракообразные',
-  peanuts: 'Арахис', nuts: 'Орехи', soy: 'Соя', sesame: 'Кунжут', mustard: 'Горчица',
+  gluten: t('Глютен'), milk: t('Молоко'), eggs: t('Яйца'), fish: t('Рыба'), crustaceans: t('Ракообразные'),
+  peanuts: t('Арахис'), nuts: t('Орехи'), soy: t('Соя'), sesame: t('Кунжут'), mustard: t('Горчица'),
 }
-export const LACTOSE: Record<Lactose, string> = { yes: 'Можно', low: 'Немного', none: 'Нельзя' }
-export const DIET: Record<Diet, string> = { any: 'Обычное', vegetarian: 'Вегетарианское', vegan: 'Веганское' }
+export const LACTOSE: Record<Lactose, string> = { yes: t('Можно'), low: t('Немного'), none: t('Нельзя') }
+export const DIET: Record<Diet, string> = { any: t('Обычное'), vegetarian: t('Вегетарианское'), vegan: t('Веганское') }
 export const ACTIVITY: Record<Profile['activity'], string> = {
-  low: 'Почти без движения', light: 'Прогулки или 1–3 тренировки в неделю', medium: '3–5 тренировок в неделю',
-  high: '6–7 тренировок в неделю', veryHigh: 'Тяжёлая физическая работа',
+  low: t('Почти без движения'), light: t('Прогулки или 1–3 тренировки в неделю'), medium: t('3–5 тренировок в неделю'),
+  high: t('6–7 тренировок в неделю'), veryHigh: t('Тяжёлая физическая работа'),
 }
-export const GOAL: Record<Profile['goal'], string> = { lose: 'Похудеть', keep: 'Держать вес', gain: 'Набрать' }
+export const GOAL: Record<Profile['goal'], string> = { lose: t('Похудеть'), keep: t('Держать вес'), gain: t('Набрать') }
 export const MEAT: Record<Meat, string> = {
-  chicken: 'Курица', turkey: 'Индейка', beef: 'Говядина', pork: 'Свинина', fish: 'Рыба и креветки', none: 'Без мяса',
+  chicken: t('Курица'), turkey: t('Индейка'), beef: t('Говядина'), pork: t('Свинина'), fish: t('Рыба и креветки'), none: t('Без мяса'),
 }
 export const KIND: Record<Kind, string> = {
-  porridge: 'Каши', soup: 'Супы', pasta: 'Паста и лапша', rice: 'С рисом', buckwheat: 'С гречкой',
-  potato: 'С картошкой', legumes: 'Чечевица и бобовые', wrap: 'Лаваш и тортильи', bake: 'Запеканки и выпечка', eggs: 'Яйца и омлеты', cottage: 'С творогом',
-  spicy: 'Острое', vegetables: 'Много овощей', sweet: 'Фрукты и сладкое', dairy: 'Молочное',
+  porridge: t('Каши'), soup: t('Супы'), pasta: t('Паста и лапша'), rice: t('С рисом'), buckwheat: t('С гречкой'),
+  potato: t('С картошкой'), legumes: t('Чечевица и бобовые'), wrap: t('Лаваш и тортильи'), bake: t('Запеканки и выпечка'), eggs: t('Яйца и омлеты'), cottage: t('С творогом'),
+  spicy: t('Острое'), vegetables: t('Много овощей'), sweet: t('Фрукты и сладкое'), dairy: t('Молочное'),
 }
-export const COOK: Record<CookTimes, string> = { 1: '1 раз', 2: '2 раза', 3: '3 раза', 7: 'Каждый день' }
+export const COOK: Record<CookTimes, string> = { 1: t('1 раз'), 2: t('2 раза'), 3: t('3 раза'), 7: t('Каждый день') }
 
 const HELP: Record<Missing['helps'][number]['limit'], string> = {
-  allergens: 'аллергены', excluded: 'исключённые продукты', spicy: 'острое', tools: 'техника',
-  lactose: 'лактоза', diet: 'питание', storage: 'срок хранения (готовьте чаще)',
+  allergens: t('аллергены'), excluded: t('исключённые продукты'), spicy: t('острое'), tools: t('техника'),
+  lactose: t('лактоза'), diet: t('питание'), storage: t('срок хранения (готовьте чаще)'),
 }
 
 /** What stands in the way of every meal that has no dishes; repeats between blocks are merged. */
@@ -39,14 +40,14 @@ export function missingLines(missing: Missing[]): string[] {
   const lines = missing.map(({ slot, helps }) =>
     `${SLOT[slot]}: ${
       helps.length > 0
-        ? `${helps.length > 1 ? 'ослабьте одно из ограничений' : 'ослабьте ограничение'}: ${helps.map((h) => HELP[h.limit]).join(', ')}.`
-        : 'мешают несколько ограничений сразу, ослабьте хотя бы два.'
+        ? `${helps.length > 1 ? t('ослабьте одно из ограничений') : t('ослабьте ограничение')}: ${helps.map((h) => HELP[h.limit]).join(', ')}.`
+        : t('мешают несколько ограничений сразу, ослабьте хотя бы два.')
     }`)
   return [...new Set(lines)]
 }
 
-const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
-const cents = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const rubles = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 })
+const cents = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 /** A sum in roubles, shown in the chosen currency. */
 export function money(roubles: number): string {
   const { amount, currency } = shown(roubles)
@@ -57,6 +58,7 @@ export const num = (n: number) => rubles.format(n)
 
 const plural = new Intl.PluralRules('ru-RU')
 export function count(n: number, one: string, few: string, many: string): string {
+  if (lang === 'en') return `${n} ${t(n === 1 ? one : many)}`
   const form = plural.select(n)
   return `${n} ${form === 'one' ? one : form === 'few' ? few : many}`
 }
@@ -87,7 +89,7 @@ export function vegPieces(id: string, grams: number): string {
   const halves = Math.round((grams / piece) * 2)
   if (halves === 0) return ''
   const whole = Math.floor(halves / 2)
-  return `≈ ${whole > 0 ? num(whole) : ''}${halves % 2 ? '½' : ''} шт.`
+  return `≈ ${whole > 0 ? num(whole) : ''}${halves % 2 ? '½' : ''} ${t('шт.')}`
 }
 
 /** An amount in a recipe. A lemon is counted in wedges and garlic in cloves. */
@@ -95,12 +97,12 @@ export function amount(product: Ingredient, grams: number): string {
   const { id, pieceGrams } = product
   if (pieceGrams === null) {
     const pieces = vegPieces(id, grams)
-    return pieces ? `${num(grams)} г (${pieces})` : `${num(grams)} г`
+    return pieces ? `${num(grams)} ${t('г')} (${pieces})` : `${num(grams)} ${t('г')}`
   }
   if (id === 'lemon') return count(Math.round((grams * LEMON_WEDGES) / pieceGrams), 'долька', 'дольки', 'долек')
   const pieces = Math.round(grams / pieceGrams)
   if (id === 'garlic') return count(pieces, 'зубчик', 'зубчика', 'зубчиков')
-  return `${num(pieces)} шт. (${num(grams)} г)`
+  return `${num(pieces)} ${t('шт.')} (${num(grams)} ${t('г')})`
 }
 
 /** How a swap changes a day: `up` is better, `down` is worse. Calories are better closer to the goal either way. */

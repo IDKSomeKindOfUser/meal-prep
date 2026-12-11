@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { Ingredient } from '../data/types'
 import { ALLERGEN, money } from './labels'
 import type { Extra, Wish } from './wishes'
@@ -11,13 +12,13 @@ const without = <K extends 'allergens' | 'excluded' | 'tools'>(key: K, value: st
 /** The limits in a wish, for the user to check. */
 export function wishParts(wish: Wish, ingredient: (id: string) => Ingredient): Part[] {
   return [
-    ...(wish.budget !== null ? [{ key: 'budget', label: `Бюджет ${money(wish.budget)}`, drop: (x: Extra) => ({ ...x, budget: null }) }] : []),
-    ...(wish.minutes !== null ? [{ key: 'minutes', label: `До ${wish.minutes} минут`, drop: (x: Extra) => ({ ...x, minutes: null }) }] : []),
-    ...wish.allergens.map((a) => ({ key: `allergen-${a}`, label: `Аллергия: ${ALLERGEN[a].toLowerCase()}`, drop: without('allergens', a) })),
-    ...wish.excluded.map((id) => ({ key: `excluded-${id}`, label: `Исключить: ${ingredient(id).name}`, drop: without('excluded', id) })),
-    ...wish.tools.map((t) => ({ key: `tool-${t}`, label: `Не использовать: ${t}`, drop: without('tools', t) })),
-    ...(wish.mild ? [{ key: 'mild', label: 'Без острого', drop: (x: Extra) => ({ ...x, mild: false }) }] : []),
-    ...(wish.noLactose ? [{ key: 'lactose', label: 'Без лактозы', drop: (x: Extra) => ({ ...x, noLactose: false }) }] : []),
+    ...(wish.budget !== null ? [{ key: 'budget', label: t('Бюджет {sum}', { sum: money(wish.budget) }), drop: (x: Extra) => ({ ...x, budget: null }) }] : []),
+    ...(wish.minutes !== null ? [{ key: 'minutes', label: t('До {n} минут', { n: wish.minutes }), drop: (x: Extra) => ({ ...x, minutes: null }) }] : []),
+    ...wish.allergens.map((a) => ({ key: `allergen-${a}`, label: t('Аллергия: {name}', { name: ALLERGEN[a].toLowerCase() }), drop: without('allergens', a) })),
+    ...wish.excluded.map((id) => ({ key: `excluded-${id}`, label: t('Исключить: {name}', { name: t(ingredient(id).name) }), drop: without('excluded', id) })),
+    ...wish.tools.map((tool) => ({ key: `tool-${tool}`, label: t('Не использовать: {name}', { name: t(tool) }), drop: without('tools', tool) })),
+    ...(wish.mild ? [{ key: 'mild', label: t('Без острого'), drop: (x: Extra) => ({ ...x, mild: false }) }] : []),
+    ...(wish.noLactose ? [{ key: 'lactose', label: t('Без лактозы'), drop: (x: Extra) => ({ ...x, noLactose: false }) }] : []),
   ]
 }
 

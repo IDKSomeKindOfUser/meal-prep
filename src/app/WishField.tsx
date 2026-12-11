@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { inRoubles } from './currency'
 import { useEffect, useRef, useState } from 'react'
 import { ai, AiError, type Source } from '../ai'
@@ -51,12 +52,12 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
     }
     try {
       if (!heard.askModel) return tell(heard, 'rules')
-      setStage('Запускаем нейросеть…')
+      setStage(t('Запускаем нейросеть…'))
       let read: Awaited<ReturnType<typeof ai.parse>>
       try {
         read = await ai.parse(WISH_TASK, asked, {
           signal,
-          onLoad: (done) => setStage(done < 1 ? `Загружаем нейросеть в память: ${Math.floor(done * 100)} %` : 'Читает пожелание…'),
+          onLoad: (done) => setStage(done < 1 ? t('Загружаем нейросеть в память: {percent} %', { percent: Math.floor(done * 100) }) : t('Читает пожелание…')),
         })
       } catch (e) {
         if (signal.aborted) return
@@ -77,18 +78,18 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
   return (
     <div className="group">
       <div className="field">
-        <label htmlFor="wish-text">Своими словами</label>
+        <label htmlFor="wish-text">{t('Своими словами')}</label>
         <textarea id="wish-text" rows={2} maxLength={MAX_WISH} value={text} disabled={stage !== null} aria-describedby="wish-hint"
           onChange={(e) => { setText(e.target.value); saveText(e.target.value, WISH_TEXT) }} />
-        <p className="hint" id="wish-hint">Например: «больше рыбы, уложиться в 4000», «хочу пиццу» или «что завтра на ужин?». Потом нажмите «Разобрать».</p>
+        <p className="hint" id="wish-hint">{t('Например: «больше рыбы, уложиться в 4000», «хочу пиццу» или «что завтра на ужин?». Потом нажмите «Разобрать».')}</p>
       </div>
       {stage === null
-        ? <button type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>Разобрать</button>
-        : <button type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}>Остановить</button>}
-      {nudge && unread && stage === null && <p className="warn" role="alert">Пожелание ещё не разобрано. Нажмите «Разобрать», чтобы меню его учло, или сотрите текст.</p>}
+        ? <button type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>{t('Разобрать')}</button>
+        : <button type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}>{t('Остановить')}</button>}
+      {nudge && unread && stage === null && <p className="warn" role="alert">{t('Пожелание ещё не разобрано. Нажмите «Разобрать», чтобы меню его учло, или сотрите текст.')}</p>}
       <div role="status">
         {stage && <p>{stage}</p>}
-        {source && <>{source === 'rules' ? <p className="hint">Ответ без нейросети</p> : <SourceNote source={source} />}<p>{said}</p></>}
+        {source && <>{source === 'rules' ? <p className="hint">{t('Ответ без нейросети')}</p> : <SourceNote source={source} />}<p>{said}</p></>}
       </div>
       {error && <p className="warn" role="alert">{error}</p>}
     </div>

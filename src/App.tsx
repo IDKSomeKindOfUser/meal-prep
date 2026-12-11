@@ -1,3 +1,4 @@
+import { t } from './app/i18n'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, CookingPot, ShoppingCart, SlidersHorizontal, Sun } from 'lucide-react'
 import { buildMenu } from './app/buildMenu'
@@ -176,7 +177,7 @@ export function App() {
         const next: SavedPlan = { settings, menu: answer.menu, seed, start: first, built: onlyCookDay === undefined ? today : plan?.built }
         transition(() => setState((s) => ({ ...s, form: form ?? s.form, plan: next })))
         // The new menu is known now, so the check for later changes does not take the old one for it.
-        setMessage({ text: onlyCookDay === undefined ? 'Меню собрано.' : 'Готовка собрана заново.', previous: plan, after: planKey(next), ...(form && { form: state.form }) })
+        setMessage({ text: onlyCookDay === undefined ? t('Меню собрано.') : t('Готовка собрана заново.'), previous: plan, after: planKey(next), ...(form && { form: state.form }) })
         setChosenDay(null)
         location.hash = 'today'
         // The message with undo is at the top, while the button is at the bottom.
@@ -187,7 +188,7 @@ export function App() {
         location.hash = 'settings'
       }
     } catch {
-      setMessage({ text: 'Меню не собралось из-за ошибки. Попробуйте ещё раз.', previous: null })
+      setMessage({ text: t('Меню не собралось из-за ошибки. Попробуйте ещё раз.'), previous: null })
     } finally {
       setBusy(false)
     }
@@ -205,7 +206,7 @@ export function App() {
     if (!plan || busy) return
     // The latest plan: the cloud may have brought changes since this screen was drawn.
     setState((s) => s.plan ? { ...s, plan: { ...s.plan, edited: true, cooked: s.plan.cooked?.filter((k) => k !== cookedKey(block, slot)), menu: replaceDish(s.plan.menu, block, slot, recipeId, s.plan.settings, catalog) } } : s)
-    setMessage({ text: 'Блюдо заменено, калории, белок и чек пересчитаны.', previous: plan, keepChecked: true })
+    setMessage({ text: t('Блюдо заменено, калории, белок и чек пересчитаны.'), previous: plan, keepChecked: true })
   }
 
   function replace(block: number, slot: Slot, recipeId: string) {
@@ -227,14 +228,14 @@ export function App() {
 
   const card = route.screen === 'card' ? catalog.recipes.find((r) => r.id === route.id) : undefined
   const titles: Record<MainScreen | 'cook' | 'prices' | 'recipes' | 'recipe' | 'credits' | 'card', string> = {
-    dishes: 'Рецепты', card: card?.name ?? 'Рецепты', recipes: 'Свои рецепты', recipe: edited?.name ?? 'Новый рецепт', today: 'Сегодня', cook: 'Готовка', shopping: 'Покупки', prices: 'Цены', credits: 'Авторы фото', settings: 'Настройки',
+    dishes: t('Рецепты'), card: card ? t(card.name) : t('Рецепты'), recipes: t('Свои рецепты'), recipe: edited?.name ?? t('Новый рецепт'), today: t('Сегодня'), cook: t('Готовка'), shopping: t('Покупки'), prices: t('Цены'), credits: t('Авторы фото'), settings: t('Настройки'),
   }
   const links = plan ? NAV : NAV.filter((s) => s === 'today' || s === 'dishes' || s === 'settings')
-  useEffect(() => { document.title = `${route.screen === 'cook' ? 'Готовка' : 'block' in route && report ? `${route.screen === 'swap' ? 'Замена: ' : ''}${report.blocks[route.block]!.day.dishes[ALL_SLOTS.indexOf(route.slot)]!.recipe.name}` : titles[screen as keyof typeof titles]} · Prepka` })
+  useEffect(() => { document.title = `${route.screen === 'cook' ? t('Готовка') : 'block' in route && report ? `${route.screen === 'swap' ? `${t('Замена')}: ` : ''}${t(report.blocks[route.block]!.day.dishes[ALL_SLOTS.indexOf(route.slot)]!.recipe.name)}` : titles[screen as keyof typeof titles]} · Prepka` })
 
   return (
     <>
-      <button type="button" className="skip" onClick={() => main.current?.querySelector<HTMLElement>('h1')?.focus()}>Перейти к содержимому</button>
+      <button type="button" className="skip" onClick={() => main.current?.querySelector<HTMLElement>('h1')?.focus()}>{t('Перейти к содержимому')}</button>
       <a className="brand" href="#today" onClick={() => setChosenDay(null)}>
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <rect x="6" y="4" width="6" height="25" rx="3" />
@@ -243,7 +244,7 @@ export function App() {
         </svg>
         Prepka
       </a>
-      <nav aria-label="Разделы">
+      <nav aria-label={t('Разделы')}>
         {links.map((s) => (
           <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={s === screen ? 'page' : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' : undefined}
             onClick={() => { if (s === 'today') setChosenDay(null) }}>
@@ -264,24 +265,24 @@ export function App() {
                   if (!previous) return
                   // Карточки меняются на прошлые плавным перетеканием, а не скачком.
                   transition(() => setState((s) => ({ ...s, form: message.form ?? s.form, plan: undoPlan(s.plan, previous, keepChecked) })))
-                  setMessage({ text: 'Прошлое меню возвращено.', previous: null })
-                }}>Вернуть прошлое</button>
+                  setMessage({ text: t('Прошлое меню возвращено.'), previous: null })
+                }}>{t('Вернуть прошлое')}</button>
               )}
-              <button type="button" className="quiet" onClick={() => setMessage(null)}>Скрыть</button>
+              <button type="button" className="quiet" onClick={() => setMessage(null)}>{t('Скрыть')}</button>
               </span>
             </>
           )}</Toast>
-          <Toast value={update}>{(update) => <><span className="msg">Есть новая версия планировщика.</span><span className="acts"><button type="button" onClick={update}>Обновить</button></span></>}</Toast>
-          <Toast value={unsaved}>{() => 'Браузер не даёт сохранять данные: после закрытия страницы меню пропадёт.'}</Toast>
+          <Toast value={update}>{(update) => <><span className="msg">{t('Есть новая версия планировщика.')}</span><span className="acts"><button type="button" onClick={update}>{t('Обновить')}</button></span></>}</Toast>
+          <Toast value={unsaved}>{() => t('Браузер не даёт сохранять данные: после закрытия страницы меню пропадёт.')}</Toast>
         </div>
         {plan && report && unfit.length > 0 && (
           <div className="status">
             <div className="unfit">
-              <p>После правок эти блюда не подходят под ограничения меню. Замените их:</p>
+              <p>{t('После правок эти блюда не подходят под ограничения меню. Замените их:')}</p>
               <ul>
                 {unfit.map(({ block, slot, recipe }) => (
                   <li key={`${block}-${slot}`}>
-                    <a href={swapHash(block, slot)}>{recipe.name} ({SLOT[slot].toLowerCase()}, {blockDays(plan.start, report.blocks[block]!.block)})</a>
+                    <a href={swapHash(block, slot)}>{t(recipe.name)} ({SLOT[slot].toLowerCase()}, {blockDays(plan.start, report.blocks[block]!.block)})</a>
                   </li>
                 ))}
               </ul>
@@ -302,7 +303,7 @@ export function App() {
             <DishesScreen catalog={catalog} today={today} filter={dishFilter} onFilter={setDishFilter} query={dishQuery} onQuery={setDishQuery} />
           ) : route.screen === 'card' ? (
             card ? <CardScreen key={card.id} recipe={card} catalog={catalog} isOwn={state.own.recipes.some((r) => r.id === card.id)} />
-              : <><div className="top"><BackLink href="#dishes">Назад к рецептам</BackLink></div><header><h1 tabIndex={-1}>Рецепт не найден</h1><p className="sub">Возможно, его удалили.</p></header></>
+              : <><div className="top"><BackLink href="#dishes">{t('Назад к рецептам')}</BackLink></div><header><h1 tabIndex={-1}>{t('Рецепт не найден')}</h1><p className="sub">{t('Возможно, его удалили.')}</p></header></>
           ) : route.screen === 'recipes' ? (
             <Suspense fallback={null}><RecipesScreen own={state.own} busy={busy} onProduct={saveProduct}
               onDeleteProduct={(id) => setState((s) => ({
@@ -318,14 +319,14 @@ export function App() {
                 setState((s) => ({ ...s, own: { ...s.own, recipes: edited ? recipes.map((r) => (r.id === recipe.id ? recipe : r)) : [...recipes, recipe] } }))
                 clearDraft(route.id)
                 setMessage({
-                  text: edited ? 'Рецепт сохранён.' : 'Рецепт добавлен и участвует в следующей сборке меню. В готовое меню его ставит кнопка «Заменить блюдо».',
+                  text: edited ? t('Рецепт сохранён.') : t('Рецепт добавлен и участвует в следующей сборке меню. В готовое меню его ставит кнопка «Заменить блюдо».'),
                   previous: null,
                 })
                 location.hash = 'recipes'
               }}
               onDelete={() => {
                 // The previous menu may contain this recipe, so it can no longer be restored.
-                setMessage({ text: 'Рецепт удалён.', previous: null })
+                setMessage({ text: t('Рецепт удалён.'), previous: null })
                 setState((s) => ({ ...s, own: { ...s.own, recipes: s.own.recipes.filter((r) => r.id !== route.id) } }))
                 clearDraft(route.id)
                 location.hash = 'recipes'
@@ -343,7 +344,7 @@ export function App() {
               onResetWishes={(cookDay) => {
                 // Пустые пожелания этой готовки перекрывают общие, подсветка пропадает только здесь.
                 setState((s) => s.plan ? { ...s, plan: { ...s.plan, settings: applyToSettings(s.plan.settings, answersFrom(undefined), cookDay) } } : s)
-                setMessage({ text: 'Пожелания сброшены, блюда идут по близости к норме.', previous: null })
+                setMessage({ text: t('Пожелания сброшены, блюда идут по близости к норме.'), previous: null })
               }} />
           ) : route.screen === 'cook' ? (
             <Suspense fallback={null}><CookScreen plan={plan} report={report} day={route.day} /></Suspense>

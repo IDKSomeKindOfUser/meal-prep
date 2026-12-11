@@ -1,3 +1,4 @@
+import { LOCALE, t } from './i18n'
 import { BackLink } from './parts'
 import { useId, useState } from 'react'
 import { getIngredient, ingredients, prices } from '../data'
@@ -10,7 +11,7 @@ interface Props {
   onChange: (next: PriceOverrides) => void
 }
 
-const products = [...ingredients.values()].filter((i) => i.place).sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+const products = [...ingredients.values()].filter((i) => i.place).sort((a, b) => t(a.name).localeCompare(t(b.name), LOCALE))
 const round = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',')
 
 function Row({ id, own, onChange }: { id: string; own: PriceOverrides[string] | undefined; onChange: (next: PriceOverrides[string] | null) => void }) {
@@ -26,32 +27,32 @@ function Row({ id, own, onChange }: { id: string; own: PriceOverrides[string] | 
   const bad = (v: string) => !(Number(v.replace(',', '.')) > 0)
   const errId = useId()
   const wrong = bad(price) || (packed && bad(grams))
-  const name = getIngredient(id).name
+  const name = t(getIngredient(id).name)
   const estimated = prices[id]?.records.some((r) => r.status === 'estimate')
   return (
     <li>
       <div className="what">
         <span className="name">{name}</span>
-        {own ? <span className="hint">Ваша цена</span> : estimated && <span className="hint">Цена примерная</span>}
+        {own ? <span className="hint">{t('Ваша цена')}</span> : estimated && <span className="hint">{t('Цена примерная')}</span>}
       </div>
       <label>
-        <span className="hint">{packed ? '₽ за пачку' : '₽ за кг'}</span>
-        <input inputMode="decimal" autoComplete="off" aria-label={`${name}, ${packed ? 'рублей за пачку' : 'рублей за килограмм'}`} value={price} aria-invalid={bad(price) || undefined} aria-describedby={bad(price) ? errId : undefined}
+        <span className="hint">{packed ? t('₽ за пачку') : t('₽ за кг')}</span>
+        <input inputMode="decimal" autoComplete="off" aria-label={`${name}, ${packed ? t('рублей за пачку') : t('рублей за килограмм')}`} value={price} aria-invalid={bad(price) || undefined} aria-describedby={bad(price) ? errId : undefined}
           onChange={(e) => { setPrice(e.target.value); commit(e.target.value, grams) }} />
       </label>
       {packed && (
         <label>
-          <span className="hint">г в пачке</span>
-          <input inputMode="decimal" autoComplete="off" aria-label={`${name}, граммов в пачке`} value={grams} aria-invalid={bad(grams) || undefined} aria-describedby={bad(grams) ? errId : undefined}
+          <span className="hint">{t('г в пачке')}</span>
+          <input inputMode="decimal" autoComplete="off" aria-label={`${name}, ${t('граммов в пачке')}`} value={grams} aria-invalid={bad(grams) || undefined} aria-describedby={bad(grams) ? errId : undefined}
             onChange={(e) => { setGrams(e.target.value); commit(price, e.target.value) }} />
         </label>
       )}
-      {wrong && <p className="warn" id={errId}>Введите число больше нуля</p>}
+      {wrong && <p className="warn" id={errId}>{t('Введите число больше нуля')}</p>}
       {own && (
         <button type="button" onClick={() => {
           onChange(null)
           setPrice(round(packed ? base.pack!.price : base.perKg)); setGrams(String(Math.round(packed ? base.pack!.grams : 1000)))
-        }}>Вернуть {num(Math.round(packed ? base.pack!.price : base.perKg))} ₽</button>
+        }}>{t('Вернуть {n} ₽', { n: num(Math.round(packed ? base.pack!.price : base.perKg)) })}</button>
       )}
     </li>
   )
@@ -64,13 +65,13 @@ export function PricesScreen({ overrides, onChange }: Props) {
   return (
     <>
       <header>
-        <div className="top"><BackLink href="#shopping">Назад к покупкам</BackLink></div>
-        <h1 tabIndex={-1}>Цены и пачки</h1>
-        <p className="sub">Исправьте цену или вес пачки, меню и чек пересчитаются. Новое меню подберётся уже по вашим ценам.</p>
+        <div className="top"><BackLink href="#shopping">{t('Назад к покупкам')}</BackLink></div>
+        <h1 tabIndex={-1}>{t('Цены и пачки')}</h1>
+        <p className="sub">{t('Исправьте цену или вес пачки, меню и чек пересчитаются. Новое меню подберётся уже по вашим ценам.')}</p>
         {count > 0 && (
           <button type="button" className="textbtn" onClick={() => {
-            if (confirm('Вернуть все цены к исходным?')) { onChange({}); setRound((n) => n + 1) }
-          }}>Вернуть все цены ({count})</button>
+            if (confirm(t('Вернуть все цены к исходным?'))) { onChange({}); setRound((n) => n + 1) }
+          }}>{t('Вернуть все цены ({n})', { n: count })}</button>
         )}
       </header>
       <section>
@@ -85,7 +86,7 @@ export function PricesScreen({ overrides, onChange }: Props) {
               }} />
           ))}
         </ul>
-        <p className="note hint">Цены продуктов, которые вы добавили сами, меняются на экране <a href="#recipes">«Свои рецепты»</a>.</p>
+        <p className="note hint">{t('Цены продуктов, которые вы добавили сами, меняются на экране')} <a href="#recipes">{t('«Свои рецепты»')}</a>.</p>
       </section>
     </>
   )

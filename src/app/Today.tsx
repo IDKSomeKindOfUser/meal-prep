@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { Dices } from 'lucide-react'
 import type { Report } from '../planner'
 import { blocks } from '../planner/schedule'
@@ -39,12 +40,12 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
   return (
     <>
       <header>
-        <h1 tabIndex={-1}>{date === today ? `Сегодня, ${weekday(date)}` : `${capital(weekday(date))}, ${dayMonth(date)}`}</h1>
-        <p className="sub">{num(menu.kcal)} ккал, белка {num(menu.protein)} г{day === block.cookDay && ', готовим в этот день'}</p>
-        {place.state === 'before' && <p className="note">Меню начинается {dayMonth(start)}, через {daysCount(daysBetween(today, start))}.</p>}
-        {place.state === 'ended' && <p className="note">Это меню закончилось {dayMonth(addDays(start, report.days.length - 1))}. Соберите новое, оно начнётся с сегодняшнего дня.</p>}
+        <h1 tabIndex={-1}>{date === today ? `${t('Сегодня')}, ${weekday(date)}` : `${capital(weekday(date))}, ${dayMonth(date)}`}</h1>
+        <p className="sub">{t('{kcal} ккал, белка {protein} г', { kcal: num(menu.kcal), protein: num(menu.protein) })}{day === block.cookDay && t(', готовим в этот день')}</p>
+        {place.state === 'before' && <p className="note">{t('Меню начинается {date}, через {days}.', { date: dayMonth(start), days: daysCount(daysBetween(today, start)) })}</p>}
+        {place.state === 'ended' && <p className="note">{t('Это меню закончилось {date}. Соберите новое, оно начнётся с сегодняшнего дня.', { date: dayMonth(addDays(start, report.days.length - 1)) })}</p>}
         <WeekTabs weeks={settings.weeks} week={week} onChange={(w) => onDay(w * 7 + (day % 7))} />
-        <div className="days" role="group" aria-label="День">
+        <div className="days" role="group" aria-label={t('День')}>
           {Array.from({ length: 7 }, (_, i) => {
             const d = week * 7 + i
             const iso = addDays(start, d)
@@ -57,7 +58,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
           })}
         </div>
       </header>
-      <ul className={cascade ? 'meals cascade' : 'meals'} aria-label="Блюда дня">
+      <ul className={cascade ? 'meals cascade' : 'meals'} aria-label={t('Блюда дня')}>
         {SHOWN_SLOTS.map((slot) => [slot, ALL_SLOTS.indexOf(slot)] as const).filter(([, i]) => menu.dishes[i]).map(([slot, i]) => (
           <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))} />
         ))}
@@ -65,12 +66,12 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
       <section className="rebuild">
         <button type="button" className="shuffle reroll" onClick={onShuffle} disabled={busy} aria-busy={busy}>
           <Dices aria-hidden="true" />
-          <span><b>{busy ? 'Собираем меню…' : 'Собрать меню заново'}</b><small>Пара вопросов о том, что не понравилось. Прошлое меню можно будет вернуть.</small></span>
+          <span><b>{busy ? t('Собираем меню…') : t('Собрать меню заново')}</b><small>{t('Пара вопросов о том, что не понравилось. Прошлое меню можно будет вернуть.')}</small></span>
         </button>
       </section>
       <section className="week-note">
         {report.shortage > 0 && (
-          <p className="warn">Не хватает {money(report.shortage)} до бюджета {money(settings.budget!)}.{!plan.edited && ' Это самое дешёвое найденное меню.'}</p>
+          <p className="warn">{t('Не хватает {sum} до бюджета {budget}.', { sum: money(report.shortage), budget: money(settings.budget!) })}{!plan.edited && ` ${t('Это самое дешёвое найденное меню.')}`}</p>
         )}
         <Warnings report={report} edited={plan.edited ?? false} />
       </section>

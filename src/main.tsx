@@ -4,7 +4,12 @@ import './styles/tokens.css'
 import './styles/app.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from './App'
+import { lang, loadWords } from './app/i18n'
+
+document.documentElement.lang = lang
+await loadWords()
+// Some modules take their texts while loading, so the app comes after the dictionary.
+const { App } = await import('./App')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { BackLink } from './parts'
 import { useMemo, type MouseEvent } from 'react'
 import { alternatives, type Alternative, type Report } from '../planner'
@@ -29,8 +30,8 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
   const { total } = report.shopping
   const usedIn = (id: string) => {
     const same = ALL_SLOTS.find((s) => s !== slot && menu[index]![s] === id)
-    if (same) return `Уже есть в эти дни: ${SLOT[same].toLowerCase()}`
-    return menu.some((row) => ALL_SLOTS.some((s) => row[s] === id)) ? 'Уже есть в меню' : null
+    if (same) return t('Уже есть в эти дни: {slot}', { slot: SLOT[same].toLowerCase() })
+    return menu.some((row) => ALL_SLOTS.some((s) => row[s] === id)) ? t('Уже есть в меню') : null
   }
   const wished = options.filter((o) => o.wished)
   const rest = options.filter((o) => !o.wished)
@@ -43,18 +44,18 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
           <li key={recipe.id} className={match ? 'wished' : undefined}>
             <span className="thumb"><DishPicture recipe={recipe} /></span>
             <div>
-              {match && <p className="wishtag">По вашим пожеланиям</p>}
-              <h2>{recipe.name}</h2>
+              {match && <p className="wishtag">{t('По вашим пожеланиям')}</p>}
+              <h2>{t(recipe.name)}</h2>
               <p className="facts">
-                <span className={goalTone(day.kcal, kcal, settings.kcal)}>{num(kcal)} ккал <b>{signed(kcal - day.kcal)}</b></span>
-                <span className={proteinTone(day.protein, protein, settings.protein)}>белок {num(protein)} г <b>{signed(protein - day.protein)}</b></span>
-                <span className={costChange < 0 ? 'up' : costChange > 0 ? 'down' : ''}>чек за {settings.weeks === 1 ? 'неделю' : '4 недели'} <b>{signed(Math.ceil(total + costChange) - Math.ceil(total))} ₽</b></span>
-                <span>{recipe.minutes} мин</span>
+                <span className={goalTone(day.kcal, kcal, settings.kcal)}>{t('{n} ккал', { n: num(kcal) })} <b>{signed(kcal - day.kcal)}</b></span>
+                <span className={proteinTone(day.protein, protein, settings.protein)}>{t('белок {n} г', { n: num(protein) })} <b>{signed(protein - day.protein)}</b></span>
+                <span className={costChange < 0 ? 'up' : costChange > 0 ? 'down' : ''}>{settings.weeks === 1 ? t('чек за неделю') : t('чек за 4 недели')} <b>{signed(Math.ceil(total + costChange) - Math.ceil(total))} ₽</b></span>
+                <span>{t('{n} мин', { n: recipe.minutes })}</span>
               </p>
               {used && <p className="used">{used}</p>}
-              {over > 0 && <p className="warn">Выше бюджета на {money(over)}</p>}
+              {over > 0 && <p className="warn">{t('Выше бюджета на {sum}', { sum: money(over) })}</p>}
             </div>
-            <button type="button" disabled={busy} aria-label={`Выбрать: ${recipe.name}`} onClick={() => onChoose(recipe.id)}>Выбрать</button>
+            <button type="button" disabled={busy} aria-label={t('Выбрать: {name}', { name: t(recipe.name) })} onClick={() => onChoose(recipe.id)}>{t('Выбрать')}</button>
           </li>
         )
       })}
@@ -62,23 +63,23 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
   )
   return (
     <>
-      <div className="top"><BackLink href={dishHash(index, slot)} onClick={onBack}>Назад к рецепту</BackLink></div>
+      <div className="top"><BackLink href={dishHash(index, slot)} onClick={onBack}>{t('Назад к рецепту')}</BackLink></div>
       <header>
-        <h1 tabIndex={-1}>Чем заменить</h1>
-        <p className="sub">Сейчас: {now.name}. {SLOT[slot]}, {blockDays(plan.start, block)}.</p>
+        <h1 tabIndex={-1}>{t('Чем заменить')}</h1>
+        <p className="sub">{t('Сейчас: {name}. {slot}, {days}.', { name: t(now.name), slot: SLOT[slot], days: blockDays(plan.start, block) })}</p>
         <p className="sub">
-          {block.days > 1 && 'Блюдо сменится на все эти дни. '}
-          Сначала те, с которыми день ближе к норме: {num(settings.kcal)} ккал и {num(settings.protein)} г белка.
+          {block.days > 1 && t('Блюдо сменится на все эти дни. ')}
+          {t('Сначала те, с которыми день ближе к норме: {kcal} ккал и {protein} г белка.', { kcal: num(settings.kcal), protein: num(settings.protein) })}
         </p>
       </header>
-      {options.length === 0 && <section><p>Других блюд под ваши ограничения нет. Ослабьте их в настройках и соберите меню заново.</p></section>}
+      {options.length === 0 && <section><p>{t('Других блюд под ваши ограничения нет. Ослабьте их в настройках и соберите меню заново.')}</p></section>}
       {wished.length > 0 && (
         <div className="options-head">
-          <button type="button" className="textbtn" disabled={busy} onClick={() => onResetWishes(block.cookDay)}>Сбросить пожелания</button>
+          <button type="button" className="textbtn" disabled={busy} onClick={() => onResetWishes(block.cookDay)}>{t('Сбросить пожелания')}</button>
         </div>
       )}
       {wished.length > 0 && list(wished)}
-      {wished.length > 0 && rest.length > 0 && <p className="options-rest">Остальные блюда</p>}
+      {wished.length > 0 && rest.length > 0 && <p className="options-rest">{t('Остальные блюда')}</p>}
       {rest.length > 0 && list(rest)}
     </>
   )

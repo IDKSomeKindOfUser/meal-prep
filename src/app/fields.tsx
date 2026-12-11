@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { ChevronDown } from 'lucide-react'
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import type { Ingredient } from '../data/types'
@@ -32,7 +33,7 @@ function ClearAll({ onClick }: { onClick: () => void }) {
     <button type="button" className="textbtn clear" onClick={(e) => {
       e.currentTarget.parentElement?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true })
       onClick()
-    }}>Снять все</button>
+    }}>{t('Снять все')}</button>
   )
 }
 
@@ -94,8 +95,8 @@ export function ProductChecks({ products, value, onChange }: { products: Ingredi
     <div>
       {value.length > 0 && <ClearAll onClick={() => onChange([])} />}
       {[...new Set(products.map((p) => p.category))].map((category) => (
-        <Checks key={category} legend={category} value={value} onChange={onChange}
-          options={products.filter((p) => p.category === category).map((p) => [p.id, p.name] as const)} />
+        <Checks key={category} legend={t(category)} value={value} onChange={onChange}
+          options={products.filter((p) => p.category === category).map((p) => [p.id, t(p.name)] as const)} />
       ))}
     </div>
   )

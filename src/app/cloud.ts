@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SavedState } from './storage'
@@ -34,7 +35,7 @@ export interface Cloud {
   syncNow: () => void
 }
 
-const NO_CONNECTION = 'Облако не отвечает. Проверьте сеть и попробуйте ещё раз.'
+const NO_CONNECTION = t('Облако не отвечает. Проверьте сеть и попробуйте ещё раз.')
 /** After the last edit. */
 const DELAY = 1500
 const POLL = 60_000
@@ -125,11 +126,11 @@ export function useCloud(state: SavedState, setState: (change: (s: SavedState) =
       try {
         const { error } = await (await getClient()).auth.signInWithPassword({ email, password })
         if (!error) return null
-        if (error.code === 'invalid_credentials') return 'Почта или пароль не подходят.'
-        if (error.code === 'email_not_confirmed') return 'Почта не подтверждена. Откройте письмо со ссылкой и подтвердите её.'
-        if (error.status === 429) return 'Слишком много попыток. Подождите несколько минут.'
+        if (error.code === 'invalid_credentials') return t('Почта или пароль не подходят.')
+        if (error.code === 'email_not_confirmed') return t('Почта не подтверждена. Откройте письмо со ссылкой и подтвердите её.')
+        if (error.status === 429) return t('Слишком много попыток. Подождите несколько минут.')
         // The cloud answered, so the network is fine.
-        return error.status && error.status < 500 ? 'Войти не получилось. Если ошибка повторяется, напишите владельцу сайта.' : NO_CONNECTION
+        return error.status && error.status < 500 ? t('Войти не получилось. Если ошибка повторяется, напишите владельцу сайта.') : NO_CONNECTION
       } catch {
         return NO_CONNECTION
       }
@@ -137,7 +138,7 @@ export function useCloud(state: SavedState, setState: (change: (s: SavedState) =
     async signOut() {
       try {
         const { error } = await (await getClient()).auth.signOut({ scope: 'local' })
-        return error ? 'Выйти не получилось. Проверьте сеть и попробуйте ещё раз.' : null
+        return error ? t('Выйти не получилось. Проверьте сеть и попробуйте ещё раз.') : null
       } catch {
         return NO_CONNECTION
       }

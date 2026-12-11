@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { CSSProperties } from 'react'
 import { addDays, weekday, weekdayShort } from './dates'
 import { num } from './labels'
@@ -17,14 +18,14 @@ export function DayChart({ start, days, firstDay, goal, day, onDay }: Props) {
   const top = Math.max(goal * 1.15, ...days)
   return (
     <div className="daychart" style={{ '--goal': goal / top } as CSSProperties}>
-      <ol aria-label="Калории по дням недели">
+      <ol aria-label={t('Калории по дням недели')}>
         {days.map((kcal, i) => {
           const d = firstDay + i
           const iso = addDays(start, d)
           return (
             <li key={d}>
               <button type="button" aria-pressed={d === day} onClick={() => onDay(d)}
-                aria-label={`${weekday(iso)}: ${num(kcal)} ккал`} data-tip={`${num(kcal)} ккал`}>
+                aria-label={`${weekday(iso)}: ${t('{n} ккал', { n: num(kcal) })}`} data-tip={t('{n} ккал', { n: num(kcal) })}>
                 <i style={{ blockSize: `${(kcal / top) * 100}%` }} />
                 <span aria-hidden="true">{weekdayShort(iso)}</span>
               </button>
@@ -32,7 +33,7 @@ export function DayChart({ start, days, firstDay, goal, day, onDay }: Props) {
           )
         })}
       </ol>
-      <p className="hint">Пунктир — норма {num(goal)} ккал.</p>
+      <p className="hint">{t('Пунктир — норма {n} ккал.', { n: num(goal) })}</p>
     </div>
   )
 }

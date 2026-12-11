@@ -1,3 +1,4 @@
+import { LANG_NAMES, LANGS, lang, saveLang, t } from './i18n'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ModelSettings } from '../ai/ModelSettings'
@@ -48,6 +49,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const [start, setStart] = useState(suggested)
   const [submitted, setSubmitted] = useState(false)
   const [theme, setTheme] = useState<Theme>(currentTheme)
+  const [langStuck, setLangStuck] = useState(false)
   const { currency, rates } = useCurrency()
   const [tab, setTab] = useState<'form' | 'site'>('form')
   const [step, setStep] = useState(0)
@@ -67,8 +69,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const shows = (s: Step) => !wizard || s === current
   const allErrors: Errors = read.ok ? {} : read.errors
   const errors: Errors = submitted ? (wizard ? stepErrors(allErrors, current) : allErrors) : {}
-  const startError = submitted && shows('cook') && !isIsoDate(start) ? 'Укажите дату первого дня.' : undefined
-  const count = (s: Step) => wizard ? `Шаг ${STEPS.indexOf(s) + 1} из ${STEPS.length}` : undefined
+  const startError = submitted && shows('cook') && !isIsoDate(start) ? t('Укажите дату первого дня.') : undefined
+  const count = (s: Step) => wizard ? t('Шаг {n} из {all}', { n: STEPS.indexOf(s) + 1, all: STEPS.length }) : undefined
   const focusInvalid = () => requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus())
   const bad = (s: Step) => Object.keys(stepErrors(allErrors, s)).length > 0 || (s === 'cook' && !isIsoDate(start))
   const go = (to: number) => { stepped.current = true; setSubmitted(false); transition(() => setStep(to)) }
@@ -82,10 +84,10 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   return (
     <>
       <header>
-        <h1 tabIndex={-1}>Настройки</h1>
-        <div className="tabs two" role="group" aria-label="Раздел">
-          <button type="button" aria-pressed={tab === 'form'} onClick={() => swap(() => setTab('form'))}>Анкета</button>
-          <button type="button" aria-pressed={tab === 'site'} onClick={() => swap(() => setTab('site'))}>Рецепты и сайт</button>
+        <h1 tabIndex={-1}>{t('Настройки')}</h1>
+        <div className="tabs two" role="group" aria-label={t('Раздел')}>
+          <button type="button" aria-pressed={tab === 'form'} onClick={() => swap(() => setTab('form'))}>{t('Анкета')}</button>
+          <button type="button" aria-pressed={tab === 'site'} onClick={() => swap(() => setTab('site'))}>{t('Рецепты и сайт')}</button>
         </div>
       </header>
       {tab === 'form' ? <form ref={formRef} className="settings" noValidate onSubmit={(e) => {
@@ -99,109 +101,112 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         // The messages appear after the next render.
         else focusInvalid()
       }}>
-        {shows('norm') && <Group title="Норма" count={count('norm')}>
-          <Choice name="normBy" legend="Откуда взять калории" value={form.normBy} onChange={set('normBy')}
-            options={[['profile', 'Посчитать по анкете'], ['manual', 'Ввести самому']]} />
+        {shows('norm') && <Group title={t('Норма')} count={count('norm')}>
+          <Choice name="normBy" legend={t('Откуда взять калории')} value={form.normBy} onChange={set('normBy')}
+            options={[['profile', t('Посчитать по анкете')], ['manual', t('Ввести самому')]]} />
           {form.normBy === 'profile' ? (
             <>
-              <Choice name="sex" legend="Пол" value={form.sex} onChange={set('sex')} error={errors.sex}
-                options={[['female', 'Женский'], ['male', 'Мужской']]} />
+              <Choice name="sex" legend={t('Пол')} value={form.sex} onChange={set('sex')} error={errors.sex}
+                options={[['female', t('Женский')], ['male', t('Мужской')]]} />
               <div className="fields three">
-                <Field label="Возраст" unit="лет" {...typed('age')} />
-                <Field label="Рост" unit="см" {...typed('height')} />
-                <Field label="Вес" unit="кг" {...typed('weight')} />
+                <Field label={t('Возраст')} unit={t('лет')} {...typed('age')} />
+                <Field label={t('Рост')} unit={t('см')} {...typed('height')} />
+                <Field label={t('Вес')} unit={t('кг')} {...typed('weight')} />
               </div>
               <div className="field">
-                <label htmlFor="activity">Активность</label>
+                <label htmlFor="activity">{t('Активность')}</label>
                 <select id="activity" value={form.activity} onChange={(e) => set('activity')(e.target.value as Form['activity'])}>
                   {options(ACTIVITY).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
                 </select>
               </div>
-              <Choice name="goal" legend="Цель" value={form.goal} onChange={set('goal')} options={options(GOAL)} />
+              <Choice name="goal" legend={t('Цель')} value={form.goal} onChange={set('goal')} options={options(GOAL)} />
             </>
           ) : (
             <div className="fields">
-              <Field label="Калории" unit="ккал в день" {...typed('kcal')} />
-              <Field label="Белок" unit="г в день" {...typed('protein')} />
+              <Field label={t('Калории')} unit={t('ккал в день')} {...typed('kcal')} />
+              <Field label={t('Белок')} unit={t('г в день')} {...typed('protein')} />
             </div>
           )}
           <p className="result" aria-live="polite">
-            {goal ? <><b>{num(goal.kcal)} ккал</b> и <b>{num(goal.protein)} г белка</b> в день</> : 'Заполните поля, и здесь появится норма.'}
+            {goal ? <><b>{t('{n} ккал', { n: num(goal.kcal) })}</b> {t('и')} <b>{t('{n} г белка', { n: num(goal.protein) })}</b> {t('в день')}</> : t('Заполните поля, и здесь появится норма.')}
           </p>
-          {form.normBy === 'profile' && <p className="hint">С 60 лет и при малой подвижности меню чаще предлагает лёгкие блюда.</p>}
-          <p className="hint">Расчёт справочный и не заменяет совет врача.</p>
+          {form.normBy === 'profile' && <p className="hint">{t('С 60 лет и при малой подвижности меню чаще предлагает лёгкие блюда.')}</p>}
+          <p className="hint">{t('Расчёт справочный и не заменяет совет врача.')}</p>
         </Group>}
 
-        {shows('limits') && <Group title="Что нельзя" count={count('limits')}>
-          <Choice name="diet" legend="Питание" value={form.diet} onChange={set('diet')} options={options(DIET)}
-            hint={form.diet === 'any' ? undefined : form.diet === 'vegan' ? 'Без мяса, рыбы, молочного, яиц и мёда.' : 'Без мяса, рыбы и морепродуктов.'} />
-          <Checks legend="Аллергены" clearable value={form.allergens} onChange={set('allergens')}
+        {shows('limits') && <Group title={t('Что нельзя')} count={count('limits')}>
+          <Choice name="diet" legend={t('Питание')} value={form.diet} onChange={set('diet')} options={options(DIET)}
+            hint={form.diet === 'any' ? undefined : form.diet === 'vegan' ? t('Без мяса, рыбы, молочного, яиц и мёда.') : t('Без мяса, рыбы и морепродуктов.')} />
+          <Checks legend={t('Аллергены')} clearable value={form.allergens} onChange={set('allergens')}
             options={ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)}
-            hint="Убираем и блюда, где аллерген только возможен. Составы взяты обычные, поэтому этикетку на пачке всё равно проверяйте." />
-          <Choice name="lactose" legend="Лактоза" value={form.lactose} onChange={set('lactose')} options={options(LACTOSE)}
-            hint="Это про непереносимость лактозы. Аллергия на молоко отмечается выше." />
-          <Choice name="spicy" legend="Острое" value={form.spicy ? 'yes' : 'no'} onChange={(v) => set('spicy')(v === 'yes')}
-            options={[['yes', 'Можно'], ['no', 'Нельзя']]} />
-          <Disclose id="exclude-list" title={`Не хочу эти продукты${form.excluded.length > 0 ? `: ${form.excluded.length}` : ''}`}>
+            hint={t('Убираем и блюда, где аллерген только возможен. Составы взяты обычные, поэтому этикетку на пачке всё равно проверяйте.')} />
+          <Choice name="lactose" legend={t('Лактоза')} value={form.lactose} onChange={set('lactose')} options={options(LACTOSE)}
+            hint={t('Это про непереносимость лактозы. Аллергия на молоко отмечается выше.')} />
+          <Choice name="spicy" legend={t('Острое')} value={form.spicy ? 'yes' : 'no'} onChange={(v) => set('spicy')(v === 'yes')}
+            options={[['yes', t('Можно')], ['no', t('Нельзя')]]} />
+          <Disclose id="exclude-list" title={`${t('Не хочу эти продукты')}${form.excluded.length > 0 ? `: ${form.excluded.length}` : ''}`}>
             <ProductChecks products={products} value={form.excluded} onChange={set('excluded')} />
           </Disclose>
         </Group>}
 
-        {shows('cook') && <Group title="Готовка" count={count('cook')}>
-          <Choice name="weeks" legend="На сколько" value={form.weeks} onChange={set('weeks')} options={[[1, 'Неделя'], [4, '4 недели']]} />
-          <Field label="Первый день" type="date" value={start} error={startError} hint={!startError && isIsoDate(start) ? `${weekday(start)}, ${dayMonth(start)}` : undefined} onChange={(e) => setStart(e.target.value)} />
+        {shows('cook') && <Group title={t('Готовка')} count={count('cook')}>
+          <Choice name="weeks" legend={t('На сколько')} value={form.weeks} onChange={set('weeks')} options={[[1, t('Неделя')], [4, t('4 недели')]]} />
+          <Field label={t('Первый день')} type="date" value={start} error={startError} hint={!startError && isIsoDate(start) ? `${weekday(start)}, ${dayMonth(start)}` : undefined} onChange={(e) => setStart(e.target.value)} />
           {menuStart && <div className="shift">
-            <p>Текущее меню идёт с {dayMonth(menuStart)}. Не успели доесть — сдвиньте его, блюда останутся прежними.</p>
-            <button type="button" className="textbtn" onClick={() => { onShift(-1); setStart(addDays(menuStart, -1)) }}>На день раньше</button>
-            <button type="button" className="textbtn" onClick={() => { onShift(1); setStart(addDays(menuStart, 1)) }}>На день позже</button>
+            <p>{t('Текущее меню идёт с {date}. Не успели доесть — сдвиньте его, блюда останутся прежними.', { date: dayMonth(menuStart) })}</p>
+            <button type="button" className="textbtn" onClick={() => { onShift(-1); setStart(addDays(menuStart, -1)) }}>{t('На день раньше')}</button>
+            <button type="button" className="textbtn" onClick={() => { onShift(1); setStart(addDays(menuStart, 1)) }}>{t('На день позже')}</button>
           </div>}
-          <Choice name="people" legend="На сколько человек" value={form.people} onChange={set('people')}
-            options={PEOPLE.map((n) => [n, String(n)] as const)} hint="Порции у всех одинаковые, по вашей норме. Покупки и бюджет на всех." />
-          <Choice name="cookTimes" legend="Готовить в неделю" value={form.cookTimes} onChange={set('cookTimes')}
+          <Choice name="people" legend={t('На сколько человек')} value={form.people} onChange={set('people')}
+            options={PEOPLE.map((n) => [n, String(n)] as const)} hint={t('Порции у всех одинаковые, по вашей норме. Покупки и бюджет на всех.')} />
+          <Choice name="cookTimes" legend={t('Готовить в неделю')} value={form.cookTimes} onChange={set('cookTimes')}
             options={([1, 2, 3, 7] as const).map((n) => [n, COOK[n]] as const)} />
-          <Checks legend="Техника" value={form.tools} onChange={set('tools')}
-            options={TOOLS.map((t) => [t, t[0]!.toUpperCase() + t.slice(1)] as const)} />
-          <Choice name="maxMinutes" legend="Время на одно блюдо" value={form.maxMinutes || 'any'}
+          <Checks legend={t('Техника')} value={form.tools} onChange={set('tools')}
+            options={TOOLS.map((tool) => [tool, t(tool).charAt(0).toUpperCase() + t(tool).slice(1)] as const)} />
+          <Choice name="maxMinutes" legend={t('Время на одно блюдо')} value={form.maxMinutes || 'any'}
             onChange={(v) => set('maxMinutes')(v === 'any' ? '' : v)}
-            options={[['any', 'Любое'], ['30', 'до 30 минут'], ['45', 'до 45'], ['60', 'до 60']]}
-            hint="Пожелание: если выбора мало, блюдо может готовиться дольше." />
+            options={[['any', t('Любое')], ['30', t('до 30 минут')], ['45', t('до 45')], ['60', t('до 60')]]}
+            hint={t('Пожелание: если выбора мало, блюдо может готовиться дольше.')} />
         </Group>}
 
-        {shows('money') && <Group title="Деньги" count={count('money')}>
-          <Field label="Бюджет на весь срок" unit="₽" {...typed('budget')}
-            hint={`${currency !== 'RUB' && rates && read.ok && read.settings.budget !== null ? `Это ${money(read.settings.budget)}. ` : ''}Считаем целыми пачками и с нуля, без учёта запасов дома. Пустое поле: без предела.`} />
+        {shows('money') && <Group title={t('Деньги')} count={count('money')}>
+          <Field label={t('Бюджет на весь срок')} unit="₽" {...typed('budget')}
+            hint={`${currency !== 'RUB' && rates && read.ok && read.settings.budget !== null ? `${t('Это {sum}.', { sum: money(read.settings.budget) })} ` : ''}${t('Считаем целыми пачками и с нуля, без учёта запасов дома. Пустое поле: без предела.')}`} />
         </Group>}
 
         <div className="build">
           {missing.length > 0 && (
             <div className="missing" ref={missingRef} tabIndex={-1} role="alert">
-              <b>Меню не собралось: подходящих блюд нет.</b>
+              <b>{t('Меню не собралось: подходящих блюд нет.')}</b>
               <ul>{missingLines(missing).map((line) => <li key={line}>{line}</li>)}</ul>
             </div>
           )}
-          {submitted && Object.keys(errors).length + (startError ? 1 : 0) > 0 && <p className="warn" role="alert">Исправьте отмеченные поля.</p>}
-          {changed && <p className="hint">Настройки изменены, меню пока прежнее.</p>}
+          {submitted && Object.keys(errors).length + (startError ? 1 : 0) > 0 && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
+          {changed && <p className="hint">{t('Настройки изменены, меню пока прежнее.')}</p>}
           <div className="actions">
-            {wizard && step > 0 && <button type="button" className="back" onClick={() => go(step - 1)}><ArrowLeft aria-hidden="true" />Назад</button>}
-            <button type="submit" className="go" disabled={busy}>{!last ? 'Дальше' : busy ? 'Собираем…' : 'Собрать меню'}</button>
+            {wizard && step > 0 && <button type="button" className="back" onClick={() => go(step - 1)}><ArrowLeft aria-hidden="true" />{t('Назад')}</button>}
+            <button type="submit" className="go" disabled={busy}>{!last ? t('Дальше') : busy ? t('Собираем…') : t('Собрать меню')}</button>
           </div>
         </div>
       </form> : <div className="settings">
-        <Group title="Свои рецепты">
-          <p>{own.recipes.length > 0 ? `Добавлено: ${own.recipes.length}.` : 'Добавьте свои блюда, и они попадут в подбор.'}</p>
-          <a className="back" href="#recipes">Открыть свои рецепты<ChevronRight aria-hidden="true" /></a>
+        <Group title={t('Свои рецепты')}>
+          <p>{own.recipes.length > 0 ? t('Добавлено: {n}.', { n: own.recipes.length }) : t('Добавьте свои блюда, и они попадут в подбор.')}</p>
+          <a className="back" href="#recipes">{t('Открыть свои рецепты')}<ChevronRight aria-hidden="true" /></a>
         </Group>
-        {cloudReady && <Group title="Облако"><AccountForm cloud={cloud} unsent={unsent} /></Group>}
-        <Group title="Нейросеть"><ModelSettings /></Group>
-        <Group title="Вид">
-          <Choice name="theme" legend="Тема" value={theme} onChange={(t) => { setTheme(t); applyTheme(t) }}
-            options={[['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']]} />
-          <Choice name="currency" legend="Валюта" value={currency} onChange={setCurrency}
+        {cloudReady && <Group title={t('Облако')}><AccountForm cloud={cloud} unsent={unsent} /></Group>}
+        <Group title={t('Нейросеть')}><ModelSettings /></Group>
+        <Group title={t('Вид')}>
+          <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => { setTheme(next); applyTheme(next) }}
+            options={[['system', t('Как в системе')], ['light', t('Светлая')], ['dark', t('Тёмная')]]} />
+          <Choice name="lang" legend={t('Язык')} value={lang} options={LANGS.map((l) => [l, LANG_NAMES[l]] as const)}
+            onChange={(next) => { if (saveLang(next)) location.reload(); else setLangStuck(true) }}
+            error={langStuck ? t('Браузер не даёт сохранять данные, поэтому язык остался прежним.') : undefined} />
+          <Choice name="currency" legend={t('Валюта')} value={currency} onChange={setCurrency}
             options={CURRENCIES.map((c) => [c, SIGN[c]] as const)}
             hint={currency === 'RUB' ? undefined
-              : rates ? `По курсу ЦБ на ${dayMonth(rates.date)}. Бюджет и свои цены вводятся в рублях.`
-                : 'Курс пока не загрузился, поэтому суммы в рублях. Он появится, когда будет сеть.'} />
-          <p className="hint">Фото блюд: <a href="#credits">источники</a></p>
+              : rates ? t('По курсу ЦБ на {date}. Бюджет и свои цены вводятся в рублях.', { date: dayMonth(rates.date) })
+                : t('Курс пока не загрузился, поэтому суммы в рублях. Он появится, когда будет сеть.')} />
+          <p className="hint">{t('Фото блюд:')} <a href="#credits">{t('источники')}</a></p>
         </Group>
       </div>}
     </>

@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { recipes } from '../data'
 import { SHOWN_SLOTS } from '../planner/types'
 import { DishPicture } from './DishPicture'
@@ -17,16 +18,16 @@ export function Welcome() {
   return (
     <>
       <header>
-        <h1 tabIndex={-1}>Что есть на этой неделе</h1>
-        <p className="sub">Укажите норму, ограничения и бюджет. Меню соберётся из блюд, которые можно приготовить заранее.</p>
-        <a className="go" href="#settings">Заполнить настройки</a>
-        <p className="sub">Пример дня:</p>
+        <h1 tabIndex={-1}>{t('Что есть на этой неделе')}</h1>
+        <p className="sub">{t('Укажите норму, ограничения и бюджет. Меню соберётся из блюд, которые можно приготовить заранее.')}</p>
+        <a className="go" href="#settings">{t('Заполнить настройки')}</a>
+        <p className="sub">{t('Пример дня:')}</p>
       </header>
-      <ul className="meals" aria-label="Пример дня">
+      <ul className="meals" aria-label={t('Пример дня')}>
         {SHOWN_SLOTS.filter(isBase).map((slot) => (
           <li key={slot} className={`dish${slot === 'lunch' ? ' big' : ''}`} data-slot={slot}>
             <div>
-              <h2>{EXAMPLE[slot].name}</h2>
+              <h2>{t(EXAMPLE[slot].name)}</h2>
               <p>{SLOT[slot]}</p>
             </div>
             <DishPicture recipe={EXAMPLE[slot]} />

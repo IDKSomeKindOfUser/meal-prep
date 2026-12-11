@@ -4,6 +4,7 @@ import { violations, type Limit } from '../planner/constraints'
 import { kindsOf, meatsOf } from '../planner/prefer'
 import type { Catalog, Settings } from '../planner/types'
 import { find, plain } from './fromText'
+import { t } from './i18n'
 import type { Context, Heard } from './assistant'
 import { ALLERGEN, DIET, KIND, MEAT } from './labels'
 import { banFor, likeFor, type Swap, type Wish } from './wishes'
@@ -13,27 +14,30 @@ interface Reason { limit: Limit; what: string }
 
 /** Where the settings screen keeps each limit. */
 const PLACE: Record<Limit, [section: string, item: string]> = {
-  diet: ['Что нельзя', 'Питание'], allergens: ['Что нельзя', 'Аллергены'], lactose: ['Что нельзя', 'Лактоза'], spicy: ['Что нельзя', 'Острое'],
-  excluded: ['Что нельзя', 'Не хочу эти продукты'], tools: ['Готовка', 'Техника'],
+  diet: [t('Что нельзя'), t('Питание')], allergens: [t('Что нельзя'), t('Аллергены')], lactose: [t('Что нельзя'), t('Лактоза')], spicy: [t('Что нельзя'), t('Острое')],
+  excluded: [t('Что нельзя'), t('Не хочу эти продукты')], tools: [t('Готовка'), t('Техника')],
 }
 
 function note(asked: string, reasons: Reason[]): string {
   const many = reasons.length > 1
-  const places = reasons.map(({ limit }) => `в разделе «${PLACE[limit][0]}», пункт «${PLACE[limit][1]}»`).join(' и ')
-  const allergy = reasons.some((r) => r.limit === 'allergens') ? ' Если аллергия есть, запрет не снимайте.' : ''
-  return `${asked.charAt(0).toUpperCase()}${asked.slice(1)} не предложу: ${many ? 'мешают запреты' : 'мешает запрет'} в настройках (${reasons.map((r) => r.what).join('; ')}). Снять ${many ? 'их' : 'его'} можно ${places}.${allergy}`
+  const places = reasons.map(({ limit }) => t('в разделе «{section}», пункт «{item}»', { section: PLACE[limit][0], item: PLACE[limit][1] })).join(t(' и '))
+  const allergy = reasons.some((r) => r.limit === 'allergens') ? t(' Если аллергия есть, запрет не снимайте.') : ''
+  const head = `${asked.charAt(0).toUpperCase()}${asked.slice(1)}`
+  const what = reasons.map((r) => r.what).join('; ')
+  return (many ? t('{asked} не предложу: мешают запреты в настройках ({what}). Снять их можно {places}.', { asked: head, what, places })
+    : t('{asked} не предложу: мешает запрет в настройках ({what}). Снять его можно {places}.', { asked: head, what, places })) + allergy
 }
 
-const dietName = ({ diet = 'any' }: Settings) => `${DIET[diet].toLowerCase()} питание`
+const dietName = ({ diet = 'any' }: Settings) => t('{diet} питание', { diet: DIET[diet].toLowerCase() })
 
 /** What the settings have against a recipe. */
 function against(recipe: Recipe, settings: Settings, { ingredient }: Catalog): Reason[] {
   const { contains, may } = recipeAllergens(recipe, ingredient)
   const what: Record<Limit, () => string> = {
-    allergens: () => `аллергия: ${settings.allergens.filter((a) => contains.includes(a) || may.includes(a)).map((a) => ALLERGEN[a].toLowerCase()).join(', ')}`,
-    excluded: () => `исключено: ${settings.excluded.filter((id) => recipe.ingredients.some((i) => i.id === id)).map((id) => ingredient(id).name.toLowerCase()).join(', ')}`,
-    spicy: () => 'острое', lactose: () => 'лактоза', diet: () => dietName(settings),
-    tools: () => `не отмечено: ${recipe.tools.filter((t) => t !== 'без готовки' && !settings.tools.includes(t)).join(', ')}`,
+    allergens: () => t('аллергия: {list}', { list: settings.allergens.filter((a) => contains.includes(a) || may.includes(a)).map((a) => ALLERGEN[a].toLowerCase()).join(', ') }),
+    excluded: () => t('исключено: {list}', { list: settings.excluded.filter((id) => recipe.ingredients.some((i) => i.id === id)).map((id) => t(ingredient(id).name).toLowerCase()).join(', ') }),
+    spicy: () => t('острое'), lactose: () => t('лактоза'), diet: () => dietName(settings),
+    tools: () => t('не отмечено: {list}', { list: recipe.tools.filter((x) => x !== 'без готовки' && !settings.tools.includes(x)).map((x) => t(x)).join(', ') }),
   }
   return violations(recipe, settings, ingredient).map((limit) => ({ limit, what: what[limit]() }))
 }
@@ -55,10 +59,10 @@ function againstWord(word: string, { plan: { settings }, catalog, products }: Co
   const animal = origins.length > 0 && origins.every((o) => o !== 'plant')
   return [
     ...((settings.diet === 'vegan' && animal) || (settings.diet === 'vegetarian' && meat) ? [{ limit: 'diet' as const, what: dietName(settings) }] : []),
-    ...(allergic.length > 0 ? [{ limit: 'allergens' as const, what: `аллергия: ${allergic.map((a) => ALLERGEN[a].toLowerCase()).join(', ')}` }] : []),
-    ...(ids.length > 0 && ids.every((id) => settings.excluded.includes(id)) ? [{ limit: 'excluded' as const, what: `исключено: ${ids.map((id) => catalog.ingredient(id).name.toLowerCase()).join(', ')}` }] : []),
-    ...(ban?.mild && !settings.spicy ? [{ limit: 'spicy' as const, what: 'острое' }] : []),
-    ...((ban?.noLactose || /^лактоз/.test(word)) && settings.lactose !== 'yes' ? [{ limit: 'lactose' as const, what: 'лактоза' }] : []),
+    ...(allergic.length > 0 ? [{ limit: 'allergens' as const, what: t('аллергия: {list}', { list: allergic.map((a) => ALLERGEN[a].toLowerCase()).join(', ') }) }] : []),
+    ...(ids.length > 0 && ids.every((id) => settings.excluded.includes(id)) ? [{ limit: 'excluded' as const, what: t('исключено: {list}', { list: ids.map((id) => t(catalog.ingredient(id).name).toLowerCase()).join(', ') }) }] : []),
+    ...(ban?.mild && !settings.spicy ? [{ limit: 'spicy' as const, what: t('острое') }] : []),
+    ...((ban?.noLactose || /^лактоз/.test(word)) && settings.lactose !== 'yes' ? [{ limit: 'lactose' as const, what: t('лактоза') }] : []),
   ]
 }
 
@@ -79,13 +83,13 @@ export function barriers({ phrase, reading, dish }: Heard, wish: Wish, swap: Swa
   for (const kind of wish.like.kinds) add(kind, KIND[kind], againstAll(among.filter((r) => kindsOf(r).includes(kind)), settings, catalog))
   if (dish && !swap?.matched) {
     const named = dish.ids.map((id) => catalog.recipes.find((r) => r.id === id)!)
-    if (named.length > 0) add('dish', named.length === 1 || !dish.absent ? `«${named[0]!.name}»` : 'Похожее', againstAll(named, settings, catalog))
+    if (named.length > 0) add('dish', named.length === 1 || !dish.absent ? t('«{name}»', { name: t(named[0]!.name) }) : t('Похожее'), againstAll(named, settings, catalog))
   }
   // «В духовке»: a tool that is asked for is not a food, so it is looked up in the phrase itself.
   for (const word of plain(phrase).split(' ')) {
     const tool = banFor(word)?.tool
     if (tool && !settings.tools.includes(tool) && !wish.tools.includes(tool) && !reading.answer.without.some((w) => banFor(w)?.tool === tool))
-      add(tool, `Блюда, для которых нужна ${tool},`.replace('нужна аэрогриль', 'нужен аэрогриль'), [{ limit: 'tools', what: `не отмечено: ${tool}` }])
+      add(tool, t('Блюда, для которых нужна {tool},', { tool: t(tool) }).replace('нужна аэрогриль', 'нужен аэрогриль'), [{ limit: 'tools', what: t('не отмечено: {list}', { list: t(tool) }) }])
   }
   return { notes: [...found.values()].map(({ asked, reasons }) => note(asked, reasons)), blocked: [...found.keys()] }
 }

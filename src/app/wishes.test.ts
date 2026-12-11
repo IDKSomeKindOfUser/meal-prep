@@ -54,6 +54,7 @@ describe('a wish about the menu', () => {
     expect(read({ like: ['рис'], without: ['техника'] }, 'побольше риса').unknown).toEqual([])
     expect(read({ budget: 200 }).unknown).toEqual(['200 ₽'])
     expect(read({ like: ['рис'] }, 'аллергия на киви, больше риса').unknown).toEqual(['киви'])
+    expect(read({ without: ['сою'] }, 'аллергия на сою').allergens).toEqual(['soy'])
     expect(read({ like: ['рис'] }, 'я аллергик, больше риса').unknown).toEqual(['аллергия'])
   })
   it('never loses an allergy that the model has missed', () => {

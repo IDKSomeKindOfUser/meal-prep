@@ -1,4 +1,5 @@
 import { BackLink } from './parts'
+import { t } from './i18n'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { ingredients, recipeAllergens } from '../data'
@@ -72,8 +73,8 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
   if (id !== 'new' && !exists)
     return (
       <>
-        <div className="top"><BackLink href="#recipes">Назад к своим рецептам</BackLink></div>
-        <header><h1 tabIndex={-1}>Такого рецепта нет</h1></header>
+        <div className="top"><BackLink href="#recipes">{t('Назад к своим рецептам')}</BackLink></div>
+        <header><h1 tabIndex={-1}>{t('Такого рецепта нет')}</h1></header>
       </>
     )
 
@@ -100,8 +101,8 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
 
   return (
     <>
-      <div className="top"><BackLink href="#recipes">Назад к своим рецептам</BackLink></div>
-      <header><h1 tabIndex={-1}>{exists ? 'Изменить рецепт' : 'Новый рецепт'}</h1></header>
+      <div className="top"><BackLink href="#recipes">{t('Назад к своим рецептам')}</BackLink></div>
+      <header><h1 tabIndex={-1}>{exists ? t('Изменить рецепт') : t('Новый рецепт')}</h1></header>
       {id === 'new' && (
         <Suspense>
           <RecipeFromText products={all} changed={changed} onDraft={(filled) => { setDraft(filled); setSubmitted(false) }} />
@@ -114,44 +115,44 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
         else requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus())
       }}>
         <section className="group">
-          <h2>Блюдо</h2>
-          <Field label="Название" {...typed('name')} />
-          <Choice name="type" legend="Когда едим" value={draft.type} error={errors.type} onChange={set('type')} options={options(MEAL)} />
+          <h2>{t('Блюдо')}</h2>
+          <Field label={t('Название')} {...typed('name')} />
+          <Choice name="type" legend={t('Когда едим')} value={draft.type} error={errors.type} onChange={set('type')} options={options(MEAL)} />
         </section>
         <section className="group">
-          <h2>Продукты</h2>
-          <Field label="На сколько порций этот рецепт" {...typed('portions')} />
-          <p className="hint">Вес сырых продуктов на все порции. Соль и обычные специи сюда не входят.</p>
+          <h2>{t('Продукты')}</h2>
+          <Field label={t('На сколько порций этот рецепт')} {...typed('portions')} />
+          <p className="hint">{t('Вес сырых продуктов на все порции. Соль и обычные специи сюда не входят.')}</p>
           <ul className="rows">
             {draft.rows.map((row) => {
               const product = all.find((p) => p.id === row.id)
-              const unit = product ? amountUnit(product).label : 'г'
+              const unit = product ? amountUnit(product).label : t('г')
               const error = errors[`row-${row.key}`]
               const described = [error && `row-${row.key}-error`, row.doubt && `row-${row.key}-doubt`].filter(Boolean).join(' ') || undefined
               return (
                 <li key={row.key}>
-                  <select id={`row-${row.key}`} aria-label="Продукт" value={product ? row.id : ''} aria-invalid={error && !product ? true : undefined}
+                  <select id={`row-${row.key}`} aria-label={t('Продукт')} value={product ? row.id : ''} aria-invalid={error && !product ? true : undefined}
                     aria-describedby={described}
                     onChange={(e) => changeRow(row.key, { id: e.target.value })}>
-                    <option value="">Выберите продукт</option>
+                    <option value="">{t('Выберите продукт')}</option>
                     {own.products.length > 0 && (
-                      <optgroup label={OWN_CATEGORY}>{own.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+                      <optgroup label={t(OWN_CATEGORY)}>{own.products.map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}</optgroup>
                     )}
                     {categories.map((c) => (
-                      <optgroup key={c} label={c}>
-                        {[...ingredients.values()].filter((p) => p.category === c).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      <optgroup key={c} label={t(c)}>
+                        {[...ingredients.values()].filter((p) => p.category === c).map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}
                       </optgroup>
                     ))}
                   </select>
-                  <input id={`amount-${row.key}`} inputMode="decimal" autoComplete="off" aria-label={`Количество, ${unit}`} value={row.amount}
+                  <input id={`amount-${row.key}`} inputMode="decimal" autoComplete="off" aria-label={t('Количество, {unit}', { unit })} value={row.amount}
                     aria-invalid={error && product ? true : undefined} aria-describedby={described}
                     onChange={(e) => changeRow(row.key, { amount: e.target.value })} />
                   <span className="unit" aria-hidden="true">{unit}</span>
-                  <button type="button" className="remove" aria-label={`Убрать: ${product?.name ?? 'пустая строка'}`} onClick={() => {
+                  <button type="button" className="remove" aria-label={t('Убрать: {name}', { name: (product ? t(product.name) : undefined) ?? t('пустая строка') })} onClick={() => {
                     set('rows')(draft.rows.filter((r) => r.key !== row.key))
                     focusLater('add-row')
                   }}><X aria-hidden="true" size={16} strokeWidth={1.5} /></button>
-                  {row.source && <p className="hint said">В рецепте: {row.source}</p>}
+                  {row.source && <p className="hint said">{t('В рецепте: {source}', { source: row.source })}</p>}
                   {row.doubt && <p className="warn" id={`row-${row.key}-doubt`}>{row.doubt}</p>}
                   {error && <p className="warn" id={`row-${row.key}-error`}>{error}</p>}
                 </li>
@@ -163,54 +164,54 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
             onClick={() => {
               set('rows')([...draft.rows, { key: nextKey, id: '', amount: '' }])
               focusLater(`row-${nextKey}`)
-            }}>Ещё продукт</button>
-          <button type="button" className="textbtn" onClick={() => setAddingProduct(true)}>Нет в списке? Новый продукт</button>
+            }}>{t('Ещё продукт')}</button>
+          <button type="button" className="textbtn" onClick={() => setAddingProduct(true)}>{t('Нет в списке? Новый продукт')}</button>
           <div aria-live="polite">
-            {perPortion && <p>В порции <b>{num(perPortion.kcal)} ккал</b>, белки {num(perPortion.protein)} г, жиры {num(perPortion.fat)} г, углеводы {num(perPortion.carbs)} г.</p>}
+            {perPortion && <p>{t('В порции')} <b>{num(perPortion.kcal)} {t('ккал')}</b>, {t('белки {p} г, жиры {f} г, углеводы {c} г.', { p: num(perPortion.protein), f: num(perPortion.fat), c: num(perPortion.carbs) })}</p>}
             {parts.length > 0 && (
-              <p>Аллергены: {contains.length > 0 ? names(contains) : 'нет'}{may.length > 0 && `; возможно, есть ${names(may)}`}.</p>
+              <p>{t('Аллергены: {list}', { list: contains.length > 0 ? names(contains) : t('нет') })}{may.length > 0 && t('; возможно, есть {list}', { list: names(may) })}.</p>
             )}
           </div>
-          <Field label="Специи, если нужны" value={draft.spices} onChange={(e) => set('spices')(e.target.value)} hint="Считаются имеющимися дома, в покупки не попадут." />
+          <Field label={t('Специи, если нужны')} value={draft.spices} onChange={(e) => set('spices')(e.target.value)} hint={t('Считаются имеющимися дома, в покупки не попадут.')} />
           {draft.spices.trim() !== '' && (
-            <Checks legend="Аллергены в специях" value={draft.spiceAllergens} onChange={set('spiceAllergens')}
-              options={ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)} hint="В готовых смесях бывают кунжут, горчица и сельдерей. Проверьте состав на упаковке." />
+            <Checks legend={t('Аллергены в специях')} value={draft.spiceAllergens} onChange={set('spiceAllergens')}
+              options={ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)} hint={t('В готовых смесях бывают кунжут, горчица и сельдерей. Проверьте состав на упаковке.')} />
           )}
         </section>
         <section className="group">
-          <h2>Готовка</h2>
+          <h2>{t('Готовка')}</h2>
           <div className="fields">
-            <Field label="Время" unit="мин" {...typed('minutes')} />
-            <Field label="В холодильнике" unit="дней" {...typed('keepDays')} />
+            <Field label={t('Время')} unit={t('мин')} {...typed('minutes')} />
+            <Field label={t('В холодильнике')} unit={t('дней')} {...typed('keepDays')} />
           </div>
-          <Choice name="freezable" legend="Можно заморозить" value={draft.freezable ? 'yes' : 'no'} onChange={(v) => set('freezable')(v === 'yes')}
-            options={[['yes', 'Да'], ['no', 'Нет']]} hint="Если готовить два раза в неделю, блюдо должно храниться 4 дня или замораживаться." />
-          <Checks legend="Нужная техника" value={draft.tools} onChange={set('tools')} options={TOOLS.map((t) => [t, t[0]!.toUpperCase() + t.slice(1)] as const)}
-            hint="Отмечайте только то, без чего не обойтись: отмеченное нужно всё сразу." />
-          <Choice name="recipeSpicy" legend="Острое" value={draft.spicy ? 'yes' : 'no'} onChange={(v) => set('spicy')(v === 'yes')} options={[['no', 'Нет'], ['yes', 'Да']]} />
+          <Choice name="freezable" legend={t('Можно заморозить')} value={draft.freezable ? 'yes' : 'no'} onChange={(v) => set('freezable')(v === 'yes')}
+            options={[['yes', t('Да')], ['no', t('Нет')]]} hint={t('Если готовить два раза в неделю, блюдо должно храниться 4 дня или замораживаться.')} />
+          <Checks legend={t('Нужная техника')} value={draft.tools} onChange={set('tools')} options={TOOLS.map((tool) => [tool, t(tool)[0]!.toUpperCase() + t(tool).slice(1)] as const)}
+            hint={t('Отмечайте только то, без чего не обойтись: отмеченное нужно всё сразу.')} />
+          <Choice name="recipeSpicy" legend={t('Острое')} value={draft.spicy ? 'yes' : 'no'} onChange={(v) => set('spicy')(v === 'yes')} options={[['no', t('Нет')], ['yes', t('Да')]]} />
           <div className="field">
-            <label htmlFor="steps">Как готовить</label>
+            <label htmlFor="steps">{t('Как готовить')}</label>
             <textarea id="steps" rows={6} value={draft.steps} aria-describedby="steps-hint" onChange={(e) => set('steps')(e.target.value)} />
-            <p className="hint" id="steps-hint">Каждый шаг с новой строки.</p>
+            <p className="hint" id="steps-hint">{t('Каждый шаг с новой строки.')}</p>
           </div>
         </section>
         <div className="build">
-          {submitted && !read.ok && <p className="warn" role="alert">Исправьте отмеченные поля.</p>}
-          {changed && <p className="hint">Изменения не сохранены.</p>}
-          <button type="submit" className="go" disabled={busy}>Сохранить рецепт</button>
+          {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
+          {changed && <p className="hint">{t('Изменения не сохранены.')}</p>}
+          <button type="submit" className="go" disabled={busy}>{t('Сохранить рецепт')}</button>
           {changed && (
             <button type="button" className="textbtn" onClick={() => {
-              if (!confirm('Отменить изменения? Введённое пропадёт.')) return
+              if (!confirm(t('Отменить изменения? Введённое пропадёт.'))) return
               setDraft(saved)
               if (id === 'new') clearText()
               setSubmitted(false)
-            }}>Отменить изменения</button>
+            }}>{t('Отменить изменения')}</button>
           )}
           {exists && (inMenu
-            ? <p className="hint">Блюдо есть в текущем меню. Чтобы удалить рецепт, сначала замените блюдо.</p>
+            ? <p className="hint">{t('Блюдо есть в текущем меню. Чтобы удалить рецепт, сначала замените блюдо.')}</p>
             : <button type="button" className="textbtn" disabled={busy} onClick={() => {
-              if (confirm('Удалить рецепт? Вернуть его будет нельзя.')) onDelete()
-            }}>Удалить рецепт</button>)}
+              if (confirm(t('Удалить рецепт? Вернуть его будет нельзя.'))) onDelete()
+            }}>{t('Удалить рецепт')}</button>)}
         </div>
       </form>
       {addingProduct && (

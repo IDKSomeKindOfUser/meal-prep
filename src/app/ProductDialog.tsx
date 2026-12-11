@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { t } from './i18n'
 import { useModal } from './modal'
 import { ALLERGENS } from '../data/types'
 import { Checks, Choice, Field } from './fields'
@@ -29,7 +30,7 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
     value: draft[key], error: errors[key], inputMode: (key === 'name' ? 'text' : 'decimal') as 'text' | 'decimal',
     onChange: (e: { target: { value: string } }) => set(key)(e.target.value),
   })
-  const mayLeave = () => JSON.stringify(draft) === JSON.stringify(start) || confirm('Закрыть без сохранения? Введённое пропадёт.')
+  const mayLeave = () => JSON.stringify(draft) === JSON.stringify(start) || confirm(t('Закрыть без сохранения? Введённое пропадёт.'))
 
   return (
     <dialog ref={ref} className="product" aria-labelledby="product-title" onClose={close}
@@ -42,38 +43,38 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
           ref.current?.close()
         } else requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus())
       }}>
-        <h2 id="product-title">{product ? 'Изменить продукт' : 'Новый продукт'}</h2>
-        <Field label="Название" {...typed('name')} />
+        <h2 id="product-title">{product ? t('Изменить продукт') : t('Новый продукт')}</h2>
+        <Field label={t('Название')} {...typed('name')} />
         <fieldset>
-          <legend>На 100 г сырого продукта</legend>
+          <legend>{t('На 100 г сырого продукта')}</legend>
           <div className="fields">
-            <Field label="Калории" unit="ккал" {...typed('kcal')} />
-            <Field label="Белки" unit="г" {...typed('protein')} />
-            <Field label="Жиры" unit="г" {...typed('fat')} />
-            <Field label="Углеводы" unit="г" {...typed('carbs')} />
+            <Field label={t('Калории')} unit={t('ккал')} {...typed('kcal')} />
+            <Field label={t('Белки')} unit={t('г')} {...typed('protein')} />
+            <Field label={t('Жиры')} unit={t('г')} {...typed('fat')} />
+            <Field label={t('Углеводы')} unit={t('г')} {...typed('carbs')} />
           </div>
         </fieldset>
-        <Choice name="place" legend="Где покупаете" value={draft.place} error={errors.place} onChange={set('place')}
-          options={[['store', 'Магазин'], ['market', 'Рынок']]} />
-        <Choice name="buyBy" legend="Как продаётся" value={draft.buyBy} error={errors.buyBy} onChange={set('buyBy')}
-          options={[['pack', 'Пачкой'], ['weight', 'На вес']]} />
+        <Choice name="place" legend={t('Где покупаете')} value={draft.place} error={errors.place} onChange={set('place')}
+          options={[['store', t('Магазин')], ['market', t('Рынок')]]} />
+        <Choice name="buyBy" legend={t('Как продаётся')} value={draft.buyBy} error={errors.buyBy} onChange={set('buyBy')}
+          options={[['pack', t('Пачкой')], ['weight', t('На вес')]]} />
         <div className="fields">
-          <Field label="Цена" unit={draft.buyBy === 'weight' ? '₽ за кг' : '₽ за пачку'} {...typed('price')} />
-          {draft.buyBy !== 'weight' && <Field label="Вес пачки" unit="г" {...typed('packGrams')} />}
+          <Field label={t('Цена')} unit={draft.buyBy === 'weight' ? t('₽ за кг') : t('₽ за пачку')} {...typed('price')} />
+          {draft.buyBy !== 'weight' && <Field label={t('Вес пачки')} unit={t('г')} {...typed('packGrams')} />}
         </div>
-        <Checks name="contains" legend="Аллергены в составе" value={draft.allergens} error={errors.allergens} onChange={set('allergens')} options={ALLERGEN_OPTIONS} />
-        <Checks legend="Может содержать следы" value={draft.mayContain} onChange={set('mayContain')} options={ALLERGEN_OPTIONS}
-          hint="Проверьте состав на упаковке. Следы считаются так же строго, как сам аллерген." />
-        <Checks legend="Если ничего из списка нет" value={draft.noAllergens ? ['none'] : []} onChange={(v) => set('noAllergens')(v.length > 0)}
-          options={[['none', 'Аллергенов нет']]} />
-        <Choice name="productLactose" legend="Лактоза" value={draft.lactose} error={errors.lactose} onChange={set('lactose')}
-          options={[['none', 'Нет'], ['low', 'Немного'], ['yes', 'Есть']]} />
-        <Choice name="origin" legend="Состав" value={draft.origin} onChange={set('origin')}
-          options={[['plant', 'Растительный'], ['animal', 'Молоко, яйца или мёд'], ['meat', 'Мясо или рыба']]}
-          hint="Нужно для вегетарианского и веганского питания. Пока не отмечено, продукт в такое меню не попадёт." />
-        {submitted && !read.ok && <p className="warn" role="alert">Исправьте отмеченные поля.</p>}
-        <button type="submit" className="go">Сохранить продукт</button>
-        <button type="button" className="textbtn" onClick={() => { if (mayLeave()) ref.current?.close() }}>Отмена</button>
+        <Checks name="contains" legend={t('Аллергены в составе')} value={draft.allergens} error={errors.allergens} onChange={set('allergens')} options={ALLERGEN_OPTIONS} />
+        <Checks legend={t('Может содержать следы')} value={draft.mayContain} onChange={set('mayContain')} options={ALLERGEN_OPTIONS}
+          hint={t('Проверьте состав на упаковке. Следы считаются так же строго, как сам аллерген.')} />
+        <Checks legend={t('Если ничего из списка нет')} value={draft.noAllergens ? ['none'] : []} onChange={(v) => set('noAllergens')(v.length > 0)}
+          options={[['none', t('Аллергенов нет')]]} />
+        <Choice name="productLactose" legend={t('Лактоза')} value={draft.lactose} error={errors.lactose} onChange={set('lactose')}
+          options={[['none', t('Нет')], ['low', t('Немного')], ['yes', t('Есть')]]} />
+        <Choice name="origin" legend={t('Состав')} value={draft.origin} onChange={set('origin')}
+          options={[['plant', t('Растительный')], ['animal', t('Молоко, яйца или мёд')], ['meat', t('Мясо или рыба')]]}
+          hint={t('Нужно для вегетарианского и веганского питания. Пока не отмечено, продукт в такое меню не попадёт.')} />
+        {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
+        <button type="submit" className="go">{t('Сохранить продукт')}</button>
+        <button type="button" className="textbtn" onClick={() => { if (mayLeave()) ref.current?.close() }}>{t('Отмена')}</button>
       </form>
     </dialog>
   )
