@@ -34,6 +34,8 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
       return place(x.category) - place(y.category) || t(x.name).localeCompare(t(y.name), LOCALE)
     }))
   const [adding, setAdding] = useState('')
+  /** The product the person just added: its row fades in. */
+  const [added, setAdded] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const focusLater = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus())
 
@@ -76,7 +78,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
               const error = submitted && n === null
               const pieces = product.pieceGrams === null && n ? vegPieces(id, n) : ''
               return (
-                <li key={id}>
+                <li key={id} className={id === added ? 'enter' : undefined}>
                   <span>{t(product.name)}{pieces && <span className="hint">{pieces}</span>}</span>
                   <input id={`home-${id}`} inputMode="decimal" autoComplete="off" aria-label={`${t(product.name)}, ${unit.label}`} value={amount}
                     aria-invalid={error || undefined} aria-describedby={error ? `home-${id}-error` : undefined}
@@ -107,6 +109,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
           </div>
           <button type="button" className="textbtn" disabled={adding === ''} onClick={() => {
             setRows([...rows, { id: adding, amount: '' }])
+            setAdded(adding)
             setAdding('')
             focusLater(`home-${adding}`)
           }}>{t('Добавить')}</button>

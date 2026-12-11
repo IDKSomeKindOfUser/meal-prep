@@ -539,7 +539,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .steps li { grid-template-columns: 28px minmax(0, 1fr) auto; }
   .timers { grid-column: 3; grid-row: 1; flex-direction: column; align-items: end; margin: -8px 0 0; }
 }
-.timer { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color 0.2s var(--ease), scale 0.15s var(--ease); }
+/* Ширина не прыгает, когда «10 мин» сменяется на «9:59» и «Готово». */
+.timer { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 7.5em; gap: 6px; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color 0.2s var(--ease), scale 0.15s var(--ease); }
 @media (hover: hover) { .timer:hover { background: color-mix(in oklab, var(--accent) 10%, transparent); } }
 .timer svg { flex: none; width: 18px; height: 18px; }
 .timer:active { scale: 0.95; }

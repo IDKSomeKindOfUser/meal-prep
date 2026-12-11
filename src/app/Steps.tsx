@@ -1,8 +1,9 @@
 import { Timer as TimerIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from './i18n'
 import { splitTimes } from './stepTime'
 import { celebrate } from './confetti'
+import { useMorph } from './morph'
 
 function clock(s: number) {
   const m = Math.floor(s / 60)
@@ -53,9 +54,11 @@ function Timer({ text, seconds }: { text: string; seconds: number }) {
   }, [end])
   const running = end !== null
   const done = !running && left === 0
+  const button = useRef<HTMLButtonElement>(null)
+  useMorph(button, running ? 'run' : done ? 'done' : 'idle')
   return (
     <>
-    <button type="button" className="timer" data-on={running || undefined}
+    <button ref={button} type="button" className="timer" data-on={running || undefined}
       aria-label={running ? t('Остановить таймер, осталось {time}', { time: clock(left) }) : t('Запустить таймер на {time}', { time: text })}
       onClick={() => { if (running) { setEnd(null); setLeft(seconds) } else { wakeAudio(); setLeft(seconds); setEnd(Date.now() + seconds * 1000) } }}>
       <TimerIcon aria-hidden="true" />{running ? clock(left) : done ? t('Готово') : text}
