@@ -1,9 +1,10 @@
 import type { Allergen, Ingredient, Lactose, MealType } from '../data/types'
+import { shown, SIGN } from './currency'
 import type { Profile } from '../planner/norm'
 import type { Missing } from '../planner'
 import { LEMON_WEDGES } from '../planner/portions'
 import type { Kind, Meat } from '../planner/prefer'
-import type { CookTimes, Slot } from '../planner/types'
+import type { CookTimes, Diet, Slot } from '../planner/types'
 
 export const SLOT: Record<Slot, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус', snack2: 'Второй перекус' }
 export const MEAL: Record<MealType, string> = { breakfast: 'Завтрак', main: 'Обед или ужин', snack: 'Перекус' }
@@ -12,6 +13,7 @@ export const ALLERGEN: Record<Allergen, string> = {
   peanuts: 'Арахис', nuts: 'Орехи', soy: 'Соя', sesame: 'Кунжут', mustard: 'Горчица',
 }
 export const LACTOSE: Record<Lactose, string> = { yes: 'Можно', low: 'Немного', none: 'Нельзя' }
+export const DIET: Record<Diet, string> = { any: 'Обычное', vegetarian: 'Вегетарианское', vegan: 'Веганское' }
 export const ACTIVITY: Record<Profile['activity'], string> = {
   low: 'Почти без движения', light: 'Прогулки или 1–3 тренировки в неделю', medium: '3–5 тренировок в неделю',
   high: '6–7 тренировок в неделю', veryHigh: 'Тяжёлая физическая работа',
@@ -29,7 +31,7 @@ export const COOK: Record<CookTimes, string> = { 1: '1 раз', 2: '2 раза',
 
 const HELP: Record<Missing['helps'][number]['limit'], string> = {
   allergens: 'аллергены', excluded: 'исключённые продукты', spicy: 'острое', tools: 'техника',
-  lactose: 'лактоза', storage: 'срок хранения (готовьте чаще)',
+  lactose: 'лактоза', diet: 'питание', storage: 'срок хранения (готовьте чаще)',
 }
 
 /** What stands in the way of every meal that has no dishes; repeats between blocks are merged. */
@@ -44,7 +46,13 @@ export function missingLines(missing: Missing[]): string[] {
 }
 
 const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
-export const rub = (n: number) => `${rubles.format(Math.ceil(n))} ₽`
+const cents = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+/** A sum in roubles, shown in the chosen currency. */
+export function money(roubles: number): string {
+  const { amount, currency } = shown(roubles)
+  if (currency === 'RUB') return `${rubles.format(Math.ceil(amount))}\u00a0₽`
+  return `${(amount < 100 ? cents : rubles).format(amount)}\u00a0${SIGN[currency]}`
+}
 export const num = (n: number) => rubles.format(n)
 
 const plural = new Intl.PluralRules('ru-RU')
@@ -58,6 +66,12 @@ export const daysCount = (n: number) => count(n, 'день', 'дня', 'дней
 export function signed(n: number): string {
   const r = Math.round(n)
   return r === 0 ? '0' : `${r > 0 ? '+' : '−'}${num(Math.abs(r))}`
+}
+/** The same for a sum in roubles. */
+export function signedMoney(roubles: number): string {
+  const r = Math.round(roubles)
+  if (r === 0) return `0\u00a0${SIGN[shown(0).currency]}`
+  return `${r > 0 ? '+' : '−'}${money(Math.abs(r))}`
 }
 
 /** Usual weight of one vegetable sold by weight: the count in brackets helps to pick them by eye. */

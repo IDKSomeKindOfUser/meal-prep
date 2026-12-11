@@ -6,7 +6,7 @@ import { addDays, dayMonth, weekday } from './dates'
 import { DayChart } from './DayChart'
 import { DishPicture } from './DishPicture'
 import { GoIcon } from './parts'
-import { aisleColor, AISLES, amount, COOK, count, num, rub, SLOT } from './labels'
+import { aisleColor, AISLES, amount, COOK, count, num, money, SLOT } from './labels'
 import { cookingMinutes } from './cookOrder'
 import { cookHash } from './route'
 import { Ingredients } from './DishScreen'
@@ -16,11 +16,11 @@ import { cookingKeys, type SavedPlan } from './storage'
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
 
 /** A value against its goal. The numbers are written out, so the bar is never the only signal. */
-function Meter({ label, value, goal, unit }: { label: string; value: number; goal: number; unit: string }) {
+function Meter({ label, value, goal, unit, show = num }: { label: string; value: number; goal: number; unit?: string; show?: (n: number) => string }) {
   const share = goal > 0 ? value / goal : 0
   return (
     <div className="meter">
-      <p><span>{label}</span> <b>{num(value)}</b> из {num(goal)}{unit && ` ${unit}`}</p>
+      <p><span>{label}</span> <b>{show(value)}</b> из {show(goal)}{unit && ` ${unit}`}</p>
       <div className="bar" aria-hidden="true"><i style={{ inlineSize: `${Math.min(share, 1) * 100}%` }} /></div>
     </div>
   )
@@ -172,7 +172,7 @@ function Split({ marketCost, storeCost }: { marketCost: number; storeCost: numbe
   const market = sum > 0 ? Math.round((marketCost / sum) * 100) : 0
   return (
     <div className="meter">
-      <p><span>Рынок</span> <b>{rub(marketCost)}</b> · <span>магазин</span> <b>{rub(storeCost)}</b></p>
+      <p><span>Рынок</span> <b>{money(marketCost)}</b> · <span>магазин</span> <b>{money(storeCost)}</b></p>
       <div className="bar split" aria-hidden="true"><i style={{ inlineSize: `${market}%` }} /><i /></div>
       <p className="hint">На рынке {market}% чека, в магазине {100 - market}%.</p>
     </div>
@@ -210,10 +210,10 @@ export function TodaySide({ plan, report, catalog, day, onDay }: { plan: SavedPl
       <section className="widget">
         <div className="sum">
           <h2>{month ? `Чек недели ${week + 1}` : 'Чек недели'}</h2>
-          <b>{rub(shopping.marketCost + shopping.storeCost)}</b>
+          <b>{money(shopping.marketCost + shopping.storeCost)}</b>
         </div>
         <Split marketCost={shopping.marketCost} storeCost={shopping.storeCost} />
-        {month && <p className="hint">За 4 недели {rub(report.shopping.total)}</p>}
+        {month && <p className="hint">За 4 недели {money(report.shopping.total)}</p>}
       </section>
     </aside>
   )
@@ -227,7 +227,7 @@ export function ShoppingSide({ plan, report, week, catalog }: { plan: SavedPlan;
       <Bought plan={plan} report={report} week={week} catalog={catalog} />
       <Split marketCost={marketCost} storeCost={storeCost} />
       {plan.settings.budget !== null && (
-        <Meter label="Бюджет" value={Math.ceil(report.shopping.total)} goal={plan.settings.budget} unit="₽" />
+        <Meter label="Бюджет" value={report.shopping.total} goal={plan.settings.budget} show={money} />
       )}
     </aside>
   )
@@ -253,7 +253,7 @@ export function SettingsSide({ plan }: { plan: SavedPlan | null }) {
       <ul className="facts-list">
         <li>Меню на {weeks === 1 ? 'неделю' : '4 недели'}, готовка {COOK[cookTimes].toLowerCase()}{cookTimes === 7 ? '' : ' в неделю'}{people > 1 && `, на ${count(people, 'человека', 'человека', 'человек')}`}.</li>
         <li>Блюда подбираются так, чтобы день отличался от нормы не больше чем на 5% по калориям, а белка было не меньше 90%.</li>
-        <li>{budget === null ? 'Бюджет не задан: меню ищет дешёвые блюда, но не ограничено суммой.' : `Бюджет ${rub(budget)} за весь срок.`}</li>
+        <li>{budget === null ? 'Бюджет не задан: меню ищет дешёвые блюда, но не ограничено суммой.' : `Бюджет ${money(budget)} за весь срок.`}</li>
       </ul>
       <p className="hint">Новые ответы в анкете меняют норму после кнопки сборки меню.</p>
     </aside>

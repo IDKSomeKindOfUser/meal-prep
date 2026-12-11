@@ -7,7 +7,7 @@ import { isWish, kindsOf, meatsOf } from '../planner/prefer'
 import { ALL_SLOTS, type Catalog, type Slot } from '../planner/types'
 import { addDays, dayMonth, dayOfPlan, daysBetween, weekday } from './dates'
 import { find, plain } from './fromText'
-import { KIND, MEAT, num, rub, SLOT } from './labels'
+import { KIND, MEAT, num, money, SLOT } from './labels'
 import { readPhrase, type Reading } from './phrase'
 import { dishIn, type NamedDish } from './similar'
 import type { SavedPlan } from './storage'
@@ -305,9 +305,9 @@ function answerQuestion({ phrase, reading }: Heard, { plan, report, today, produ
   }
   if (RECIPE.test(`${said} `)) return 'Рецепты блюд из меню открываются на экране «Сегодня»: нажмите на блюдо.'
   if (/стоит|стоим|сто(ят|ить)|цен[аы]|чек|денег|рубл|потрач|дорог|бюджет|обойд/.test(said)) {
-    if (meal !== '') return `Отдельно блюда не считаю. Продукты на всё меню стоят около ${rub(report.shopping.total)}.`
+    if (meal !== '') return `Отдельно блюда не считаю. Продукты на всё меню стоят около ${money(report.shopping.total)}.`
     const { budget } = plan.settings
-    return `Продукты на всё меню стоят около ${rub(report.shopping.total)}.${budget === null ? '' : report.shortage > 0 ? ` Это на ${rub(report.shortage)} больше бюджета.` : ` Бюджет ${rub(budget)}, укладываемся.`}`
+    return `Продукты на всё меню стоят около ${money(report.shopping.total)}.${budget === null ? '' : report.shortage > 0 ? ` Это на ${money(report.shortage)} больше бюджета.` : ` Бюджет ${money(budget)}, укладываемся.`}`
   }
   if (place.state === 'ended') return 'Это меню уже закончилось. Соберите новое, и я расскажу, что в нём.'
   if (/когда.*(готов|варить)|следующ\S* готовк|(^| )готовк/.test(said)) {

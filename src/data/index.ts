@@ -3,7 +3,7 @@ import ingredientsJson from './ingredients.json'
 import pricesJson from './prices.json'
 import recipesJson from './recipes.json'
 import yieldsJson from './yields.json'
-import type { Allergen, AllergenInfo, Ingredient, Lactose, Recipe } from './types'
+import type { Allergen, AllergenInfo, Ingredient, Lactose, Origin, Recipe } from './types'
 
 export const ingredients: ReadonlyMap<string, Ingredient> = new Map(
   (ingredientsJson as Ingredient[]).map((i) => [i.id, i]),
@@ -47,6 +47,21 @@ export function recipeAllergens(recipe: Pick<Recipe, 'ingredients' | 'spiceAller
   const contains = new Set<Allergen>(all.flatMap((x) => x.contains))
   const may = new Set<Allergen>(all.flatMap((x) => x.may).filter((x) => !contains.has(x)))
   return { contains: [...contains].sort(), may: [...may].sort() }
+}
+
+const PLANTS = ['Крупы и хлеб', 'Овощи', 'Фрукты', 'Консервы', 'Бакалея и соусы', '']
+/** An own product with no origin counts as meat: it may well be. Allergens win over what is stated. */
+export function originOf({ id, category, allergens: { contains }, origin }: Ingredient): Origin {
+  if (contains.includes('fish') || contains.includes('crustaceans')) return 'meat'
+  const own = origin ?? (category === 'Яйца и молочное' || id === 'honey' ? 'animal' : PLANTS.includes(category) ? 'plant' : 'meat')
+  return own === 'plant' && (contains.includes('milk') || contains.includes('eggs')) ? 'animal' : own
+}
+
+export function recipeOrigin(recipe: Pick<Recipe, 'ingredients' | 'spiceAllergens'>, lookup = getIngredient): Origin {
+  const origins = recipe.ingredients.map((i) => originOf(lookup(i.id)))
+  const { contains } = recipe.spiceAllergens
+  if (origins.includes('meat') || contains.includes('fish') || contains.includes('crustaceans')) return 'meat'
+  return origins.includes('animal') || contains.includes('milk') || contains.includes('eggs') ? 'animal' : 'plant'
 }
 
 export function recipeLactose(recipe: Recipe, lookup = getIngredient): Lactose {

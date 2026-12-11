@@ -68,6 +68,9 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
           options={[['none', 'Аллергенов нет']]} />
         <Choice name="productLactose" legend="Лактоза" value={draft.lactose} error={errors.lactose} onChange={set('lactose')}
           options={[['none', 'Нет'], ['low', 'Немного'], ['yes', 'Есть']]} />
+        <Choice name="origin" legend="Состав" value={draft.origin} onChange={set('origin')}
+          options={[['plant', 'Растительный'], ['animal', 'Молоко, яйца или мёд'], ['meat', 'Мясо или рыба']]}
+          hint="Нужно для вегетарианского и веганского питания. Пока не отмечено, продукт в такое меню не попадёт." />
         {submitted && !read.ok && <p className="warn" role="alert">Исправьте отмеченные поля.</p>}
         <button type="submit" className="go">Сохранить продукт</button>
         <button type="button" className="textbtn" onClick={() => { if (mayLeave()) ref.current?.close() }}>Отмена</button>

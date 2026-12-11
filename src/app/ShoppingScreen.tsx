@@ -4,7 +4,7 @@ import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
 import type { Catalog } from '../planner/types'
 import { addDays, dayMonth } from './dates'
-import { aisleColor, count, num, rub, vegPieces } from './labels'
+import { aisleColor, count, num, money, vegPieces } from './labels'
 import { WeekTabs } from './parts'
 import { celebrate } from './confetti'
 import type { SavedPlan } from './storage'
@@ -63,7 +63,7 @@ function Row({ item, catalog, checked, week, onCheck }: {
           <span className="hint">{more}</span>
         </span>
         <span className="qty"><span className="line">{amount}</span></span>
-        <b>{rub(item.cost)}</b>
+        <b>{money(item.cost)}</b>
       </label>
     </li>
   )
@@ -82,7 +82,7 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
   const row = (i: ShoppingItem) => <Row key={i.id} item={i} catalog={catalog} checked={isDone(i)} week={week} onCheck={onCheck} />
   return (
     <section>
-      <div className="sum"><h2>{title}</h2><b>{rub(cost)}</b></div>
+      <div className="sum"><h2>{title}</h2><b>{money(cost)}</b></div>
       {cats.map((cat) => (
         <div key={cat}>
           <h3 className="aisle" style={{ '--cat': aisleColor(cat) } as CSSProperties}>{cat}</h3>
@@ -125,7 +125,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
         <p className="sub">{dayMonth(first)} – {dayMonth(addDays(first, 6))}</p>
         <WeekTabs weeks={plan.settings.weeks} week={week} onChange={onWeek} />
         <div className="sum total">
-          <span>Итого за неделю</span><b>{rub(list.marketCost + list.storeCost)}</b>
+          <span>Итого за неделю</span><b>{money(list.marketCost + list.storeCost)}</b>
         </div>
         <p className="hint" role="status">Куплено {done} из {all.length}</p>
         <div className="actions-row">

@@ -4,7 +4,7 @@ import { blocks } from '../planner/schedule'
 import { ALL_SLOTS, SHOWN_SLOTS } from '../planner/types'
 import { useEffect, useState } from 'react'
 import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, weekday, weekdayShort } from './dates'
-import { daysCount, num, rub } from './labels'
+import { daysCount, num, money } from './labels'
 import { DishField, portionNote, Warnings, WeekTabs } from './parts'
 import { dishHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
@@ -70,7 +70,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
       </section>
       <section className="week-note">
         {report.shortage > 0 && (
-          <p className="warn">Не хватает {rub(report.shortage)} до бюджета {rub(settings.budget!)}.{!plan.edited && ' Это самое дешёвое найденное меню.'}</p>
+          <p className="warn">Не хватает {money(report.shortage)} до бюджета {money(settings.budget!)}.{!plan.edited && ' Это самое дешёвое найденное меню.'}</p>
         )}
         <Warnings report={report} edited={plan.edited ?? false} />
       </section>

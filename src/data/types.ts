@@ -13,6 +13,9 @@ export interface AllergenInfo {
 /** Lactose is separate from milk allergy: lactose-free milk has milk protein. */
 export type Lactose = 'none' | 'low' | 'yes'
 
+/** Where a product comes from. `animal` is what vegetarians eat and vegans do not: milk, eggs, honey. */
+export type Origin = 'plant' | 'animal' | 'meat'
+
 export interface Ingredient {
   id: string
   name: string
@@ -30,6 +33,8 @@ export interface Ingredient {
   place: 'market' | 'store' | null
   allergens: AllergenInfo
   lactose: Lactose
+  /** Only for the user's own products; for the others it follows the category. */
+  origin?: Origin
 }
 
 export type MealType = 'breakfast' | 'main' | 'snack'

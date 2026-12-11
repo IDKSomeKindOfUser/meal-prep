@@ -1,6 +1,6 @@
 import { BackLink } from './parts'
 import { useRef, useState } from 'react'
-import { ALLERGEN, MEAL, num } from './labels'
+import { ALLERGEN, MEAL, money, num } from './labels'
 import type { Own, OwnProduct } from './own'
 import { ProductDialog } from './ProductDialog'
 import { recipeHash } from './route'
@@ -59,7 +59,7 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
                 <span>
                   <b>{p.name}</b>
                   <span className="hint">
-                    {num(p.price.price)} ₽ за {p.buyBy === 'pack' ? `пачку ${num(p.price.grams)} г` : 'кг'}, {all.length > 0 ? `аллергены: ${all.join(', ')}` : 'аллергенов нет'}
+                    {money(p.price.price)} за {p.buyBy === 'pack' ? `пачку ${num(p.price.grams)} г` : 'кг'}, {all.length > 0 ? `аллергены: ${all.join(', ')}` : 'аллергенов нет'}
                     {recipes.length > 0 && `. Есть в рецептах: ${recipes.map((r) => r.name).join(', ')}`}
                   </span>
                 </span>

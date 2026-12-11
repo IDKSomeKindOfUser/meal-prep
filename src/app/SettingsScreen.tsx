@@ -7,10 +7,11 @@ import type { Missing } from '../planner'
 import { TOOLS, type Settings } from '../planner/types'
 import { AccountForm } from './AccountForm'
 import { cloudReady, type Cloud } from './cloud'
+import { CURRENCIES, setCurrency, SIGN, useCurrency } from './currency'
 import { addDays, dayMonth, isIsoDate, weekday } from './dates'
 import { Checks, Choice, Disclose, Field, options, ProductChecks } from './fields'
 import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
-import { ACTIVITY, ALLERGEN, COOK, GOAL, LACTOSE, missingLines, num } from './labels'
+import { ACTIVITY, ALLERGEN, DIET, COOK, GOAL, LACTOSE, missingLines, money, num } from './labels'
 import type { Own } from './own'
 import { applyTheme, currentTheme, type Theme } from './theme'
 import { swap, transition } from './transition'
@@ -47,6 +48,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const [start, setStart] = useState(suggested)
   const [submitted, setSubmitted] = useState(false)
   const [theme, setTheme] = useState<Theme>(currentTheme)
+  const { currency, rates } = useCurrency()
   const [tab, setTab] = useState<'form' | 'site'>('form')
   const [step, setStep] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
@@ -130,6 +132,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         </Group>}
 
         {shows('limits') && <Group title="Что нельзя" count={count('limits')}>
+          <Choice name="diet" legend="Питание" value={form.diet} onChange={set('diet')} options={options(DIET)}
+            hint={form.diet === 'any' ? undefined : form.diet === 'vegan' ? 'Без мяса, рыбы, молочного, яиц и мёда. Блюд пока мало, меню может не собраться.' : 'Без мяса, рыбы и морепродуктов. Блюд пока мало, меню может не собраться.'} />
           <Checks legend="Аллергены" clearable value={form.allergens} onChange={set('allergens')}
             options={ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)}
             hint="Убираем и блюда, где аллерген только возможен. Составы взяты обычные, поэтому этикетку на пачке всё равно проверяйте." />
@@ -164,7 +168,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
 
         {shows('money') && <Group title="Деньги" count={count('money')}>
           <Field label="Бюджет на весь срок" unit="₽" {...typed('budget')}
-            hint="Считаем целыми пачками и с нуля, без учёта запасов дома. Пустое поле: без предела." />
+            hint={`${currency !== 'RUB' && rates && read.ok && read.settings.budget !== null ? `Это ${money(read.settings.budget)}. ` : ''}Считаем целыми пачками и с нуля, без учёта запасов дома. Пустое поле: без предела.`} />
         </Group>}
 
         <div className="build">
@@ -191,6 +195,11 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         <Group title="Вид">
           <Choice name="theme" legend="Тема" value={theme} onChange={(t) => { setTheme(t); applyTheme(t) }}
             options={[['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']]} />
+          <Choice name="currency" legend="Валюта" value={currency} onChange={setCurrency}
+            options={CURRENCIES.map((c) => [c, SIGN[c]] as const)}
+            hint={currency === 'RUB' ? undefined
+              : rates ? `По курсу ЦБ на ${dayMonth(rates.date)}. Бюджет и свои цены вводятся в рублях.`
+                : 'Курс пока не загрузился, поэтому суммы в рублях. Он появится, когда будет сеть.'} />
           <p className="hint">Фото блюд: <a href="#credits">источники</a></p>
         </Group>
       </div>}

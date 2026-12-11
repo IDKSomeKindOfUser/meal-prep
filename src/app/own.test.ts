@@ -130,6 +130,11 @@ describe('unfitDishes', () => {
 
 describe('parseOwn', () => {
   it('restores what was saved', () => expect(parseOwn(JSON.parse(JSON.stringify(own)))).toEqual(own))
+  it('keeps the origin of a product, and a product saved without it', () => {
+    const plant = { ...own, products: [{ ...product, origin: 'plant' as const }] }
+    expect(parseOwn(JSON.parse(JSON.stringify(plant)))).toEqual(plant)
+    expect(parseOwn(JSON.parse(JSON.stringify(own)))).toEqual(own)
+  })
   it('drops a product without allergens and every recipe that uses it', () => {
     const { allergens: _, ...broken } = product
     expect(parseOwn({ products: [broken], recipes: own.recipes })).toEqual(EMPTY_OWN)

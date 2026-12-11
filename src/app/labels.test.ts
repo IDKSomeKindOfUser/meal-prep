@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { getIngredient } from '../data'
-import { amount, count, goalTone, missingLines, proteinTone, rub, signed } from './labels'
+import { amount, count, goalTone, missingLines, proteinTone, money, signed } from './labels'
 
 test('missing dishes are explained once per meal', () => {
   const block = { week: 0, cookDay: 0, firstDay: 0, days: 4 }
@@ -33,7 +33,7 @@ test('numbers are written in Russian', () => {
   expect(count(1, 'день', 'дня', 'дней')).toBe('1 день')
   expect(count(3, 'день', 'дня', 'дней')).toBe('3 дня')
   expect(count(11, 'день', 'дня', 'дней')).toBe('11 дней')
-  expect(rub(6125.2)).toMatch(/^6\s126 ₽$/)
+  expect(money(6125.2)).toMatch(/^6\s126 ₽$/)
 })
 
 test('белок выше нормы не считается хуже, хуже только недобор', () => {

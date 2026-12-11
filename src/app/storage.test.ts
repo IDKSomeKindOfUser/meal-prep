@@ -13,6 +13,13 @@ const state: SavedState = { version: 1, form, prices: {}, own: { products: [], r
 
 describe('parseState', () => {
   it('restores what was saved', () => expect(parseState(JSON.stringify(state))).toEqual(state))
+  it('restores the diet and drops an unknown one', () => {
+    const at = (diet: unknown) => parseState(JSON.stringify({ ...state, form: { ...form, diet }, plan: { ...state.plan!, settings: { ...state.plan!.settings, diet } } }))
+    expect(at('vegan').form.diet).toBe('vegan')
+    expect(at('vegan').plan?.settings.diet).toBe('vegan')
+    expect(at('paleo').form.diet).toBe('any')
+    expect(at('paleo').plan?.settings).not.toHaveProperty('diet')
+  })
   it('restores a menu with a replaced dish', () => {
     const { settings, menu } = state.plan!
     const other = alternatives(menu, 0, 'lunch', settings, defaultCatalog)[0]!.recipe.id

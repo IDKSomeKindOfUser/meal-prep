@@ -1,5 +1,5 @@
 import { getIngredient, ingredients, yields } from '../data'
-import { ALLERGENS, type Allergen, type Ingredient, type Lactose, type MealType, type Recipe } from '../data/types'
+import { ALLERGENS, type Allergen, type Ingredient, type Lactose, type MealType, type Origin, type Recipe } from '../data/types'
 import type { Menu } from '../planner'
 import { candidates } from '../planner/candidates'
 import { LEMON_WEDGES } from '../planner/portions'
@@ -38,10 +38,12 @@ export interface ProductDraft {
   /** The user states that there are none, so an untouched form cannot pass for a safe product. */
   noAllergens: boolean
   lactose: Lactose | ''
+  /** Empty for products saved before it was asked. */
+  origin: Origin | ''
 }
 export const EMPTY_PRODUCT: ProductDraft = {
   name: '', kcal: '', protein: '', fat: '', carbs: '', place: '', buyBy: '', price: '', packGrams: '',
-  allergens: [], mayContain: [], noAllergens: false, lactose: '',
+  allergens: [], mayContain: [], noAllergens: false, lactose: '', origin: '',
 }
 export interface RecipeDraft {
   name: string
@@ -111,7 +113,7 @@ export function readProduct(d: ProductDraft, id: string): Read<OwnProduct> {
     value: {
       id, name, category: OWN_CATEGORY, kcal: kcal!, protein: protein!, fat: fat!, carbs: carbs!,
       pieceGrams: null, pieceLabel: null, buyBy: d.buyBy as 'weight' | 'pack', place: d.place as 'market' | 'store',
-      allergens: { contains, may }, lactose: d.lactose as Lactose, price: { price: price!, grams: grams! },
+      allergens: { contains, may }, lactose: d.lactose as Lactose, ...(d.origin && { origin: d.origin }), price: { price: price!, grams: grams! },
     },
   }
 }
@@ -123,6 +125,7 @@ export function productDraft(p: OwnProduct): ProductDraft {
     place: p.place ?? '', buyBy: p.buyBy === 'free' ? '' : p.buyBy, price: String(p.price.price),
     packGrams: p.buyBy === 'pack' ? String(p.price.grams) : '',
     allergens: contains, mayContain: may, noAllergens: contains.length + may.length === 0, lactose: p.lactose,
+    origin: p.origin && ['plant', 'animal', 'meat'].includes(p.origin) ? p.origin : '',
   }
 }
 

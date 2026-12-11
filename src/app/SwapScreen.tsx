@@ -4,7 +4,7 @@ import { alternatives, type Alternative, type Report } from '../planner'
 import { ALL_SLOTS, type Slot } from '../planner/types'
 import { blockDays } from './DishScreen'
 import { DishPicture } from './DishPicture'
-import { goalTone, num, proteinTone, rub, signed, SLOT } from './labels'
+import { goalTone, num, proteinTone, money, signed, SLOT } from './labels'
 import { dishHash } from './route'
 import type { Catalog } from '../planner/types'
 import type { SavedPlan } from './storage'
@@ -52,7 +52,7 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
                 <span>{recipe.minutes} мин</span>
               </p>
               {used && <p className="used">{used}</p>}
-              {over > 0 && <p className="warn">Выше бюджета на {rub(over)}</p>}
+              {over > 0 && <p className="warn">Выше бюджета на {money(over)}</p>}
             </div>
             <button type="button" disabled={busy} aria-label={`Выбрать: ${recipe.name}`} onClick={() => onChoose(recipe.id)}>Выбрать</button>
           </li>

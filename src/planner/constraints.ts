@@ -1,8 +1,8 @@
-import { getIngredient, recipeAllergens, recipeLactose } from '../data'
+import { getIngredient, recipeAllergens, recipeLactose, recipeOrigin } from '../data'
 import type { Recipe } from '../data/types'
 import { NO_COOK, type Catalog, type Limits } from './types'
 
-export type Limit = 'allergens' | 'excluded' | 'spicy' | 'tools' | 'lactose'
+export type Limit = 'allergens' | 'excluded' | 'spicy' | 'tools' | 'lactose' | 'diet'
 
 const LACTOSE = { none: 0, low: 1, yes: 2 }
 
@@ -15,5 +15,9 @@ export function violations(recipe: Recipe, limits: Limits, lookup: Catalog['ingr
   if (recipe.spicy && !limits.spicy) broken.push('spicy')
   if (recipe.tools.some((t) => t !== NO_COOK && !limits.tools.includes(t))) broken.push('tools')
   if (LACTOSE[recipeLactose(recipe, lookup)] > LACTOSE[limits.lactose]) broken.push('lactose')
+  if (limits.diet && limits.diet !== 'any') {
+    const origin = recipeOrigin(recipe, lookup)
+    if (origin === 'meat' || (origin === 'animal' && limits.diet === 'vegan')) broken.push('diet')
+  }
   return broken
 }

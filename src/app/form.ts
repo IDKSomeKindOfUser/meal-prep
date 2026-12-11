@@ -1,7 +1,7 @@
 import type { Allergen, Lactose } from '../data/types'
 import { dailyNorm, type Profile } from '../planner/norm'
 import { isWish, type Prefer } from '../planner/prefer'
-import { TOOLS, type CookTimes, type Settings } from '../planner/types'
+import { TOOLS, type CookTimes, type Diet, type Settings } from '../planner/types'
 
 export const PEOPLE = [1, 2, 3, 4, 5, 6] as const
 export type Person = (typeof PEOPLE)[number]
@@ -17,6 +17,7 @@ export interface Form {
   goal: Profile['goal']
   kcal: string
   protein: string
+  diet: Diet
   allergens: Allergen[]
   excluded: string[]
   spicy: boolean
@@ -35,7 +36,7 @@ export interface Form {
 export const EMPTY_FORM: Form = {
   normBy: 'profile', sex: '', age: '', height: '', weight: '', activity: 'light', goal: 'keep',
   kcal: '', protein: '',
-  allergens: [], excluded: [], spicy: true, tools: [...TOOLS], lactose: 'yes',
+  diet: 'any', allergens: [], excluded: [], spicy: true, tools: [...TOOLS], lactose: 'yes',
   cookTimes: 2, weeks: 1, people: 1, maxMinutes: '', budget: '',
   prefer: { meats: [], kinds: [] },
 }
@@ -98,6 +99,7 @@ export function readForm(form: Form): { ok: true; settings: Settings } | { ok: f
     settings: {
       ...goal, budget,
       allergens: form.allergens, excluded: form.excluded, spicy: form.spicy, tools: form.tools, lactose: form.lactose,
+      ...(form.diet !== 'any' && { diet: form.diet }),
       weeks: form.weeks, cookTimes: form.cookTimes,
       ...(form.people > 1 && { people: form.people }),
       maxMinutes: form.maxMinutes === '' ? null : Number(form.maxMinutes),

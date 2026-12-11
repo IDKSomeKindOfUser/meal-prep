@@ -1,5 +1,5 @@
 import type { Ingredient } from '../data/types'
-import { ALLERGEN, rub } from './labels'
+import { ALLERGEN, money } from './labels'
 import type { Extra, Wish } from './wishes'
 
 /** One thing understood from a phrase, with what the wish is without it. */
@@ -11,7 +11,7 @@ const without = <K extends 'allergens' | 'excluded' | 'tools'>(key: K, value: st
 /** The limits in a wish, for the user to check. */
 export function wishParts(wish: Wish, ingredient: (id: string) => Ingredient): Part[] {
   return [
-    ...(wish.budget !== null ? [{ key: 'budget', label: `Бюджет ${rub(wish.budget)}`, drop: (x: Extra) => ({ ...x, budget: null }) }] : []),
+    ...(wish.budget !== null ? [{ key: 'budget', label: `Бюджет ${money(wish.budget)}`, drop: (x: Extra) => ({ ...x, budget: null }) }] : []),
     ...(wish.minutes !== null ? [{ key: 'minutes', label: `До ${wish.minutes} минут`, drop: (x: Extra) => ({ ...x, minutes: null }) }] : []),
     ...wish.allergens.map((a) => ({ key: `allergen-${a}`, label: `Аллергия: ${ALLERGEN[a].toLowerCase()}`, drop: without('allergens', a) })),
     ...wish.excluded.map((id) => ({ key: `excluded-${id}`, label: `Исключить: ${ingredient(id).name}`, drop: without('excluded', id) })),

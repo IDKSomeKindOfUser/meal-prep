@@ -8,7 +8,7 @@ import { meatsOf } from '../planner/prefer'
 import { NO_LIMITS, type Settings } from '../planner/types'
 import { answer, hear, heardByModel, type Context } from './assistant'
 import { addDays } from './dates'
-import { num, rub } from './labels'
+import { num, money } from './labels'
 import { wishSettings } from './wishes'
 
 const products = [...ingredients.values()]
@@ -93,7 +93,7 @@ describe('the reply', () => {
     expect(reply('что завтра на ужин?').text).toBe(`Завтра, 9 декабря, ужин: «${recipe.name}». Порция: ${num(kcal)} ккал и ${num(protein)} г белка, готовится около ${recipe.minutes} минут.`)
     expect(reply('сколько белка в среду?').text).toBe(`Завтра, 9 декабря: ${num(report.days[2]!.protein)} г белка.`)
     expect(reply('скока калорий сегодня').text).toBe(`Сегодня, 8 декабря: ${num(report.days[1]!.kcal)} ккал.`)
-    expect(reply('сколько стоит меню на неделю?').text).toBe(`Продукты на всё меню стоят около ${rub(report.shopping.total)}.`)
+    expect(reply('сколько стоит меню на неделю?').text).toBe(`Продукты на всё меню стоят около ${money(report.shopping.total)}.`)
     expect(reply('когда готовить в следующий раз?').text).toContain('Готовить: пятница, 11 декабря')
     expect(reply('что в пятницу?').text).toContain(dish(4, 0).recipe.name)
     expect(reply('что в пятницу?', { today: '2027-01-10' }).text).toContain('закончилось')

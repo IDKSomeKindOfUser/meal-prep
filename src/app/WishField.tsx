@@ -1,3 +1,4 @@
+import { inRoubles } from './currency'
 import { useEffect, useRef, useState } from 'react'
 import { ai, AiError, type Source } from '../ai'
 import { SourceNote } from '../ai/ModelLoader'
@@ -40,7 +41,8 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
     setSource(null)
     setError('')
     const { products, catalog } = context
-    const heard = hear(text, products, catalog.recipes)
+    const asked = inRoubles(text)
+    const heard = hear(asked, products, catalog.recipes)
     const tell = (heard: Heard, source: Source | 'rules') => {
       const reply = answer(heard, context)
       onReply(reply)
@@ -52,7 +54,7 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
       setStage('Запускаем нейросеть…')
       let read: Awaited<ReturnType<typeof ai.parse>>
       try {
-        read = await ai.parse(WISH_TASK, text, {
+        read = await ai.parse(WISH_TASK, asked, {
           signal,
           onLoad: (done) => setStage(done < 1 ? `Загружаем нейросеть в память: ${Math.floor(done * 100)} %` : 'Читает пожелание…'),
         })

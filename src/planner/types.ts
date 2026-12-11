@@ -20,7 +20,12 @@ export interface Limits {
   tools: string[]
   /** The highest lactose level allowed. */
   lactose: Lactose
+  /** Absent in plans saved before it existed: any. */
+  diet?: Diet
 }
+
+export const DIETS = ['any', 'vegetarian', 'vegan'] as const
+export type Diet = (typeof DIETS)[number]
 
 export const TOOLS = ['плита', 'аэрогриль', 'духовка'] as const
 export const NO_COOK = 'без готовки'

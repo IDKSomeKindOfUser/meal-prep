@@ -12,6 +12,7 @@ import { leftovers } from './app/leftovers'
 import { makeCatalog } from './app/catalog'
 import { ingredients } from './data'
 import { useCloud } from './app/cloud'
+import { refreshRates, useCurrency } from './app/currency'
 import { EMPTY_RECIPE, recipeDraft, unfitDishes, type OwnProduct } from './app/own'
 // Rarely opened screens load on demand, so the first visit downloads less.
 const PricesScreen = lazy(() => import('./app/PricesScreen').then((m) => ({ default: m.PricesScreen })))
@@ -61,6 +62,8 @@ export function App() {
   /** An edit by the user. */
   const setState = useCallback((change: (s: SavedState) => SavedState) => setStored((s) => stamp(s, change(s), Date.now())), [])
   const cloud = useCloud(state, setStored)
+  // Every sum on the screens is redrawn in the new currency.
+  const { currency } = useCurrency()
   const [wanted, setWanted] = useState(() => parseHash(location.hash))
   /** `null`: follow the calendar. */
   const [chosenDay, setChosenDay] = useState<number | null>(null)
@@ -86,6 +89,12 @@ export function App() {
   const { form, plan } = state
   const catalog = useMemo(() => makeCatalog(state.prices, state.own), [state.prices, state.own])
 
+  useEffect(() => {
+    const refresh = () => void refreshRates()
+    refresh()
+    addEventListener('online', refresh)
+    return () => removeEventListener('online', refresh)
+  }, [currency])
   useEffect(() => watchUpdates((apply) => setUpdate(() => apply)), [])
   useEffect(() => setUnsaved(!saveState(state)), [state])
   useEffect(() => {

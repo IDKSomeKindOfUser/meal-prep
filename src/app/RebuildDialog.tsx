@@ -7,7 +7,7 @@ import type { Catalog, Slot } from '../planner/types'
 import { DishPicture } from './DishPicture'
 import { Checks, Choice, Disclose, options, ProductChecks } from './fields'
 import { dayMonth, weekday, weekdayShort } from './dates'
-import { KIND, MEAT, num, signed, SLOT } from './labels'
+import { KIND, MEAT, num, signed, signedMoney, SLOT } from './labels'
 import { answersFrom, refuse, SIMPLE_MINUTES, want, type Answers } from './questions'
 import { clearText, WISH_TEXT } from './recipeText'
 import type { SavedPlan } from './storage'
@@ -124,7 +124,7 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
                     <p className="facts">
                       <span>{num(kcal)} ккал <b>{signed(kcal - now.day.kcal)}</b></span>
                       <span>белок {num(protein)} г <b>{signed(protein - now.day.protein)}</b></span>
-                      <span>чек <b>{signed(Math.round(costChange))} ₽</b></span>
+                      <span>чек <b>{signedMoney(costChange)}</b></span>
                       <span>{recipe.minutes} мин</span>
                     </p>
                   </div>
@@ -143,7 +143,7 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
           hint="Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же." />}
         <p className="hint">Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.</p>
         {(budget || on.some((p) => p.key === 'budget')) && <p className="hint">Бюджет задан, поэтому дешёвые блюда важнее пожеланий: отмеченное может и не попасться.</p>}
-        <Checks legend="Что из мяса и рыбы хочется" options={options(MEAT)} value={answers.meats} onChange={set('meats')} />
+        {(plan.settings.diet ?? 'any') === 'any' && <Checks legend="Что из мяса и рыбы хочется" options={options(MEAT)} value={answers.meats} onChange={set('meats')} />}
         <Checks legend="Какие блюда хочется" options={options(KIND)} value={answers.kinds} onChange={(kinds) => setAnswers((a) => want(a, kinds))} />
         <Checks legend="Не хочу блюда" options={options(KIND)} value={answers.avoid ?? []} onChange={(avoid) => setAnswers((a) => refuse(a, avoid))}
           hint="Попадутся, только если больше ничего не подойдёт." />
