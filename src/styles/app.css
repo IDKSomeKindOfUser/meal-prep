@@ -817,9 +817,18 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
   .chip:hover :checked + span { background: color-mix(in oklab, var(--accent) 24%, var(--surface)); }
 }
 @media (prefers-reduced-motion: reduce) { .go:active, :is(.textbtn, .tonal):active { translate: none; } }
-/* Полосы у карточки с фото нет, поэтому оттенки блюда переливаются в метке приёма. Оттенка в смеси 10%: при большей доле светлый оттенок #e3d6b8 опускает белый текст «Ужина» ниже 4.5:1. */
+/* Полосы у карточки с фото нет, поэтому оттенки блюда переливаются в метке приёма. Запасной вариант без относительных цветов: оттенка 10%, иначе светлый #e3d6b8 опускает белый текст «Ужина» ниже 4.5:1. */
 .meals .dish[data-tinted] .facts > li:first-child {
   background: linear-gradient(90deg, var(--mark), color-mix(in oklab, var(--tint-1, var(--mark)) 10%, var(--mark)), color-mix(in oklab, var(--tint-2, var(--mark)) 10%, var(--mark)), var(--mark)) 0 0 / 300% 100%;
+}
+/* Оттенка 55%, чтобы блюда заметно различались. Под белым текстом светлота смеси ограничена (--tint-l-max), контраст от 4.6:1 при любом оттенке. */
+[data-slot='dinner'], [data-slot^='snack'] { --tint-l-max: .53; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) [data-slot] { --tint-l-max: 1; } }
+:root[data-theme='dark'] [data-slot] { --tint-l-max: 1; }
+@supports (color: oklch(from red l c h)) {
+  .meals .dish[data-tinted] .facts > li:first-child {
+    background: linear-gradient(90deg, var(--mark), oklch(from color-mix(in oklab, var(--tint-1, var(--mark)) 55%, var(--mark)) min(l, var(--tint-l-max, 1)) c h), oklch(from color-mix(in oklab, var(--tint-2, var(--mark)) 55%, var(--mark)) min(l, var(--tint-l-max, 1)) c h), var(--mark)) 0 0 / 300% 100%;
+  }
 }
 @media (prefers-reduced-motion: no-preference) { .meals .dish[data-tinted] .facts > li:first-child { animation: tag-flow 6s ease-in-out infinite alternate; } }
 @keyframes tag-flow { to { background-position: 100% 0; } }

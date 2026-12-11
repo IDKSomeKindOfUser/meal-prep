@@ -1,7 +1,7 @@
 import type { Recipe } from '../data/types'
 
 /** Extra colors of a dish next to the meal color: what the dish is known for. */
-export type Tint = 'sea' | 'chili' | 'spice' | 'olive' | 'berry' | 'milk' | 'leaf'
+export type Tint = 'sea' | 'chili' | 'spice' | 'olive' | 'berry' | 'milk' | 'leaf' | 'meat' | 'forest' | 'grain'
 
 const has = (recipe: Recipe, ids: readonly string[]) => recipe.ingredients.some((i) => ids.includes(i.id))
 const grams = (recipe: Recipe, ids: readonly string[]) =>
@@ -12,9 +12,11 @@ const HOT = ['Азиатская', 'Китайская', 'Японская', 'М
 const EAST = ['Среднеазиатская', 'Ближневосточная', 'Индийская', 'Грузинская']
 const SOUTH = ['Средиземноморская', 'Итальянская', 'Европейская']
 const FRUIT = ['berries', 'apple', 'banana', 'dates', 'mandarin']
-const MILK = ['cowmilk', 'milk', 'kefir', 'yogurt', 'cottage']
+const MILK = ['cowmilk', 'milk', 'kefir', 'yogurt', 'cottage', 'cheese']
 const LEGUMES = ['lentg', 'lentr', 'beans', 'chickpea']
 const GREENS = ['spinach', 'broccoli', 'iceberg', 'cucumber', 'tomato', 'zucchini', 'cabbage', 'pepper', 'vegmix', 'greens', 'daikon']
+const MEAT = ['beef', 'bmince', 'pork']
+const GRAINS = ['buckw', 'millet', 'bulgur', 'couscous', 'rice', 'pasta', 'noodle', 'oats', 'potato']
 /** Enough vegetables to call the dish green. */
 const GREEN_GRAMS = 150
 
@@ -27,6 +29,9 @@ const RULES: [Tint, (r: Recipe) => boolean][] = [
   ['berry', (r) => has(r, FRUIT)],
   ['milk', (r) => has(r, MILK)],
   ['leaf', (r) => has(r, LEGUMES) || grams(r, GREENS) >= GREEN_GRAMS],
+  ['meat', (r) => has(r, MEAT)],
+  ['forest', (r) => has(r, ['mush'])],
+  ['grain', (r) => has(r, GRAINS)],
 ]
 
 /** At most two tints of a dish, the most telling first. */
