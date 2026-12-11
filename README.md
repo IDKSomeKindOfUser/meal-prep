@@ -10,7 +10,7 @@ I made it for myself. I cook twice a week and do most of the planning on my phon
 
 ## What it does
 
-You enter your calorie target (or let the site estimate it), what you can't eat, how often you cook and how much you want to spend. It picks from 244 recipes and scales the portions to fit.
+You enter your calorie target (or let the site estimate it), what you can't eat, how often you cook and how much you want to spend. It picks from 300 recipes and scales the portions to fit.
 
 Allergens, excluded products and missing kitchen equipment are hard limits, and the planner never breaks them. It also won't plan a dish that would spoil before the next cooking day. Budget works differently: if the money isn't enough, you get the cheapest menu it found and the amount you're short.
 

@@ -57,7 +57,8 @@ describe('wishes before a rebuild', () => {
   test('eggs come more often, porridge almost never', () => {
     const porridge = (r: (typeof recipes)[number]) => kindsOf(r).includes('porridge')
     const eggs = (r: (typeof recipes)[number]) => kindsOf(r).includes('eggs')
-    const wished = dishes({ prefer: { meats: [], kinds: ['eggs'], avoid: ['porridge'] } }), before = dishes({})
+    const seeds = Array.from({ length: 10 }, (_, i) => i + 1)
+    const wished = dishes({ prefer: { meats: [], kinds: ['eggs'], avoid: ['porridge'] } }, seeds), before = dishes({}, seeds)
     expect(count(before, porridge)).toBeGreaterThan(0)
     expect(count(wished, porridge)).toBe(0)
     expect(count(wished, eggs)).toBeGreaterThan(count(before, eggs) * 1.2)

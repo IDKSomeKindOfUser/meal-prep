@@ -53,7 +53,7 @@ describe('vegan snacks and vegetarian mains', () => {
 })
 
 test('portions of the new dishes keep to the rules', () => {
-  const fresh = /^(b-v-|b-d-|m-vg-|m-vt-|s-v-)/
+  const fresh = /^([bms]-e-|b-v-|b-d-|m-vg-|m-vt-|s-v-)/
   const want = { breakfast: 550, main: 550, snack: 346 }
   const protein = { breakfast: 30, main: 35, snack: 0 }
   for (const r of defaultCatalog.recipes.filter((r) => fresh.test(r.id))) {
