@@ -34,5 +34,8 @@
  "water": 0.4,
  "flour": 1,
  "oats": 1,
- "cottage": 0.95
+ "cottage": 0.95,
+ "tofu": 0.85,
+ "soymince": 3,
+ "peas": 0.95
 }

@@ -1,0 +1,2 @@
+#!/bin/sh
+node scripts/rules.mjs --staged && npx vitest run src/rules.test.ts

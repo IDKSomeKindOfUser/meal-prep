@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
-    "test": "vitest run",
+    "test": "vitest run src",
+    "rules": "node scripts/rules.mjs",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "extract": "node scripts/extract.mjs"
   },
   "dependencies": {

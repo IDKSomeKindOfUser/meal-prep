@@ -295,7 +295,8 @@ test('cooking and shopping grow with the number of people, the per-person norm s
   const { menu } = plan()
   const one = describeMenu(menu, usual, catalog)
   const two = describeMenu(menu, { ...usual, people: 2 }, catalog)
-  expect(two.days[0]!.kcal).toBeCloseTo(one.days[0]!.kcal)
+  // Whole pieces (an egg, a lavash) are shared out among more portions, so a few kcal may shift.
+  expect(Math.abs(two.days[0]!.kcal - one.days[0]!.kcal)).toBeLessThan(usual.kcal * 0.01)
   expect(two.cookings[0]!.dishes[0]!.portions).toBe(one.cookings[0]!.dishes[0]!.portions * 2)
   expect(two.shopping.total).toBeGreaterThan(one.shopping.total * 1.5)
 })

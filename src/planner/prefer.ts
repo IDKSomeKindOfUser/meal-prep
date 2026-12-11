@@ -41,14 +41,14 @@ const KIND_BY_INGREDIENT: [Kind, string[]][] = [
   ['rice', ['rice']],
   ['buckwheat', ['buckw']],
   ['potato', ['potato']],
-  ['legumes', ['lentr', 'lentg', 'beans', 'chickpea']],
+  ['legumes', ['lentr', 'lentg', 'beans', 'chickpea', 'tofu', 'soymince', 'peas']],
   ['wrap', ['lavash', 'tortilla']],
   ['cottage', ['cottage']],
   ['dairy', ['cottage', 'milk', 'cowmilk', 'kefir', 'yogurt', 'cheese']],
 ]
 /** Grams in a portion, about two eggs: less only binds a dough. */
 const EGG_DISH = 100
-const VEGETABLES = ['onion', 'carrot', 'pepper', 'tomato', 'ctomato', 'cucumber', 'zucchini', 'broccoli', 'cabbage', 'peking', 'iceberg', 'spinach', 'daikon', 'vegmix', 'greens', 'mush', 'gbeans', 'corn']
+const VEGETABLES = ['onion', 'carrot', 'pepper', 'tomato', 'ctomato', 'cucumber', 'zucchini', 'broccoli', 'cabbage', 'peking', 'iceberg', 'spinach', 'daikon', 'vegmix', 'greens', 'mush', 'gbeans', 'corn', 'peas']
 /** Grams in a portion: less is just the onion and the sauce of an ordinary dish. */
 const VEGETABLE_DISH = 200
 /** In a main dish these are only a part of the sauce. */

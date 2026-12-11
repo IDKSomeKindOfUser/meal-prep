@@ -1218,5 +1218,46 @@
     "status": "found"
    }
   ]
+ },
+ "tofu": {
+  "packGrams": 250,
+  "records": [
+   {
+    "price": 172,
+    "grams": 250,
+    "shop": "spar",
+    "date": "2026-12-11",
+    "url": null,
+    "status": "estimate",
+    "note": "Оценка по цене ВкусВилла: в каталоге SPAR Калининграда тофу не нашли."
+   }
+  ]
+ },
+ "soymince": {
+  "packGrams": 200,
+  "records": [
+   {
+    "price": 90,
+    "grams": 200,
+    "shop": "spar",
+    "date": "2026-12-11",
+    "url": null,
+    "status": "estimate",
+    "note": "Оценка: в каталоге SPAR Калининграда соевого фарша не нашли."
+   }
+  ]
+ },
+ "peas": {
+  "packGrams": 400,
+  "records": [
+   {
+    "price": 149.99,
+    "grams": 400,
+    "shop": "spar",
+    "date": "2026-12-11",
+    "url": "https://spar-online.ru/catalog/ovoshchi_frukty_griby_zelen_1/zamorozhennye_ovoshchi_yagody_i_griby_1/19974527/",
+    "status": "found"
+   }
+  ]
  }
 }

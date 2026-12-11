@@ -1534,5 +1534,63 @@
    ]
   },
   "lactose": "none"
+ },
+ {
+  "id": "tofu",
+  "name": "Тофу плотный",
+  "category": "Бакалея и соусы",
+  "kcal": 132,
+  "protein": 14,
+  "fat": 7.5,
+  "carbs": 2,
+  "pieceGrams": null,
+  "pieceLabel": null,
+  "buyBy": "pack",
+  "place": "store",
+  "allergens": {
+   "contains": [
+    "soy"
+   ],
+   "may": []
+  },
+  "lactose": "none"
+ },
+ {
+  "id": "soymince",
+  "name": "Соевый фарш сухой (текстурат)",
+  "category": "Бакалея и соусы",
+  "kcal": 290,
+  "protein": 50,
+  "fat": 1,
+  "carbs": 20,
+  "pieceGrams": null,
+  "pieceLabel": null,
+  "buyBy": "pack",
+  "place": "store",
+  "allergens": {
+   "contains": [
+    "soy"
+   ],
+   "may": []
+  },
+  "lactose": "none"
+ },
+ {
+  "id": "peas",
+  "name": "Горошек зелёный замороженный",
+  "category": "Овощи",
+  "kcal": 75,
+  "protein": 5,
+  "fat": 0.4,
+  "carbs": 12,
+  "pieceGrams": null,
+  "pieceLabel": null,
+  "buyBy": "pack",
+  "place": "store",
+  "allergens": {
+   "contains": [],
+   "may": []
+  },
+  "lactose": "none"
  }
 ]

@@ -133,7 +133,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
 
         {shows('limits') && <Group title="Что нельзя" count={count('limits')}>
           <Choice name="diet" legend="Питание" value={form.diet} onChange={set('diet')} options={options(DIET)}
-            hint={form.diet === 'any' ? undefined : form.diet === 'vegan' ? 'Без мяса, рыбы, молочного, яиц и мёда. Блюд пока мало, меню может не собраться.' : 'Без мяса, рыбы и морепродуктов. Блюд пока мало, меню может не собраться.'} />
+            hint={form.diet === 'any' ? undefined : form.diet === 'vegan' ? 'Без мяса, рыбы, молочного, яиц и мёда.' : 'Без мяса, рыбы и морепродуктов.'} />
           <Checks legend="Аллергены" clearable value={form.allergens} onChange={set('allergens')}
             options={ALLERGENS.map((a) => [a, ALLERGEN[a]] as const)}
             hint="Убираем и блюда, где аллерген только возможен. Составы взяты обычные, поэтому этикетку на пачке всё равно проверяйте." />

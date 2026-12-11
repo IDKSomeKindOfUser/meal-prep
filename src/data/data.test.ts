@@ -6,15 +6,15 @@ const list = [...ingredients.values()]
 const byId = (id: string) => recipes.find((r) => r.id === id)!
 
 describe('целостность', () => {
-  it('79 продуктов и 162 рецептов с уникальными id', () => {
-    expect(ingredients.size).toBe(79)
-    expect(recipes).toHaveLength(162)
-    expect(new Set(recipes.map((r) => r.id)).size).toBe(162)
+  it('82 продукта и 244 рецептов с уникальными id', () => {
+    expect(ingredients.size).toBe(82)
+    expect(recipes).toHaveLength(244)
+    expect(new Set(recipes.map((r) => r.id)).size).toBe(244)
   })
 
-  it('типы рецептов: 51 завтрак, 82 основных, 29 перекусов', () => {
+  it('типы рецептов: 76 завтраков, 123 основных, 45 перекусов', () => {
     const n = (t: string) => recipes.filter((r) => r.type === t).length
-    expect([n('breakfast'), n('main'), n('snack')]).toEqual([51, 82, 29])
+    expect([n('breakfast'), n('main'), n('snack')]).toEqual([76, 123, 45])
   })
 
   it('рецепты и выходы ссылаются на известные продукты', () => {
@@ -65,7 +65,7 @@ describe('аллергены', () => {
       crustaceans: ['shrimp'],
       peanuts: ['pbutter'],
       nuts: ['nuts'],
-      soy: ['gochu', 'soy'],
+      soy: ['gochu', 'soy', 'soymince', 'tofu'],
       sesame: ['hummus', 'sesoil'],
       mustard: [],
     })
