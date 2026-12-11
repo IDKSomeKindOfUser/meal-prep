@@ -6,11 +6,11 @@ Try it: https://meal-prep-orpin-one.vercel.app
 
 ![Three phone screens: today's meals, the shopping list, and the cooking plan](docs/screens.png)
 
-I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The interface and the recipes are in Russian, prices are in rubles and come from Kaliningrad. There is a [Russian README](README.ru.md) too.
+I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The app works in Russian and in English, recipe steps included. I collected the prices in rubles in Kaliningrad shops and at the market. If you'd rather see dollars or euros, the site converts them at the Bank of Russia rate for the day. There is a [Russian README](README.ru.md) too.
 
 ## What it does
 
-You enter your calorie target (or let the site estimate it), what you can't eat, how often you cook and how much you want to spend. It picks from 300 recipes and scales the portions to fit.
+You enter your calorie target (or let the site estimate it), what you can't eat, how often you cook and how much you want to spend. Vegetarian and vegan menus work too. It picks from 300 recipes, each with a photo, and scales the portions to fit.
 
 Allergens, excluded products and missing kitchen equipment are hard limits, and the planner never breaks them. It also won't plan a dish that would spoil before the next cooking day. Budget works differently: if the money isn't enough, you get the cheapest menu it found and the amount you're short.
 
@@ -22,13 +22,15 @@ Besides that, you can:
 - tell it what's still in the fridge before a rebuild, so you don't buy it again
 - follow a cooking day in order, with timers inside the recipe steps
 - add your own recipes and correct the prices
+- see which dishes are light and which are heavy (if you're over 60 or don't move much, the menu leans towards the light ones)
+- switch to a dark theme
 - install it on a phone and use it offline
 
 You only need an account to sync between devices. The calorie numbers come from reference tables, so treat them as estimates.
 
 ## The AI part
 
-Two things use a language model: you can paste a recipe as plain text and get the form filled in, and you can describe what you want in the menu in your own words ("more fish, keep it under 4000").
+Two things use a language model: you can paste a recipe as plain text and get the form filled in, and you can describe what you want in the menu in your own words ("more fish, keep it under 4000"). Both work in English as well as Russian.
 
 The model runs in your browser, not on a server. It is Qwen3.5-2B, run through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. I chose this so that your recipes and wishes never leave the device, and so the site costs nothing to run.
 
@@ -50,7 +52,7 @@ The planner runs in the browser, in a Web Worker. It filters out recipes that do
 - `supabase/schema.sql` has the table and the access rules
 - `scripts/` has helpers for photos, icons and the offline build
 
-The tests check the data as well as the code. If a recipe's calories don't match its ingredients, the test run fails.
+The tests check the data as well as the code. If a recipe's calories don't match its ingredients, the test run fails. The rules the app must never break, like allergens or how portions are rounded, are written down in `RULES.md` in Russian. Each one has its own test, and a git hook won't let a commit through while any of them fails.
 
 ## Run it locally
 
@@ -61,7 +63,7 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the tests and `npm run build` makes a production build.
+`npm test` runs the tests, `npm run rules` makes sure no old rule in `RULES.md` was quietly rewritten, and `npm run build` makes a production build.
 
 ## Sync (optional)
 
