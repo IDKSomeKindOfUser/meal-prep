@@ -287,3 +287,12 @@ describe('R16 an English phrase bans the same as a Russian one', () => {
     }
   })
 })
+
+// R17
+describe('R17 в «кухне» блюда стоит кухня', () => {
+  it('в cuisine нет способов готовки и продуктов', () => {
+    const KITCHENS = new Set(['Американская', 'Мексиканская', 'Домашняя', 'Русская', 'Ближневосточная', 'Средиземноморская', 'Азиатская', 'Индийская', 'Среднеазиатская', 'Итальянская', 'Грузинская', 'Китайская', 'Японская', 'Европейская'])
+    const odd = recipes.filter((r) => !KITCHENS.has(r.cuisine)).map((r) => `${r.id}: ${r.cuisine}`)
+    expect(odd).toEqual([])
+  })
+})
