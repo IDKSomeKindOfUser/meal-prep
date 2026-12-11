@@ -201,7 +201,7 @@ section > .meals { padding-inline: 0; }
 .progress p { margin: 0 0 var(--space-1); color: var(--muted); font-size: var(--text-s); font-weight: 600; font-variant-numeric: tabular-nums; }
 .progress .track { block-size: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 /* Полоса растёт плавно и чуть дольше, чем рисуется галочка. */
-.progress .track i { display: block; block-size: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transition: scale .7s cubic-bezier(.65, 0, .35, 1); }
+.progress .track i { display: block; block-size: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transition: scale .7s var(--ease-in-out); }
 /* Номер, галочка и первая строка шага стоят на одной линии высотой 24px. */
 .steps { padding: 0; counter-reset: step; }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); padding: var(--space-3) 0; max-width: 65ch; }
@@ -245,7 +245,6 @@ section > .meals { padding-inline: 0; }
   display: grid; place-items: center; width: 100%; min-height: 52px; margin-top: var(--space-4); border: 0; border-radius: var(--radius-button);
   background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
 }
-.go { transition: background-color 0.2s var(--ease), scale 0.15s var(--ease); }
 @media (hover: hover) { .go:hover { background: color-mix(in oklab, var(--accent), var(--ink) 18%); } }
 .go:active:not(:disabled) { scale: 0.98; }
 .go:disabled { cursor: progress; background: var(--muted); color: var(--ground); }
@@ -362,12 +361,10 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .total b { font-size: var(--text-l); }
 .buy li { border-bottom: 1px solid var(--line); }
 .buy label { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 0; cursor: pointer; }
-.buy input { flex: none; width: 24px; height: 24px; margin: 0; }
 /* Галочка чуть проседает под пальцем: короткий отклик на нажатие. */
 .buy input, .steps input, .amounts input {
   appearance: none; display: grid; place-content: center; flex: none; width: 24px; height: 24px; margin: 0; cursor: pointer;
   background: var(--surface); border: 2px solid var(--control); border-radius: 8px;
-  transition: scale 0.12s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .buy input::after, .steps input::after, .amounts input::after {
   content: ''; width: 6px; height: 11px; margin-top: -2px; border: solid var(--on-accent); border-width: 0 2.5px 2.5px 0; rotate: 42deg;
@@ -530,7 +527,6 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Шаги: галочка и таймер */
 .steps label { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-2); align-items: start; min-height: 48px; cursor: pointer; }
 .steps input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
-.steps li { transition: opacity 0.2s var(--ease); }
 .steps .ticked { opacity: 0.65; }
 .steps label span { line-height: 1.5; }
 .timers { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0 36px; }
@@ -540,7 +536,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .timers { grid-column: 3; grid-row: 1; flex-direction: column; align-items: end; margin: -8px 0 0; }
 }
 /* Ширина не прыгает, когда «10 мин» сменяется на «9:59» и «Готово». */
-.timer { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 7.5em; gap: 6px; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color 0.2s var(--ease), scale 0.15s var(--ease); }
+.timer { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 7.5em; gap: 6px; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .timer:hover { background: color-mix(in oklab, var(--accent) 10%, transparent); } }
 .timer svg { flex: none; width: 18px; height: 18px; }
 .timer:active { scale: 0.95; }
@@ -614,7 +610,6 @@ button.tonal[data-on] { background: var(--accent); color: var(--on-accent, #fff)
 .buy input:active, .steps input:active, .amounts input:active { transition-duration: .3s, .3s, .12s; }
 .buy input::after, .steps input::after, .amounts input::after { transition: clip-path .15s var(--ease); }
 .buy input:checked::after, .steps input:checked::after, .amounts input:checked::after { transition: clip-path .35s var(--ease) .06s; }
-.steps li { transition: opacity .3s var(--ease); }
 /* Зачёркивание везде одно: линия прочерчивается слева направо и убирается быстрее. */
 .line { background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0 2px; transition: background-size .3s var(--ease); }
 :is(.steps li, .amounts li).ticked .line, .buy :checked ~ .what .line, .buy :checked ~ .qty .line { background-size: 100% 2px; transition: background-size .32s var(--ease) .04s; }
@@ -682,9 +677,9 @@ nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(
 .chip :checked + span::before { animation: pop .35s var(--spring); }
 
 /* Сводки растут от нуля при появлении. Рост ждёт, пока экран проявится, и идёт ровно, иначе он прячется за сменой экрана. */
-.bar i { transform-origin: left; transition: inline-size .4s var(--ease), scale .8s cubic-bezier(.65, 0, .35, 1) .2s; }
-.daychart i { transform-origin: bottom; transition: background-color .3s var(--ease), scale .8s cubic-bezier(.65, 0, .35, 1) .2s; }
-.ring circle + circle { transition: stroke-dasharray .8s cubic-bezier(.65, 0, .35, 1) .2s; }
+.bar i { transform-origin: left; transition: inline-size .4s var(--ease), scale .8s var(--ease-in-out) .2s; }
+.daychart i { transform-origin: bottom; transition: background-color .3s var(--ease), scale .8s var(--ease-in-out) .2s; }
+.ring circle + circle { transition: stroke-dasharray .8s var(--ease-in-out) .2s; }
 @starting-style {
   .bar i, .daychart i { scale: 0; }
   .ring circle + circle { stroke-dasharray: 0 100; }

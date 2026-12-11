@@ -23,7 +23,7 @@ export function useMorph(ref: RefObject<HTMLElement | null>, key: unknown) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     running.current = el.animate(
       [{ width: `${from.width}px`, height: `${from.height}px` }, { width: `${to.width}px`, height: `${to.height}px` }],
-      { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      { duration: 420, easing: curve('--ease') },
     )
   })
 }
@@ -31,4 +31,9 @@ export function useMorph(ref: RefObject<HTMLElement | null>, key: unknown) {
 function size(el: HTMLElement) {
   const { width, height } = el.getBoundingClientRect()
   return { width, height }
+}
+
+/** A timing curve from tokens.css, so scripted motion matches the CSS. */
+export function curve(token: '--ease' | '--spring'): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || 'ease-out'
 }
