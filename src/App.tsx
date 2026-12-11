@@ -246,7 +246,7 @@ export function App() {
       </a>
       <nav aria-label={t('Разделы')}>
         {links.map((s) => (
-          <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={s === screen ? 'page' : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' : undefined}
+          <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={s === screen ? 'page' : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe' || screen === 'credits') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' : undefined}
             onClick={() => { if (s === 'today') setChosenDay(null) }}>
             {(() => { const Icon = NAV_ICONS[s]; return <Icon aria-hidden="true" /> })()}
             {titles[s]}

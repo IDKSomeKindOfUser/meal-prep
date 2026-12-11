@@ -50,7 +50,7 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
       </section>
       <section>
         <h2>{t('Свои продукты')}</h2>
-        {own.products.length === 0 && <p>{t('Нужны, только если продукта нет в общем списке.')}</p>}
+        {own.products.length === 0 && <p className="sub">{t('Нужны, только если продукта нет в общем списке.')}</p>}
         <ul className="own">
           {own.products.map((p) => {
             const recipes = own.recipes.filter((r) => r.ingredients.some((i) => i.id === p.id))
