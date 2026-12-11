@@ -21,9 +21,10 @@ function NoPhoto() {
 /** The photo of a dish; a placeholder stays when there is no photo or it fails to load. */
 export function DishPicture({ recipe }: { recipe: Recipe }) {
   const [failed, setFailed] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+  /** `fresh`: the photo had to be waited for, so it fades in. */
+  const [loaded, setLoaded] = useState<false | 'cached' | 'fresh'>(false)
   // Фото из кэша может загрузиться раньше, чем React повесит onLoad.
-  const ref = useCallback((img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth > 0) setLoaded(true) }, [])
+  const ref = useCallback((img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth > 0) setLoaded('cached') }, [])
   if (!HAS_PHOTO.has(recipe.id) || failed) return <NoPhoto />
-  return <img ref={ref} loading="lazy" className={loaded ? 'art photo' : 'art photo loading'} onLoad={() => setLoaded(true)} src={`/photos/${recipe.id}.webp`} alt="" width="500" height="500" onError={() => setFailed(true)} />
+  return <img ref={ref} loading="lazy" className={loaded === 'fresh' ? 'art photo fresh' : loaded ? 'art photo' : 'art photo loading'} onLoad={() => setLoaded((was) => was || 'fresh')} src={`/photos/${recipe.id}.webp`} alt="" width="500" height="500" onError={() => setFailed(true)} />
 }

@@ -21,7 +21,7 @@ export function Toast<T>({ value, children }: { value: T | null | undefined | fa
     if (!node || still()) { setKept(null); return }
     const run = node.animate(
       [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(100%)' }],
-      { duration: 220, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+      { duration: 200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
     )
     // A toast that comes back mid-exit cancels the run: that is not an error.
     run.finished.then(() => setKept(null), () => {})

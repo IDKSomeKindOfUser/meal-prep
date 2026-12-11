@@ -280,7 +280,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .chip span {
   display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-3);
   background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius-button);
-  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), scale .1s var(--ease);
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), scale .1s var(--ease), box-shadow .2s var(--ease);
 }
 @media (hover: hover) { .chip:hover span { border-color: var(--ink); } }
 .chip:active span { scale: .97; }
@@ -317,6 +317,10 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   .said > *, .enter { animation: rise .4s var(--ease) backwards; }
   .said > :nth-child(2) { animation-delay: 60ms; }
   .said > :nth-child(3) { animation-delay: 120ms; }
+  /* Ошибки и подсказки у полей не выпрыгивают, а проступают. */
+  :is(.field, fieldset, .rows, .build, .group) .warn, .missing { animation: rise .3s var(--ease) backwards; }
+  /* Фото, которое пришлось ждать, проявляется поверх скелетона, а не вспыхивает. */
+  .art.photo.fresh { animation: swap-in .3s var(--ease) backwards; }
 }
 .exclude fieldset { margin-top: var(--space-4); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal[data-open], .exclude .disclose svg { transition: none; } }
@@ -595,10 +599,10 @@ button.tonal[data-on] { background: var(--accent); color: var(--on-accent, #fff)
 
 /* Мягкий отклик нажатий: быстрое проседание, на отпускании пружина. */
 :is(nav a, .days button, .tabs button, .back, .tonal, .go, .priced button, .textbtn, button.link, .timer, .options button) {
-  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .45s var(--spring);
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .45s var(--spring), translate .2s var(--ease), box-shadow .2s var(--ease);
 }
 :is(nav a, .days button, .tabs button, .back, .tonal, .go, .priced button, .textbtn, button.link, .timer, .options button):active {
-  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .12s var(--ease);
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .12s var(--ease), translate .08s var(--ease), box-shadow .08s var(--ease);
 }
 
 /* Галочка: рамка и заливка плавно меняются, сама галочка рисуется с небольшой задержкой, коробка пружинит. */
@@ -712,7 +716,7 @@ nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(
 @media (prefers-reduced-motion: reduce) { .shuffle svg { animation: none !important; transition: none; } }
 
 /* Пересборка меню на «Сегодня»: пунктирная плашка, другое действие, а не ещё одна карточка. */
-.reroll { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 64px; padding: var(--space-3) var(--space-4); border: 2px dashed color-mix(in oklab, var(--accent) 55%, var(--line)); border-radius: var(--radius-card); background: none; color: var(--ink); font: inherit; text-align: start; transition: background-color .2s var(--ease), border-color .2s var(--ease), scale .15s var(--ease); }
+.reroll { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 64px; padding: var(--space-3) var(--space-4); border: 2px dashed color-mix(in oklab, var(--accent) 55%, var(--line)); border-radius: var(--radius-card); background: none; color: var(--ink); font: inherit; text-align: start; transition: background-color .2s var(--ease), border-color .2s var(--ease), scale .15s var(--ease), opacity .2s var(--ease); }
 .reroll svg { flex: none; inline-size: 28px; block-size: 28px; color: var(--accent); }
 .reroll b { display: block; }
 .reroll small { display: block; color: var(--muted); font-size: var(--text-s); }
@@ -743,7 +747,7 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .find input::-webkit-search-cancel-button { display: none; }
 @starting-style { .find input { inline-size: 44px; opacity: 0; } }
 /* Закрытие: поле сворачивается обратно в круглую кнопку, иконки гаснут раньше. */
-.find[data-closing] input { inline-size: 44px; opacity: 0; transition: inline-size .26s var(--ease), opacity .26s ease-in; }
+.find[data-closing] input { inline-size: 44px; opacity: 0; transition: inline-size .26s var(--ease), opacity .2s var(--ease); }
 .find-icon, .find-clear { transition: opacity .15s var(--ease), color .2s var(--ease); }
 .find[data-closing] :is(.find-icon, .find-clear) { opacity: 0; }
 .find-open { transition: background-color .2s var(--ease), scale .3s var(--spring), opacity .2s var(--ease); }
@@ -753,6 +757,8 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .filters button { flex: 1 1 auto; padding-inline: var(--space-2); }
 @media (min-width: 480px) { .filters button { flex: 0 1 auto; padding-inline: var(--space-4); } }
 .found:empty { display: none; }
+/* Пока поиск открыт, место под «Найдено: N» держится, и карточки не прыгают на первой букве. */
+.dishes-head:has(.find[data-open]) + .found:empty { display: block; min-block-size: calc(1lh + var(--space-2)); }
 .found { padding: 0 var(--space-5) var(--space-2); color: var(--muted); font-size: var(--text-s); }
 .dishes-empty { margin-inline: var(--space-5); }
 
@@ -843,6 +849,11 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 @keyframes tag-flow { to { background-position: 100% 0; } }
 
 /* Продукты ближайшей готовки: свёрнутый список с цветом отдела. */
+/* Список раскрывается по высоте (Chrome 131+), остальные браузеры открывают его сразу. */
+.cook-products { interpolate-size: allow-keywords; }
+.cook-products::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--ease), content-visibility .35s allow-discrete; }
+.cook-products[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .cook-products::details-content { transition: none; } }
 .cook-products summary { cursor: pointer; color: var(--muted); padding-block: var(--space-3); }
 .cook-products ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-s); }
 .cook-products li { display: flex; justify-content: space-between; gap: var(--space-2); padding-inline-start: var(--space-3); position: relative; }
