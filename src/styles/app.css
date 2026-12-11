@@ -309,6 +309,15 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--ease), opacity .25s var(--ease); }
 .reveal[data-open] { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .45s var(--ease), opacity .35s var(--ease) .1s; }
 .reveal > div { min-height: 0; overflow: hidden; }
+/* Закрытый блок не держит пустой зазор: отступ живёт внутри и раскрывается вместе с высотой. */
+.group > .reveal, .product form > .reveal { margin-top: 0; }
+.group > .reveal > div > :first-child, .product form > .reveal > div > :first-child { margin-top: var(--space-5); }
+/* Ответ помощника и предупреждения проступают снизу, а не возникают разом. */
+@media (prefers-reduced-motion: no-preference) {
+  .said > *, .enter { animation: rise .4s var(--ease) backwards; }
+  .said > :nth-child(2) { animation-delay: 60ms; }
+  .said > :nth-child(3) { animation-delay: 120ms; }
+}
 .exclude fieldset { margin-top: var(--space-4); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal[data-open], .exclude .disclose svg { transition: none; } }
 .build { padding: var(--space-5) var(--space-5) 0; }

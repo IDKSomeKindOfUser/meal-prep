@@ -6,6 +6,7 @@ import { SourceNote } from '../ai/ModelLoader'
 import { answer, hear, heardByModel, type Context, type Heard, type Reply } from './assistant'
 import { loadText, saveText, WISH_TEXT } from './recipeText'
 import { WISH_TASK } from './wishes'
+import { useMorph } from './morph'
 
 /** A phrase, not a letter. */
 const MAX_WISH = 300
@@ -34,6 +35,8 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
   const [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
+  const button = useRef<HTMLButtonElement>(null)
+  useMorph(button, stage === null ? unread : 'stop')
 
   async function read() {
     const { signal } = abort.current = new AbortController()
@@ -84,14 +87,16 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
         <p className="hint" id="wish-hint">{t('Например: «больше рыбы, уложиться в 4000», «хочу пиццу» или «что завтра на ужин?». Потом нажмите «Разобрать».')}</p>
       </div>
       {stage === null
-        ? <button type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>{t('Разобрать')}</button>
-        : <button type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}>{t('Остановить')}</button>}
-      {nudge && unread && stage === null && <p className="warn" role="alert">{t('Пожелание ещё не разобрано. Нажмите «Разобрать», чтобы меню его учло, или сотрите текст.')}</p>}
-      <div role="status">
-        {stage && <p>{stage}</p>}
-        {source && <>{source === 'rules' ? <p className="hint">{t('Ответ без нейросети')}</p> : <SourceNote source={source} />}<p>{said}</p></>}
+        ? <button ref={button} type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>{t('Разобрать')}</button>
+        : <button ref={button} type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}>{t('Остановить')}</button>}
+      {nudge && unread && stage === null && <p className="warn enter" role="alert">{t('Пожелание ещё не разобрано. Нажмите «Разобрать», чтобы меню его учло, или сотрите текст.')}</p>}
+      <div role="status" className="reveal" data-open={stage !== null || source !== null || undefined}>
+        <div className="said">
+          {stage && <p>{stage}</p>}
+          {source && <>{source === 'rules' ? <p className="hint">{t('Ответ без нейросети')}</p> : <SourceNote source={source} />}<p>{said}</p></>}
+        </div>
       </div>
-      {error && <p className="warn" role="alert">{error}</p>}
+      {error && <p className="warn enter" role="alert">{error}</p>}
     </div>
   )
 }

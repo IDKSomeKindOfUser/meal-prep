@@ -139,9 +139,11 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
             </ul>
           </div>
         ) : <>
+        <div className="reveal" data-open={parts.length > 0 || undefined}><div>
         {parts.length > 0 && <Checks legend={t('Ещё понял')} options={parts.map((p) => [p.key, p.label] as const)} value={on.map((p) => p.key)}
           onChange={(keys) => setOff(parts.map((p) => p.key).filter((k) => !keys.includes(k)))}
           hint={t('Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же.')} />}
+        </div></div>
         <p className="hint">{t('Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.')}</p>
         {(budget || on.some((p) => p.key === 'budget')) && <p className="hint">{t('Бюджет задан, поэтому дешёвые блюда важнее пожеланий: отмеченное может и не попасться.')}</p>}
         {(plan.settings.diet ?? 'any') === 'any' && <Checks legend={t('Что из мяса и рыбы хочется')} options={options(MEAT)} value={answers.meats} onChange={set('meats')} />}
