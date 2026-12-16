@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/prepka.gif" alt="Prepka: меню, покупки и план готовки" width="100%">
+</p>
+
 # Prepka
 
 [English](README.md)

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/prepka.gif" alt="Prepka: menu, shopping list and cooking plan" width="100%">
+</p>
+
 # Prepka
 
 A meal planner that builds a menu for one week or four, then a shopping list and a cooking plan to go with it.
