@@ -1,16 +1,29 @@
 <p align="center">
-  <img src="docs/prepka.gif" alt="Prepka: menu, shopping list and cooking plan" width="100%">
+  <img src="docs/prepka.webp" alt="Prepka: menu, shopping list and cooking plan" width="100%">
 </p>
 
-# Prepka
+<h1 align="center">Prepka</h1>
 
-A meal planner that builds a menu for one week or four, then a shopping list and a cooking plan to go with it.
+<p align="center">
+  A meal planner that builds a menu for one week or four,<br>
+  then a shopping list and a cooking plan to go with it.
+</p>
 
-Try it: https://meal-prep-orpin-one.vercel.app
+<p align="center">
+  <a href="https://meal-prep-orpin-one.vercel.app"><b>Open the app</b></a>
+  &nbsp;·&nbsp;
+  <a href="README.ru.md">Русский</a>
+</p>
 
-![Three phone screens: today's meals, the shopping list, and the cooking plan](docs/screens.png)
+<br>
 
-I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The app works in Russian and in English, recipe steps included. I collected the prices in rubles in Kaliningrad shops and at the market. If you'd rather see dollars or euros, the site converts them at the Bank of Russia rate for the day. There is a [Russian README](README.ru.md) too.
+<p align="center">
+  <img src="docs/screens.png" alt="Three phone screens: today's meals, the shopping list, and the cooking plan" width="100%">
+</p>
+
+## Why it exists
+
+I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The app works in Russian and in English, recipe steps included. I collected the prices in rubles in Kaliningrad shops and at the market. If you'd rather see dollars or euros, the site converts them at the Bank of Russia rate for the day.
 
 ## What it does
 
