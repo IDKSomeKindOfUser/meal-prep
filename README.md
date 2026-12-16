@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/prepka.webp" alt="Prepka: menu, shopping list and cooking plan" width="100%">
+  <img src="docs/prepka-en.webp" alt="Prepka: menu, shopping list and cooking plan" width="100%">
 </p>
 
 <h1 align="center">Prepka</h1>
@@ -15,11 +15,13 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<br>
+<p align="center"><img src="docs/divider.svg" width="320" alt=""></p>
 
 <p align="center">
-  <img src="docs/screens.png" alt="Three phone screens: today's meals, the shopping list, and the cooking plan" width="100%">
+  <img src="docs/screens.webp" alt="Three phone screens: today's meals, the shopping list, and the cooking plan" width="100%">
 </p>
+
+<p align="center"><img src="docs/divider.svg" width="320" alt=""></p>
 
 ## Why it exists
 

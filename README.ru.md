@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/prepka.webp" alt="Prepka: меню, покупки и план готовки" width="100%">
+  <img src="docs/prepka-ru.webp" alt="Prepka: меню, покупки и план готовки" width="100%">
 </p>
 
 <h1 align="center">Prepka</h1>
@@ -15,11 +15,13 @@
   <a href="README.md">English</a>
 </p>
 
-<br>
+<p align="center"><img src="docs/divider.svg" width="320" alt=""></p>
 
 <p align="center">
-  <img src="docs/screens.png" alt="Три экрана: «Сегодня», «Покупки» и «Готовка»" width="100%">
+  <img src="docs/screens.webp" alt="Три экрана: «Сегодня», «Покупки» и «Готовка»" width="100%">
 </p>
+
+<p align="center"><img src="docs/divider.svg" width="320" alt=""></p>
 
 ## Зачем
 
