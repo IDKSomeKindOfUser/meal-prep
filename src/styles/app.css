@@ -665,6 +665,21 @@ html:has(dialog[open]) { overflow: hidden; }
 .buy :checked ~ .what .strike { clip-path: inset(-2px 0 -2px 0); transition: clip-path calc(.55s / var(--n)) linear calc(.08s + var(--i) * .55s / var(--n)); }
 @media (prefers-reduced-motion: reduce) { .buy .strike { transition: none !important; } }
 
+/* В6. Касанием карточку блюда тянут влево, за ней кнопка замены. Мышь карточку не тянет. */
+.meals:has(> .swipe) { overflow-x: clip; }
+.meals .dish.swipe { touch-action: pan-y; transition: transform .35s var(--spring), scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
+.meals .dish.swipe.open { transform: translateX(-112px); }
+.meals .dish.swipe.dragging { transition: none; }
+.meals .dish .swipe-action {
+  position: absolute; inset-block: 0; inset-inline-start: calc(100% + var(--space-2)); inline-size: calc(112px - var(--space-2));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-radius: var(--radius-card); background: var(--accent); color: var(--on-accent);
+  font-size: .875rem; font-weight: 700; text-decoration: none;
+  visibility: hidden; transition: visibility 0s .35s;
+}
+.meals .dish.open .swipe-action, .meals .dish.dragging .swipe-action { visibility: visible; transition: none; }
+@media (prefers-reduced-motion: reduce) { .meals .dish.swipe { transition: none; } }
+
 /* Каскад карточек при первом открытии «Сегодня». */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes lift-in { from { translate: 0 16px; } }

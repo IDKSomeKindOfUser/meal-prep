@@ -1,6 +1,6 @@
 import { t } from './i18n'
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowLeft, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, Weight } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, Weight } from 'lucide-react'
 import type { Recipe } from '../data/types'
 import type { PortionedDish } from '../planner/portions'
 import type { Block } from '../planner/schedule'
@@ -11,6 +11,7 @@ import { weightOf } from '../planner/weight'
 import { DishPicture } from './DishPicture'
 import { num, SLOT } from './labels'
 import { swap } from './transition'
+import { useSwipe } from './swipe'
 import { dishTints, type Tint } from './tints'
 
 export function BackLink({ href, onClick, children }: { href: string; onClick?: (e: import("react").MouseEvent) => void; children: ReactNode }) {
@@ -58,9 +59,13 @@ export const tintProps = (tints: Tint[]) => tints.length === 0 ? {} : {
   style: { '--tint-1': `var(--t-${tints[0]})`, '--tint-2': `var(--t-${tints[1] ?? tints[0]})` } as CSSProperties,
 }
 
-export function DishField({ slot, dish, href, note, big, cooked }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; cooked?: boolean }) {
+export interface SwipeSwap { href: string; open: boolean; onOpen: (open: boolean) => void }
+
+export function DishField({ slot, dish, href, note, big, cooked, swap }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap }) {
+  const swipe = useSwipe(swap?.open ?? false, swap?.onOpen ?? (() => {}))
   return (
-    <li className={`dish${big ? ' big' : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))}>
+    <li className={`dish${big ? ' big' : ''}${swap ? ` swipe${swap.open ? ' open' : ''}` : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))} {...(swap && swipe)}>
+      {swap && <a className="swipe-action" href={swap.href} tabIndex={-1} aria-hidden="true"><ArrowLeftRight aria-hidden="true" /><span>{t('Заменить')}</span></a>}
       <div>
         <h2><a href={href}>{t(dish.recipe.name)}<GoIcon /></a></h2>
         <ul className="facts">

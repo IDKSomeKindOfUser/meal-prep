@@ -535,6 +535,7 @@ export const EN: Record<string, string> = {
   'порции на {days}': 'servings for {days}',
   'Отметить приготовленным': 'Mark as cooked',
   'Заменить блюдо': 'Swap this dish',
+  'Заменить': 'Swap',
   'Изменить рецепт': 'Edit the recipe',
   'На {portions}, вес сырых продуктов. Готовое блюдо разделите на {served} {word} по ≈ {n} г. Нажмите на продукт, чтобы отметить его.': 'For {portions}, raw weight. Split the cooked dish into {served} {word} of ≈ {n} g each. Tap a product to tick it off.',
   'равные порции': 'equal servings',

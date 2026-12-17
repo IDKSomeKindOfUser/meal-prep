@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, weekday, weekdayShort } from './dates'
 import { daysCount, num, money } from './labels'
 import { DishField, portionNote, Warnings, WeekTabs } from './parts'
-import { dishHash } from './route'
+import { dishHash, swapHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
 import { swap } from './transition'
 import { Num, Phrase } from './Num'
@@ -30,6 +30,7 @@ let cascaded = false
 
 export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Props) {
   const [cascade] = useState(() => !cascaded)
+  const [opened, setOpened] = useState<{ day: number; slot: string } | null>(null)
   useEffect(() => { cascaded = true }, [])
   const { settings, start } = plan
   const date = addDays(start, day)
@@ -62,7 +63,8 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
       </header>
       <ul className={cascade ? 'meals cascade' : 'meals'} aria-label={t('Блюда дня')}>
         {SHOWN_SLOTS.map((slot) => [slot, ALL_SLOTS.indexOf(slot)] as const).filter(([, i]) => menu.dishes[i]).map(([slot, i]) => (
-          <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))} />
+          <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))}
+            swap={{ href: swapHash(blockIndex, slot), open: opened?.day === day && opened.slot === slot, onOpen: (open) => setOpened(open ? { day, slot } : null) }} />
         ))}
       </ul>
       <section className="rebuild">
