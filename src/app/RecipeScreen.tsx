@@ -1,6 +1,6 @@
 import { BackLink } from './parts'
 import { t } from './i18n'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { X } from 'lucide-react'
 import { ingredients, recipeAllergens } from '../data'
 import { ALLERGENS } from '../data/types'
@@ -61,6 +61,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
   const [addingProduct, setAddingProduct] = useState(false)
   /** The row the person just added: it fades in, the others stay put. */
   const [added, setAdded] = useState<number | null>(null)
+  const [filled, setFilled] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
   const changed = JSON.stringify(draft) !== JSON.stringify(saved)
   useEffect(() => {
@@ -107,7 +108,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
       <header><h1 tabIndex={-1}>{exists ? t('Изменить рецепт') : t('Новый рецепт')}</h1></header>
       {id === 'new' && (
         <Suspense>
-          <RecipeFromText products={all} changed={changed} onDraft={(filled) => { setDraft(filled); setSubmitted(false) }} />
+          <RecipeFromText products={all} changed={changed} onDraft={(next) => { setDraft(next); setSubmitted(false); setFilled((n) => n + 1) }} />
         </Suspense>
       )}
       <form ref={formRef} className="settings" noValidate onSubmit={(e) => {
@@ -125,14 +126,14 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
           <h2>{t('Продукты')}</h2>
           <Field label={t('На сколько порций этот рецепт')} {...typed('portions')} />
           <p className="hint">{t('Вес сырых продуктов на все порции. Соль и обычные специи сюда не входят.')}</p>
-          <ul className="rows">
-            {draft.rows.map((row) => {
+          <ul key={filled} className={filled > 0 ? 'rows lines-in' : 'rows'}>
+            {draft.rows.map((row, index) => {
               const product = all.find((p) => p.id === row.id)
               const unit = product ? amountUnit(product).label : t('г')
               const error = errors[`row-${row.key}`]
               const described = [error && `row-${row.key}-error`, row.doubt && `row-${row.key}-doubt`].filter(Boolean).join(' ') || undefined
               return (
-                <li key={row.key} className={row.key === added ? 'enter' : undefined}>
+                <li key={row.key} className={row.key === added ? 'enter' : undefined} style={{ '--i': Math.min(index, 10) } as CSSProperties}>
                   <select id={`row-${row.key}`} aria-label={t('Продукт')} value={product ? row.id : ''} aria-invalid={error && !product ? true : undefined}
                     aria-describedby={described}
                     onChange={(e) => changeRow(row.key, { id: e.target.value })}>
@@ -150,7 +151,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
                     aria-invalid={error && product ? true : undefined} aria-describedby={described}
                     onChange={(e) => changeRow(row.key, { amount: e.target.value })} />
                   <span className="unit" aria-hidden="true">{unit}</span>
-                  <button type="button" className="remove" aria-label={t('Убрать: {name}', { name: (product ? t(product.name) : undefined) ?? t('пустая строка') })} onClick={() => {
+                  <button type="button" className="remove tip" aria-label={t('Убрать: {name}', { name: (product ? t(product.name) : undefined) ?? t('пустая строка') })} data-tip={t('Убрать: {name}', { name: (product ? t(product.name) : undefined) ?? t('пустая строка') })} onClick={() => {
                     set('rows')(draft.rows.filter((r) => r.key !== row.key))
                     focusLater('add-row')
                   }}><X aria-hidden="true" size={16} strokeWidth={1.5} /></button>

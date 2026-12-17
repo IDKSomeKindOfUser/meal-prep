@@ -61,11 +61,11 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
                 <Search className="find-icon" aria-hidden="true" />
                 <input ref={input} type="search" autoFocus aria-label={t('Поиск по названию')} placeholder={t('Например, плов…')} value={query}
                   onChange={(e) => onQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close() } }} />
-                <button type="button" className="find-clear" aria-label={query ? t('Очистить поиск') : t('Закрыть поиск')}
+                <button type="button" className="find-clear tip" aria-label={query ? t('Очистить поиск') : t('Закрыть поиск')} data-tip={query ? t('Очистить поиск') : t('Закрыть поиск')}
                   onClick={() => { if (query) { onQuery(''); input.current?.focus() } else close() }}><X aria-hidden="true" /></button>
               </>
             ) : (
-              <button ref={opener} type="button" className="find-open" aria-label={t('Искать по названию')} onClick={() => setSearching(true)}><Search aria-hidden="true" /></button>
+              <button ref={opener} type="button" className="find-open tip" aria-label={t('Искать по названию')} data-tip={t('Искать по названию')} onClick={() => setSearching(true)}><Search aria-hidden="true" /></button>
             )}
           </search>
         </div>

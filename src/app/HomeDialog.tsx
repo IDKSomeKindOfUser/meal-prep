@@ -84,7 +84,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
                     aria-invalid={error || undefined} aria-describedby={error ? `home-${id}-error` : undefined}
                     onChange={(e) => setRows(rows.map((r) => (r.id === id ? { ...r, amount: e.target.value } : r)))} />
                   <span className="unit" aria-hidden="true">{unit.label}</span>
-                  <button type="button" className="remove" aria-label={t('Убрать: {name}', { name: t(product.name) })} onClick={() => {
+                  <button type="button" className="remove tip" aria-label={t('Убрать: {name}', { name: t(product.name) })} data-tip={t('Убрать: {name}', { name: t(product.name) })} onClick={() => {
                     setRows(rows.filter((r) => r.id !== id))
                     focusLater('home-add')
                   }}><X aria-hidden="true" size={16} strokeWidth={1.5} /></button>

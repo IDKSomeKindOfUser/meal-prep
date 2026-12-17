@@ -1,4 +1,4 @@
-import { Copy, Check, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useRef, useState, type CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
@@ -6,7 +6,7 @@ import type { Catalog } from '../planner/types'
 import { addDays, dayMonth } from './dates'
 import { LOCALE, t } from './i18n'
 import { aisleColor, count, num, money, vegPieces } from './labels'
-import { WeekTabs } from './parts'
+import { CopyContent, WeekTabs } from './parts'
 import { celebrate } from './confetti'
 import { useMorph } from './morph'
 import type { SavedPlan } from './storage'
@@ -134,7 +134,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
         </div>
         <p className="hint" role="status">{t('Куплено {done} из {all}', { done, all: all.length })}</p>
         <div className="actions-row">
-          <button ref={copyButton} type="button" className="link" onClick={copy}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? t('Скопировано') : t('Скопировать список')}</button>
+          <button ref={copyButton} type="button" className={`link copy-btn${copied === true ? ' is-copied' : ''}`} onClick={copy}><CopyContent copied={copied === true} /></button>
           <span className={copied === null ? 'warn' : 'sr-only'} role="status">{copied === null ? t('Не удалось скопировать') : copied ? t('Список скопирован') : ''}</span>
           <a className="tonal" href="#prices"><Pencil aria-hidden="true" />{t('Править цены')}</a>
         </div>

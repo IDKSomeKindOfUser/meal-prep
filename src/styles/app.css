@@ -299,6 +299,36 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 }
 .field input[type='date'] { max-width: 220px; }
 .field [aria-invalid], .rows [aria-invalid] { border-color: var(--danger); border-width: 2px; }
+/* Ошибка поля: короткая дрожь после отправки, чтобы глаз нашёл неверное поле. */
+@keyframes shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -6px 0; }
+  40% { translate: 6px 0; }
+  60% { translate: -4px 0; }
+  80% { translate: 4px 0; }
+}
+:is(.field, .rows) :is(input, select, textarea)[aria-invalid="true"], fieldset:has([aria-invalid="true"]) { animation: shake .3s linear; }
+
+/* Свой select там, где браузер умеет appearance: base-select. Закрытое поле сохраняет прежний вид. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select {
+    width: 100%; min-width: 0; min-height: 48px; padding: 0 var(--space-3); background: var(--surface); color: var(--ink);
+    border: 1px solid var(--control); border-radius: var(--radius-s); font: inherit;
+    display: flex; align-items: center; gap: var(--space-2);
+  }
+  ::picker(select) {
+    padding: 5px; margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-card);
+    opacity: 0; translate: 0 -2px; scale: .96; transform-origin: top;
+    transition: opacity .12s var(--ease), translate .12s var(--ease), scale .12s var(--ease), display .12s allow-discrete, overlay .12s allow-discrete;
+  }
+  select:open::picker(select) { opacity: 1; translate: 0 0; scale: 1; }
+  @starting-style { select:open::picker(select) { opacity: 0; translate: 0 -2px; scale: .96; } }
+  select::picker-icon { margin-inline-start: auto; transition: rotate .18s var(--ease); }
+  select:open::picker-icon { rotate: 180deg; }
+  option { padding: var(--space-2) var(--space-3); }
+  option:checked { color: var(--accent); }
+}
 .result b { font-size: var(--text-l); font-weight: 800; }
 .group > .result + .hint { margin-top: var(--space-1); }
 .exclude .disclose { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); inline-size: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
@@ -409,6 +439,22 @@ section:has(> .buy) { max-width: 720px; }
 .tonal { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--accent) 11%, transparent); color: var(--accent); font-weight: 600; text-decoration: none; transition: background-color .2s var(--ease), scale .1s var(--ease); }
 .tonal:active { scale: .97; }
 .actions-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+/* Кнопка «Скопировать»: галочка выезжает пружиной, подпись меняется местами. */
+.copy-icons { display: grid; grid-template: 1fr / 1fr; place-items: center; flex: none; }
+.copy-icons svg { grid-area: 1 / 1; transition: opacity .2s var(--ease), scale .35s var(--spring), rotate .35s var(--spring), filter .2s var(--ease); }
+.copy-btn .lucide-copy { opacity: 1; scale: 1; filter: blur(0); }
+.copy-btn .lucide-check { opacity: 0; scale: .4; rotate: -45deg; }
+.copy-btn .lucide-check path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .28s var(--ease) .06s; }
+.copy-btn.is-copied .lucide-copy { opacity: 0; scale: .4; filter: blur(2px); }
+.copy-btn.is-copied .lucide-check { opacity: 1; scale: 1; rotate: 0deg; }
+.copy-btn.is-copied .lucide-check path { stroke-dashoffset: 0; }
+.copy-label { position: relative; display: grid; grid-template: 1fr / 1fr; justify-items: start; padding-inline-end: 2px; }
+.copy-label > [aria-hidden] { position: absolute; inset-inline-start: 0; }
+.copy-label > span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .2s var(--ease), translate .25s var(--ease), filter .2s var(--ease), visibility 0s .2s; }
+.copy-old { visibility: visible; opacity: 1; translate: 0 0; filter: blur(0); transition: opacity .2s var(--ease), translate .25s var(--ease), filter .2s var(--ease), visibility 0s; }
+.copy-new { visibility: hidden; opacity: 0; translate: 0 6px; filter: blur(2px); }
+.copy-btn.is-copied .copy-old { visibility: hidden; opacity: 0; translate: 0 -6px; filter: blur(2px); transition: opacity .2s var(--ease), translate .25s var(--ease), filter .2s var(--ease), visibility 0s .2s; }
+.copy-btn.is-copied .copy-new { visibility: visible; opacity: 1; translate: 0 0; filter: blur(0); transition-delay: 0s; }
 .total + .hint, .actions-row + .hint { margin-top: var(--space-2); }
 /* Стрелка в карточке-ссылке и подъём при наведении. */
 .go-icon { display: inline-block; vertical-align: -0.15em; width: 1.1em; height: 1.1em; margin-left: 2px; color: var(--accent); opacity: .85; transition: translate .2s var(--ease); }
@@ -434,6 +480,9 @@ textarea { min-height: 144px; padding-block: var(--space-3); resize: vertical; }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) 96px 3.8em 44px; gap: var(--space-2); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
 .rows .unit { color: var(--muted); font-size: var(--text-s); }
 .rows .warn, .rows .said { grid-column: 1 / -1; margin: 0; }
+@keyframes line-in { from { opacity: 0; translate: 0 6px; filter: blur(4px); } }
+.rows.lines-in > li { animation: line-in .28s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.rows.lines-in > li.enter { animation: rise .4s var(--ease) backwards; animation-delay: 0s; }
 .remove { min-width: 44px; min-height: 44px; border: 0; padding: 0; background: none; font-size: var(--text-l); color: var(--muted); }
 @media (hover: hover) { .remove:hover { color: var(--danger); } }
 @media (max-width: 479px) {
@@ -442,6 +491,18 @@ textarea { min-height: 144px; padding-block: var(--space-3); resize: vertical; }
 }
 .rows.home li { grid-template-columns: minmax(0, 1fr) 80px 3.8em 44px; }
 .rows.home .hint { display: block; margin: 0; }
+/* Подсказки к кнопкам без текста: видны с клавиатуры и при наведении мыши. */
+:is(.find-open, .remove).tip { position: relative; }
+.tip::after {
+  content: attr(data-tip); position: absolute; inset-block-end: calc(100% + 6px); inset-inline: 0; inline-size: max-content; margin-inline: auto;
+  padding: 4px 8px; border-radius: var(--radius-s); background: var(--ink); color: var(--surface);
+  font-size: var(--text-s); font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none;
+  opacity: 0; translate: 0 4px; z-index: 3;
+  transition: opacity .15s var(--ease), translate .15s var(--ease);
+}
+.tip:focus-visible::after { opacity: 1; translate: 0 0; transition-delay: .4s; }
+@media (hover: hover) { .tip:hover::after { opacity: 1; translate: 0 0; transition-delay: .4s; } }
+.remove.tip::after { inset-inline: auto 0; margin-inline: 0; }
 .add-home { display: flex; gap: var(--space-3); align-items: end; }
 .add-home .field { flex: 1; min-width: 0; }
 .own .textbtn, .group .textbtn, .build .textbtn, .product .textbtn, .own + .textbtn { margin-right: var(--space-2); }
@@ -496,6 +557,8 @@ html:has(dialog[open]) { overflow: hidden; }
   *, ::before, ::after { transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke !important; transition-duration: .2s !important; transition-delay: 0s !important; }
   .dish:hover .art, .dish:active, .days button:active, .tabs button:active, .go:active, .buy input:active, .steps input:active { scale: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  :is(.field, .rows) :is(input, select, textarea)[aria-invalid="true"], fieldset:has([aria-invalid="true"]), .rows.lines-in > li, .rows.lines-in > li.enter { animation: none; }
+  .tip::after, .copy-icons svg, .copy-btn .lucide-check path, .copy-label > span, .copy-old, .copy-btn.is-copied .copy-old, .copy-new, select, ::picker(select), select::picker-icon { transition: none; }
 }
 
 /* Боковая панель со сводкой. На телефоне и планшете она идёт под основным списком. */

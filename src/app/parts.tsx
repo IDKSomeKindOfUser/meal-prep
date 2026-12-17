@@ -1,6 +1,6 @@
 import { t } from './i18n'
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowLeft, ChevronRight, Clock, Drumstick, Feather, Flame, Weight } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, Weight } from 'lucide-react'
 import type { Recipe } from '../data/types'
 import type { PortionedDish } from '../planner/portions'
 import type { Block } from '../planner/schedule'
@@ -18,6 +18,16 @@ export function BackLink({ href, onClick, children }: { href: string; onClick?: 
 }
 
 export const GoIcon = () => <ChevronRight className="go-icon" aria-hidden="true" />
+
+/** Icon and label of the copy button: both states live in the DOM for the swap. */
+export function CopyContent({ copied }: { copied: boolean }) {
+  return (
+    <>
+      <span className="copy-icons"><Copy aria-hidden="true" /><Check aria-hidden="true" /></span>
+      <span className="copy-label"><span className="copy-old" aria-hidden={copied || undefined}>{t('Скопировать список')}</span><span className="copy-new" aria-hidden={!copied || undefined}>{t('Скопировано')}</span></span>
+    </>
+  )
+}
 
 /** Calories, protein and time as chips of a `.facts` list, each with its own colored icon. */
 export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein?: number; minutes: number }) {
