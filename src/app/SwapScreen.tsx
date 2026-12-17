@@ -9,6 +9,7 @@ import { goalTone, num, proteinTone, money, signed, SLOT } from './labels'
 import { dishHash } from './route'
 import type { Catalog } from '../planner/types'
 import type { SavedPlan } from './storage'
+import { Num, Phrase } from './Num'
 
 interface Props {
   plan: SavedPlan
@@ -47,13 +48,13 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
               {match && <p className="wishtag">{t('По вашим пожеланиям')}</p>}
               <h2>{t(recipe.name)}</h2>
               <p className="facts">
-                <span className={goalTone(day.kcal, kcal, settings.kcal)}>{t('{n} ккал', { n: num(kcal) })} <b>{signed(kcal - day.kcal)}</b></span>
-                <span className={proteinTone(day.protein, protein, settings.protein)}>{t('белок {n} г', { n: num(protein) })} <b>{signed(protein - day.protein)}</b></span>
-                <span className={costChange < 0 ? 'up' : costChange > 0 ? 'down' : ''}>{settings.weeks === 1 ? t('чек за неделю') : t('чек за 4 недели')} <b>{signed(Math.ceil(total + costChange) - Math.ceil(total))} ₽</b></span>
+                <span className={goalTone(day.kcal, kcal, settings.kcal)}><Phrase ru={'{n} ккал'} nodes={{ n: <Num text={num(kcal)} /> }} /> <b><Num text={signed(kcal - day.kcal)} /></b></span>
+                <span className={proteinTone(day.protein, protein, settings.protein)}><Phrase ru={'белок {n} г'} nodes={{ n: <Num text={num(protein)} /> }} /> <b><Num text={signed(protein - day.protein)} /></b></span>
+                <span className={costChange < 0 ? 'up' : costChange > 0 ? 'down' : ''}>{settings.weeks === 1 ? t('чек за неделю') : t('чек за 4 недели')} <b><Num text={signed(Math.ceil(total + costChange) - Math.ceil(total))} /> ₽</b></span>
                 <span>{t('{n} мин', { n: recipe.minutes })}</span>
               </p>
               {used && <p className="used">{used}</p>}
-              {over > 0 && <p className="warn">{t('Выше бюджета на {sum}', { sum: money(over) })}</p>}
+              {over > 0 && <p className="warn"><Phrase ru={'Выше бюджета на {sum}'} nodes={{ sum: <Num text={money(over)} /> }} /></p>}
             </div>
             <button type="button" disabled={busy} aria-label={t('Выбрать: {name}', { name: t(recipe.name) })} onClick={() => onChoose(recipe.id)}>{t('Выбрать')}</button>
           </li>

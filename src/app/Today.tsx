@@ -10,6 +10,7 @@ import { DishField, portionNote, Warnings, WeekTabs } from './parts'
 import { dishHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
 import { swap } from './transition'
+import { Num, Phrase } from './Num'
 
 interface Props {
   plan: SavedPlan
@@ -41,7 +42,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
     <>
       <header>
         <h1 tabIndex={-1}>{date === today ? `${t('Сегодня')}, ${weekday(date)}` : `${capital(weekday(date))}, ${dayMonth(date)}`}</h1>
-        <p className="sub">{t('{kcal} ккал, белка {protein} г', { kcal: num(menu.kcal), protein: num(menu.protein) })}{day === block.cookDay && t(', готовим в этот день')}</p>
+        <p className="sub"><Phrase ru={'{kcal} ккал, белка {protein} г'} nodes={{ kcal: <Num text={num(menu.kcal)} />, protein: <Num text={num(menu.protein)} /> }} />{day === block.cookDay && t(', готовим в этот день')}</p>
         {place.state === 'before' && <p className="note">{t('Меню начинается {date}, через {days}.', { date: dayMonth(start), days: daysCount(daysBetween(today, start)) })}</p>}
         {place.state === 'ended' && <p className="note">{t('Это меню закончилось {date}. Соберите новое, оно начнётся с сегодняшнего дня.', { date: dayMonth(addDays(start, report.days.length - 1)) })}</p>}
         <WeekTabs weeks={settings.weeks} week={week} onChange={(w) => onDay(w * 7 + (day % 7))} />
@@ -71,7 +72,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
       </section>
       <section className="week-note">
         {report.shortage > 0 && (
-          <p className="warn">{t('Не хватает {sum} до бюджета {budget}.', { sum: money(report.shortage), budget: money(settings.budget!) })}{!plan.edited && ` ${t('Это самое дешёвое найденное меню.')}`}</p>
+          <p className="warn"><Phrase ru={'Не хватает {sum} до бюджета {budget}.'} nodes={{ sum: <Num text={money(report.shortage)} />, budget: money(settings.budget!) }} />{!plan.edited && ` ${t('Это самое дешёвое найденное меню.')}`}</p>
         )}
         <Warnings report={report} edited={plan.edited ?? false} />
       </section>

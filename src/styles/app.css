@@ -692,6 +692,31 @@ nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-dela
   .ring circle + circle { stroke-dasharray: 0 100; }
 }
 
+/* Число меняется мягко: старое уходит вверх, новое приходит снизу (Б1). */
+.subtle { display: inline-grid; }
+.subtle > span { grid-area: 1 / 1; transition: translate .3s var(--ease), opacity .3s var(--ease); }
+.subtle-old { opacity: 0; translate: 0 -.45em; }
+.subtle.is-swapping .subtle-old { opacity: 1; translate: 0 0; }
+.subtle.is-swapping .subtle-new { opacity: 0; translate: 0 .45em; }
+/* Счётчик выскакивает пружинкой (Б2). */
+.subtle.pop .subtle-new { transition: translate .42s var(--spring), scale .42s var(--spring), opacity .2s var(--ease); }
+.subtle.pop.is-swapping .subtle-new { translate: 0 .45em; scale: .9; opacity: 0; }
+.subtle.is-swapping > span, .subtle.is-swapping .subtle-new { transition: none; }
+
+/* Чек недели кольцом: рынок и магазин дугами, сумма в середине (Б12). */
+.split-ring { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.split-ring-chart { position: relative; flex: none; }
+.ring.big { inline-size: 120px; block-size: 120px; }
+.split-ring circle:nth-child(2) { stroke: var(--selected); }
+.split-ring circle:nth-child(3) { stroke: var(--accent); transition-delay: .32s; }
+.split-ring-total { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; text-align: center; line-height: 1.15; }
+.split-ring-total small { color: var(--muted); font-size: var(--text-s); }
+.split-ring-legend { display: grid; gap: var(--space-1); flex: 1 1 140px; min-inline-size: 0; }
+.split-ring-legend p { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.split-ring-legend p.hint { display: block; margin-top: var(--space-1); }
+.split-ring-legend i { inline-size: 10px; block-size: 10px; border-radius: 50%; flex: none; }
+.split-ring-legend b { margin-inline-start: auto; white-space: nowrap; }
+
 /* Идущий таймер мягко пульсирует. */
 .timer[data-on] { animation: ticking 1.6s ease-in-out infinite; }
 @keyframes ticking { 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 25%, transparent); } }
@@ -709,6 +734,8 @@ nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-dela
 @media (prefers-reduced-motion: reduce) {
   nav svg, nav svg > *, .chip :checked + span::before, .timer[data-on] { animation: none !important; }
   .bar i, .daychart i { scale: none; }
+  .subtle > span, .subtle.pop .subtle-new { transition: none; }
+  .subtle-old { display: none; }
 }
 
 /* «Собрать меню заново»: кубики подпрыгивают при наведении и крутятся, пока меню собирается. */
@@ -857,9 +884,10 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .cook-products { interpolate-size: allow-keywords; }
 .cook-products::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--ease), content-visibility .35s allow-discrete; }
 .cook-products[open]::details-content { block-size: auto; }
-@media (prefers-reduced-motion: reduce) { .cook-products::details-content { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cook-products::details-content, .cook-products ul { transition: none; } }
 .cook-products summary { cursor: pointer; color: var(--muted); padding-block: var(--space-3); }
-.cook-products ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-s); }
+.cook-products ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-s); opacity: 0; translate: 0 -6px; transition: opacity .25s var(--ease), translate .3s var(--ease); }
+.cook-products[open] ul { opacity: 1; translate: 0 0; transition-delay: .05s; }
 .cook-products li { display: flex; justify-content: space-between; gap: var(--space-2); padding-inline-start: var(--space-3); position: relative; }
 .cook-products li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: .55em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--cat); }
 .cook-products b { font-weight: 500; white-space: nowrap; }

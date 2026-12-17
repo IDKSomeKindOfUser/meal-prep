@@ -16,6 +16,7 @@ import { ACTIVITY, ALLERGEN, DIET, COOK, GOAL, LACTOSE, missingLines, money, num
 import type { Own } from './own'
 import { applyTheme, currentTheme, type Theme } from './theme'
 import { swap, transition } from './transition'
+import { Num, Phrase } from './Num'
 
 interface Props {
   form: Form
@@ -128,7 +129,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
             </div>
           )}
           <p className="result" aria-live="polite">
-            {goal ? <><b>{t('{n} ккал', { n: num(goal.kcal) })}</b> {t('и')} <b>{t('{n} г белка', { n: num(goal.protein) })}</b> {t('в день')}</> : t('Заполните поля, и здесь появится норма.')}
+            {goal ? <><b><Phrase ru={'{n} ккал'} nodes={{ n: <Num text={num(goal.kcal)} /> }} /></b> {t('и')} <b><Phrase ru={'{n} г белка'} nodes={{ n: <Num text={num(goal.protein)} /> }} /></b> {t('в день')}</> : t('Заполните поля, и здесь появится норма.')}
           </p>
           {form.normBy === 'profile' && <p className="hint">{t('С 60 лет и при малой подвижности меню чаще предлагает лёгкие блюда.')}</p>}
           <p className="hint">{t('Расчёт справочный и не заменяет совет врача.')}</p>
@@ -144,7 +145,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
             hint={t('Это про непереносимость лактозы. Аллергия на молоко отмечается выше.')} />
           <Choice name="spicy" legend={t('Острое')} value={form.spicy ? 'yes' : 'no'} onChange={(v) => set('spicy')(v === 'yes')}
             options={[['yes', t('Можно')], ['no', t('Нельзя')]]} />
-          <Disclose id="exclude-list" title={`${t('Не хочу эти продукты')}${form.excluded.length > 0 ? `: ${form.excluded.length}` : ''}`}>
+          <Disclose id="exclude-list" title={<>{t('Не хочу эти продукты')}{form.excluded.length > 0 && <>: <Num pop text={String(form.excluded.length)} /></>}</>}>
             <ProductChecks products={products} value={form.excluded} onChange={set('excluded')} />
           </Disclose>
         </Group>}

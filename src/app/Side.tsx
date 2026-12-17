@@ -13,6 +13,7 @@ import { cookHash } from './route'
 import { Ingredients } from './DishScreen'
 import { checkKey } from './ShoppingScreen'
 import { cookingKeys, type SavedPlan } from './storage'
+import { Num, Phrase, splitShares } from './Num'
 
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
 
@@ -21,7 +22,7 @@ function Meter({ label, value, goal, unit, show = num }: { label: string; value:
   const share = goal > 0 ? value / goal : 0
   return (
     <div className="meter">
-      <p><span>{label}</span> <b>{show(value)}</b> {t('из')} {show(goal)}{unit && ` ${unit}`}</p>
+      <p><span>{label}</span> <b><Num text={show(value)} /></b> {t('из')} {show(goal)}{unit && ` ${unit}`}</p>
       <div className="bar" aria-hidden="true"><i style={{ inlineSize: `${Math.min(share, 1) * 100}%` }} /></div>
     </div>
   )
@@ -71,7 +72,7 @@ function Ring({ done, all, label, arcs }: { done: number; all: number; label: st
               strokeDashoffset={-a.from} style={{ stroke: a.color }} />
           ))}
       </svg>
-      <p><b>{done} {t('из')} {all}</b> <span className="hint">{label}</span></p>
+      <p><b><Num text={num(done)} /> {t('из')} {all}</b> <span className="hint">{label}</span></p>
     </div>
   )
 }
@@ -169,13 +170,34 @@ export function CookSide({ plan, report, catalog, day }: { plan: SavedPlan; repo
 
 /** Market and store parts of the week's bill as one split bar. */
 function Split({ marketCost, storeCost }: { marketCost: number; storeCost: number }) {
-  const sum = marketCost + storeCost
-  const market = sum > 0 ? Math.round((marketCost / sum) * 100) : 0
+  const { market, store } = splitShares(marketCost, storeCost)
   return (
     <div className="meter">
-      <p><span>{t('Рынок')}</span> <b>{money(marketCost)}</b> · <span>{t('магазин')}</span> <b>{money(storeCost)}</b></p>
+      <p><span>{t('Рынок')}</span> <b><Num text={money(marketCost)} /></b> · <span>{t('магазин')}</span> <b><Num text={money(storeCost)} /></b></p>
       <div className="bar split" aria-hidden="true"><i style={{ inlineSize: `${market}%` }} /><i /></div>
-      <p className="hint">{t('На рынке {market}% чека, в магазине {store}%.', { market, store: 100 - market })}</p>
+      <p className="hint">{t('На рынке {market}% чека, в магазине {store}%.', { market, store })}</p>
+    </div>
+  )
+}
+
+/** The week's bill as a donut: market and store arcs with the total in the middle (Б12). */
+function SplitRing({ marketCost, storeCost }: { marketCost: number; storeCost: number }) {
+  const { market, store } = splitShares(marketCost, storeCost)
+  return (
+    <div className="split-ring">
+      <div className="split-ring-chart">
+        <svg viewBox="0 0 48 48" className="ring big" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" pathLength="100" />
+          <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${market} 100`} />
+          <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${store} 100`} strokeDashoffset={-market} />
+        </svg>
+        <p className="split-ring-total"><Num text={money(marketCost + storeCost)} /><small>{t('Чек недели').toLowerCase()}</small></p>
+      </div>
+      <div className="split-ring-legend">
+        <p><i style={{ background: 'var(--selected)' }} aria-hidden="true" />{t('Рынок')} <b><Num text={money(marketCost)} /></b></p>
+        <p><i style={{ background: 'var(--accent)' }} aria-hidden="true" />{t('Магазин')} <b><Num text={money(storeCost)} /></b></p>
+        <p className="hint">{t('На рынке {market}% чека, в магазине {store}%.', { market, store })}</p>
+      </div>
     </div>
   )
 }
@@ -211,7 +233,7 @@ export function TodaySide({ plan, report, catalog, day, onDay }: { plan: SavedPl
       <section className="widget">
         <div className="sum">
           <h2>{month ? t('Чек недели {n}', { n: week + 1 }) : t('Чек недели')}</h2>
-          <b>{money(shopping.marketCost + shopping.storeCost)}</b>
+          <b><Num text={money(shopping.marketCost + shopping.storeCost)} /></b>
         </div>
         <Split marketCost={shopping.marketCost} storeCost={shopping.storeCost} />
         {month && <p className="hint">{t('За 4 недели {sum}', { sum: money(report.shopping.total) })}</p>}
@@ -226,7 +248,7 @@ export function ShoppingSide({ plan, report, week, catalog }: { plan: SavedPlan;
     <aside className="side" aria-label={t('Сводка покупок')}>
       <h2>{t('Сводка покупок')}</h2>
       <Bought plan={plan} report={report} week={week} catalog={catalog} />
-      <Split marketCost={marketCost} storeCost={storeCost} />
+      <SplitRing marketCost={marketCost} storeCost={storeCost} />
       {plan.settings.budget !== null && (
         <Meter label={t('Бюджет')} value={report.shopping.total} goal={plan.settings.budget} show={money} />
       )}
@@ -250,7 +272,7 @@ export function SettingsSide({ plan }: { plan: SavedPlan | null }) {
   return (
     <aside className="side" aria-label={t('Текущая норма')}>
       <h2>{t('Текущая норма')}</h2>
-      <p className="big-num"><b>{num(kcal)}</b> {t('ккал и')} <b>{num(protein)}</b> {t('г белка в день')}</p>
+      <p className="big-num"><b><Num text={num(kcal)} /></b> {t('ккал и')} <b><Num text={num(protein)} /></b> {t('г белка в день')}</p>
       <ul className="facts-list">
         <li>{weeks === 1 ? t('Меню на неделю') : t('Меню на 4 недели')}, {t(cookTimes === 7 ? 'готовка {times}' : 'готовка {times} в неделю', { times: COOK[cookTimes].toLowerCase() })}{people > 1 && `, ${t('на {people}', { people: count(people, 'человека', 'человека', 'человек') })}`}.</li>
         <li>{t('Блюда подбираются так, чтобы день отличался от нормы не больше чем на 5% по калориям, а белка было не меньше 90%.')}</li>
@@ -269,7 +291,7 @@ export function SwapSide({ report, block, slot }: { report: Report; block: numbe
       <h2>{t('Сейчас в меню')}</h2>
       <span className="thumb wide"><DishPicture recipe={dish.recipe} /></span>
       <p><b>{t(dish.recipe.name)}</b></p>
-      <p className="hint">{SLOT[slot]}, {t('готовить {n} мин. День сейчас: {kcal} ккал, белка {protein} г.', { n: dish.recipe.minutes, kcal: num(day.kcal), protein: num(day.protein) })}</p>
+      <p className="hint">{SLOT[slot]}, <Phrase ru={'готовить {n} мин. День сейчас: {kcal} ккал, белка {protein} г.'} nodes={{ n: dish.recipe.minutes, kcal: <Num text={num(day.kcal)} />, protein: <Num text={num(day.protein)} /> }} /></p>
     </aside>
   )
 }

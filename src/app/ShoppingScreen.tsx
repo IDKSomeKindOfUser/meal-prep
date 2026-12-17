@@ -10,6 +10,7 @@ import { WeekTabs } from './parts'
 import { celebrate } from './confetti'
 import { useMorph } from './morph'
 import type { SavedPlan } from './storage'
+import { Num } from './Num'
 
 interface Props {
   plan: SavedPlan
@@ -84,7 +85,7 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
   const row = (i: ShoppingItem) => <Row key={i.id} item={i} catalog={catalog} checked={isDone(i)} week={week} onCheck={onCheck} />
   return (
     <section>
-      <div className="sum"><h2>{title}</h2><b>{money(cost)}</b></div>
+      <div className="sum"><h2>{title}</h2><b><Num text={money(cost)} /></b></div>
       {cats.map((cat) => (
         <div key={cat}>
           <h3 className="aisle" style={{ '--cat': aisleColor(cat) } as CSSProperties}>{t(cat)}</h3>
@@ -129,7 +130,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
         <p className="sub">{dayMonth(first)} – {dayMonth(addDays(first, 6))}</p>
         <WeekTabs weeks={plan.settings.weeks} week={week} onChange={onWeek} />
         <div className="sum total">
-          <span>{t('Итого за неделю')}</span><b>{money(list.marketCost + list.storeCost)}</b>
+          <span>{t('Итого за неделю')}</span><b><Num text={money(list.marketCost + list.storeCost)} /></b>
         </div>
         <p className="hint" role="status">{t('Куплено {done} из {all}', { done, all: all.length })}</p>
         <div className="actions-row">

@@ -74,7 +74,7 @@ export function Field({ label, unit, error, hint, ...input }: { label: string; u
 }
 
 /** A section that opens on click. */
-export function Disclose({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function Disclose({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="exclude">
