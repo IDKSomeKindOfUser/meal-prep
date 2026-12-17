@@ -53,7 +53,7 @@ nav {
   position: fixed; z-index: 3; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: color-mix(in oklab, var(--surface) 92%, transparent); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
-nav a { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: inherit; font-size: var(--text-s); font-weight: 600; }
+nav a { position: relative; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: inherit; font-size: var(--text-s); font-weight: 600; }
 nav svg { width: 56px; height: 30px; padding: 3px 16px; border-radius: 999px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: background-color 0.2s var(--ease); }
 nav a:focus-visible { outline-offset: -5px; border-radius: var(--radius-m); }
 @media (hover: hover) { nav a:not([aria-current]):hover svg { background: color-mix(in oklab, transparent, var(--ink) 8%); } }
@@ -61,6 +61,20 @@ nav a { transition: color 0.2s var(--ease), background-color 0.2s var(--ease), s
 nav a:active { scale: 0.96; }
 nav [aria-current] { color: var(--accent); }
 nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--accent) 20%); }
+/* Счётчик неотмеченных покупок на иконке раздела (Б8). */
+.nav-badge {
+  position: absolute; inset-block-start: 3px; inset-inline-start: calc(50% + 8px); z-index: 1; pointer-events: none;
+  display: inline-grid; place-items: center; min-inline-size: 18px; block-size: 18px; padding: 0 5px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  box-shadow: 0 0 0 2px var(--surface); font-size: 0.6875rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  transition: opacity .25s var(--ease), scale .25s var(--ease);
+}
+.nav-badge.is-gone { opacity: 0; scale: .9; }
+.nav-badge-num { display: inline-block; }
+@keyframes nav-badge-bump { 0%, 100% { scale: 1; } 50% { scale: 1.18; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-badge-num.is-bump { animation: nav-badge-bump .4s var(--spring); }
+}
 
 /* Знак: над экраном на телефоне, над меню на компьютере */
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: var(--space-3) var(--space-5) 0; color: var(--ink); text-decoration: none; font-size: var(--text-l); font-weight: 800; letter-spacing: -0.01em; }
@@ -350,7 +364,8 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   /* Ошибки и подсказки у полей не выпрыгивают, а проступают. */
   :is(.field, fieldset, .rows, .build, .group) .warn, .missing { animation: rise .3s var(--ease) backwards; }
   /* Фото, которое пришлось ждать, проявляется поверх скелетона, а не вспыхивает. */
-  .art.photo.fresh { animation: swap-in .3s var(--ease) backwards; }
+  .art.photo.fresh { animation: photo-in .4s var(--ease) backwards; }
+  @keyframes photo-in { from { filter: blur(4px); scale: .98; } }
 }
 .exclude fieldset { margin-top: var(--space-4); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal[data-open], .exclude .disclose svg { transition: none; } }
@@ -367,6 +382,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   nav { inset: var(--space-3) auto var(--space-3) var(--space-3); width: 208px; grid-auto-flow: row; grid-auto-rows: 48px; gap: var(--space-1); align-content: start; padding: 84px var(--space-2) var(--space-3); border: 0; border-radius: 22px; box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in oklab, var(--line) 70%, transparent); }
   .brand { position: fixed; z-index: 4; top: 0; left: 0; margin: var(--space-6) 0 0 calc(var(--space-3) + var(--space-5)); }
   nav a { flex-direction: row; justify-content: flex-start; gap: var(--space-3); padding-inline: 12px; border-radius: var(--radius-m); font-size: var(--text-m); min-height: 48px; }
+  .nav-badge { position: static; margin-inline-start: auto; }
   nav svg, nav [aria-current] svg, nav a:not([aria-current]):hover svg { width: 24px; height: 24px; padding: 0; border-radius: 0; background: none; }
   @media (hover: hover) { nav a:not([aria-current]):hover { background: color-mix(in oklab, transparent, var(--ink) 7%); color: var(--ink); } }
   nav [aria-current] { background: color-mix(in oklab, transparent, var(--accent) 14%); }
@@ -543,14 +559,23 @@ html:has(dialog[open]) { overflow: hidden; }
 ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: screen-in .3s var(--ease) both; mix-blend-mode: normal; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(10px); } }
+:root[data-dir='forward']::view-transition-new(root) { animation: screen-fwd .3s var(--ease) both; }
+:root[data-dir='back']::view-transition-new(root) { animation: screen-back .3s var(--ease) both; }
+@keyframes screen-fwd { from { opacity: 0; transform: translateX(32px); } }
+@keyframes screen-back { from { opacity: 0; transform: translateX(-32px); } }
 ::view-transition-old(dish-photo), ::view-transition-new(dish-photo) { height: 100%; object-fit: cover; }
 /* Каскад карточек при первом открытии «Сегодня». */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes lift-in { from { translate: 0 16px; } }
 @keyframes rise { from { opacity: 0; translate: 0 12px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .cascade > li { animation: rise .4s var(--ease) backwards; }
-  .cascade > li:nth-child(2) { animation-delay: 40ms; }
-  .cascade > li:nth-child(3) { animation-delay: 80ms; }
-  .cascade > li:nth-child(4) { animation-delay: 120ms; }
+  .cascade > li { animation: fade-in .45s var(--ease) backwards, lift-in .6s var(--ease) backwards; }
+  .cascade > li:nth-child(2) { animation-delay: 90ms, 90ms; }
+  .cascade > li:nth-child(3) { animation-delay: 180ms, 180ms; }
+  .cascade > li:nth-child(4) { animation-delay: 270ms, 270ms; }
+  .cascade > li:nth-child(5) { animation-delay: 360ms, 360ms; }
+  .cascade > li:nth-child(6) { animation-delay: 450ms, 450ms; }
+  .cascade > li:nth-child(n+7) { animation-delay: 540ms, 540ms; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Движение выключено, но цвет и прозрачность меняются плавно, до .2s: смена состояния остаётся заметной. */
@@ -766,6 +791,37 @@ nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-dela
 .subtle.pop.is-swapping .subtle-new { translate: 0 .45em; scale: .9; opacity: 0; }
 .subtle.is-swapping > span, .subtle.is-swapping .subtle-new { transition: none; }
 
+/* Фраза работающей нейросети переливается и сменяется мягким подъёмом (Б6). */
+.think { position: relative; display: inline-grid; vertical-align: bottom; }
+.think > * { grid-area: 1 / 1; }
+.think-text { position: relative; white-space: nowrap; }
+.think-leave, .think-sizer { white-space: nowrap; }
+.think-sizer { visibility: hidden; pointer-events: none; font-style: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  .think-text::before {
+    content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent 35%, color-mix(in oklab, var(--accent) 85%, transparent) 50%, transparent 65%) 0 0 / 200% 100%;
+    background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    animation: think-shimmer 1.8s linear infinite;
+  }
+  .think.is-swapping .think-leave { animation: think-out .15s var(--ease) both; }
+  .think.is-swapping .think-text { animation: think-in .22s var(--ease) 50ms backwards; }
+}
+@keyframes think-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes think-out { to { translate: 0 -8px; filter: blur(2px); opacity: 0; } }
+@keyframes think-in { from { translate: 0 8px; opacity: 0; } }
+
+/* Заголовок дня перетекает буквами (Б11). */
+.morph { display: inline-grid; }
+.morph-layer { grid-area: 1 / 1; }
+.morph-char { display: inline-block; white-space: pre; }
+@media (prefers-reduced-motion: no-preference) {
+  .morph.is-morphing .morph-old .morph-char { animation: morph-out .18s var(--ease) both; animation-delay: calc(var(--i, 0) * 15ms); }
+  .morph.is-morphing > .morph-layer:not(.morph-old) .morph-char { animation: morph-in .18s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 15ms); }
+}
+@keyframes morph-out { to { translate: 0 -.35em; filter: blur(3px); opacity: 0; } }
+@keyframes morph-in { from { translate: 0 .35em; opacity: 0; } }
+
 /* Чек недели кольцом: рынок и магазин дугами, сумма в середине (Б12). */
 .split-ring { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .split-ring-chart { position: relative; flex: none; }
@@ -780,25 +836,31 @@ nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-dela
 .split-ring-legend i { inline-size: 10px; block-size: 10px; border-radius: 50%; flex: none; }
 .split-ring-legend b { margin-inline-start: auto; white-space: nowrap; }
 
-/* Идущий таймер мягко пульсирует. */
-.timer[data-on] { animation: ticking 1.6s ease-in-out infinite; }
+/* Идущий таймер мягко пульсирует в последние секунды. */
+.timer[data-on][data-ending] { animation: ticking 1.6s ease-in-out infinite; }
 @keyframes ticking { 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 25%, transparent); } }
+.timer-ring { transform: rotate(-90deg); transform-origin: center; transform-box: fill-box; transition: stroke-dashoffset .5s linear; }
 
 /* Варианты замены появляются друг за другом. */
 @media (prefers-reduced-motion: no-preference) {
-  .options > li { animation: rise .4s var(--ease) backwards; }
-  .options > li:nth-child(2) { animation-delay: 30ms; }
-  .options > li:nth-child(3) { animation-delay: 60ms; }
-  .options > li:nth-child(4) { animation-delay: 90ms; }
-  .options > li:nth-child(5) { animation-delay: 120ms; }
-  .options > li:nth-child(6) { animation-delay: 150ms; }
-  .options > li:nth-child(n+7) { animation-delay: 180ms; }
+  .options > li { animation: fade-in .45s var(--ease) backwards, lift-in .6s var(--ease) backwards; }
+  .options > li:nth-child(2) { animation-delay: 90ms, 90ms; }
+  .options > li:nth-child(3) { animation-delay: 180ms, 180ms; }
+  .options > li:nth-child(4) { animation-delay: 270ms, 270ms; }
+  .options > li:nth-child(5) { animation-delay: 360ms, 360ms; }
+  .options > li:nth-child(6) { animation-delay: 450ms, 450ms; }
+  .options > li:nth-child(n+7) { animation-delay: 540ms, 540ms; }
 }
 @media (prefers-reduced-motion: reduce) {
-  nav svg, nav svg > *, .chip :checked + span::before, .timer[data-on] { animation: none !important; }
+  nav svg, nav svg > *, .chip :checked + span::before, .timer[data-on][data-ending] { animation: none !important; }
   .bar i, .daychart i { scale: none; }
   .subtle > span, .subtle.pop .subtle-new { transition: none; }
   .subtle-old { display: none; }
+  .timer-ring { transition: none !important; }
+  .nav-badge, .nav-badge-num { animation: none !important; }
+  .nav-badge { transition: none !important; }
+  .nav-badge.is-gone { scale: 1; }
+  .think-leave, .morph-old { display: none; }
 }
 
 /* «Собрать меню заново»: кубики подпрыгивают при наведении и крутятся, пока меню собирается. */

@@ -13,6 +13,18 @@ export type Route =
   /** A dish from the list of all dishes. */
   | { screen: 'card'; id: string }
 
+const DEPTH: Record<Route['screen'], number> = { today: 0, shopping: 0, dishes: 0, settings: 0, cook: 0, dish: 1, card: 1, prices: 1, recipes: 1, credits: 1, swap: 2, recipe: 2 }
+
+/** Whether a screen change goes deeper into a section or back out of it. */
+export function navDirection(from: Route, to: Route): 'forward' | 'back' | null {
+  const a = DEPTH[from.screen]
+  const b = DEPTH[to.screen]
+  if (b > a) return 'forward'
+  if (b < a) return 'back'
+  if (from.screen === 'cook' && to.screen === 'cook' && from.day !== to.day) return to.day > from.day ? 'forward' : 'back'
+  return null
+}
+
 export const dishHash = (block: number, slot: Slot) => `#dish/${block}/${slot}`
 export const cookHash = (day: number) => `#cook/${day}`
 export const recipeHash = (id: string) => `#recipe/${id}`

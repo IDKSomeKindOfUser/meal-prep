@@ -745,4 +745,5 @@ export const EN: Record<string, string> = {
   'Проверьте, тот ли это продукт.': 'Check that this is the right product.',
   'Укажите количество.': 'Enter the amount.',
   'Вес примерный.': 'The weight is approximate.',
+  'осталось купить: {n}': '{n} left to buy',
 }

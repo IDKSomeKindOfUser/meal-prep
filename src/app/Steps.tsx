@@ -37,6 +37,11 @@ function ring() {
   }
 }
 
+export function timerLeftShare(left: number, total: number): number {
+  if (total <= 0) return 0
+  return Math.min(1, Math.max(0, left / total))
+}
+
 /** A time span in a step: a tap starts a countdown, another tap stops it. */
 function Timer({ text, seconds }: { text: string; seconds: number }) {
   const [end, setEnd] = useState<number | null>(null)
@@ -58,10 +63,16 @@ function Timer({ text, seconds }: { text: string; seconds: number }) {
   useMorph(button, running ? 'run' : done ? 'done' : 'idle')
   return (
     <>
-    <button ref={button} type="button" className="timer" data-on={running || undefined}
+    <button ref={button} type="button" className="timer" data-on={running || undefined} data-ending={(running && left <= 10) || undefined}
       aria-label={running ? t('Остановить таймер, осталось {time}', { time: clock(left) }) : t('Запустить таймер на {time}', { time: text })}
       onClick={() => { if (running) { setEnd(null); setLeft(seconds) } else { wakeAudio(); setLeft(seconds); setEnd(Date.now() + seconds * 1000) } }}>
-      <TimerIcon aria-hidden="true" />{running ? clock(left) : done ? t('Готово') : text}
+      {running
+        ? <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeWidth="2" opacity=".3" />
+            <circle className="timer-ring" cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeWidth="2" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - timerLeftShare(left, seconds)} />
+          </svg>
+        : <TimerIcon aria-hidden="true" />}
+      {running ? clock(left) : done ? t('Готово') : text}
     </button>
     <span className="sr-only" role="status">{done ? t('Таймер на {time} закончился', { time: text }) : ''}</span>
     </>

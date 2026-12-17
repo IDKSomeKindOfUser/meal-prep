@@ -27,7 +27,8 @@ import { RecipeScreen, clearDraft } from './app/RecipeScreen'
 const RecipesScreen = lazy(() => import('./app/RecipesScreen').then((m) => ({ default: m.RecipesScreen })))
 import { CardScreen, DishesScreen } from './app/DishesScreen'
 import type { DishFilter } from './app/dishes'
-import { cardHash, cookHash, dishHash, parseHash, swapHash, type MainScreen } from './app/route'
+import { cardHash, cookHash, dishHash, navDirection, parseHash, swapHash, type MainScreen } from './app/route'
+import { NavBadge, leftToBuy } from './app/NavBadge'
 const SettingsScreen = lazy(() => import('./app/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 import { ShoppingScreen } from './app/ShoppingScreen'
 import { cookedKey, loadState, saveState, type SavedPlan, type SavedState } from './app/storage'
@@ -111,7 +112,7 @@ export function App() {
       const photo = next.screen === 'dish' && 'block' in next ? { before: cardPhoto(dishHash(next.block, next.slot)), after: heroPhoto }
         : before.screen === 'dish' && 'block' in before ? { before: heroPhoto(), after: () => cardPhoto(dishHash(before.block, before.slot)) }
           : undefined
-      transition(() => setWanted(next), photo)
+      transition(() => setWanted(next), photo, false, navDirection(before, next))
     }
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
@@ -250,6 +251,7 @@ export function App() {
             onClick={() => { if (s === 'today') setChosenDay(null) }}>
             {(() => { const Icon = NAV_ICONS[s]; return <Icon aria-hidden="true" /> })()}
             {titles[s]}
+            {s === 'shopping' && plan && report && <NavBadge n={leftToBuy(report.shopping.weeks[Math.floor(day / 7)]!, plan.checked, Math.floor(day / 7))} />}
           </a>
         ))}
       </nav>

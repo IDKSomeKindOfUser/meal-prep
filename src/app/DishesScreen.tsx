@@ -25,6 +25,9 @@ const CLOSE_MS = 260
 const LACTOSE = { yes: t('лактоза'), low: t('мало лактозы'), none: t('без лактозы') } as const
 const names = (list: readonly Allergen[]) => list.map((a) => ALLERGEN[a].toLowerCase()).join(', ')
 
+// Каскад карточек играет только при первом показе списка рецептов за сессию.
+let cascaded = false
+
 interface ListProps {
   catalog: Catalog
   today: string
@@ -35,6 +38,8 @@ interface ListProps {
 }
 
 export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery }: ListProps) {
+  const [cascade] = useState(() => !cascaded)
+  useEffect(() => { cascaded = true }, [])
   const [searching, setSearching] = useState(query !== '')
   const [closing, setClosing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -84,7 +89,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
           {filter !== 'all' && <button type="button" className="textbtn" onClick={() => onFilter('all')}>{t('Искать среди всех блюд')}</button>}
         </div>
       ) : (
-        <ul className="meals">
+        <ul className={cascade ? 'meals cascade' : 'meals'}>
           {found.map((r) => {
             const { contains, may } = recipeAllergens(r, catalog.ingredient)
             const fresh = isNew(r, today)

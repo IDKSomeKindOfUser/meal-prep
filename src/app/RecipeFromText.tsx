@@ -8,6 +8,7 @@ import { draftFromText, recipeTask } from './fromText'
 import type { RecipeDraft } from './own'
 import { loadText, saveText } from './recipeText'
 import { useMorph } from './morph'
+import { Thinking } from './Thinking'
 
 interface Props {
   products: Ingredient[]
@@ -79,7 +80,7 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
               : <button ref={button} type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>}
             <div role="status" className="reveal" data-open={stage !== null || source !== null || undefined}>
               <div className="said">
-                {stage && <p>{stage}</p>}
+                {stage && <p><Thinking text={stage} /></p>}
                 {source && <><p>{t('Форма заполнена. Проверьте продукты, вес и аллергены специй, допишите остальное.')}</p><SourceNote source={source} /></>}
               </div>
             </div>

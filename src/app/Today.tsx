@@ -11,6 +11,7 @@ import { dishHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
 import { swap } from './transition'
 import { Num, Phrase } from './Num'
+import { MorphText } from './MorphText'
 
 interface Props {
   plan: SavedPlan
@@ -41,7 +42,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
   return (
     <>
       <header>
-        <h1 tabIndex={-1}>{date === today ? `${t('Сегодня')}, ${weekday(date)}` : `${capital(weekday(date))}, ${dayMonth(date)}`}</h1>
+        <h1 tabIndex={-1}><MorphText text={date === today ? `${t('Сегодня')}, ${weekday(date)}` : `${capital(weekday(date))}, ${dayMonth(date)}`} /></h1>
         <p className="sub"><Phrase ru={'{kcal} ккал, белка {protein} г'} nodes={{ kcal: <Num text={num(menu.kcal)} />, protein: <Num text={num(menu.protein)} /> }} />{day === block.cookDay && t(', готовим в этот день')}</p>
         {place.state === 'before' && <p className="note">{t('Меню начинается {date}, через {days}.', { date: dayMonth(start), days: daysCount(daysBetween(today, start)) })}</p>}
         {place.state === 'ended' && <p className="note">{t('Это меню закончилось {date}. Соберите новое, оно начнётся с сегодняшнего дня.', { date: dayMonth(addDays(start, report.days.length - 1)) })}</p>}

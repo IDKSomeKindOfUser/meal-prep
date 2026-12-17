@@ -13,9 +13,11 @@ let current: ViewTransition | null = null
  * `after` finds the element that arrives once the new state is drawn.
  * `inPlace`: the screen stays and only part of it changes, so the page fades without moving.
  */
-export function transition(change: () => void, photo?: { before?: Element | null; after?: () => Element | null | undefined }, inPlace = false) {
+export function transition(change: () => void, photo?: { before?: Element | null; after?: () => Element | null | undefined }, inPlace = false, dir?: 'forward' | 'back' | null) {
   if (still()) { change(); return }
   const root = document.documentElement
+  if (dir) root.dataset.dir = dir
+  else delete root.dataset.dir
   if (inPlace) root.dataset.swap = ''
   else delete root.dataset.swap
   const named: HTMLElement[] = []
@@ -35,7 +37,7 @@ export function transition(change: () => void, photo?: { before?: Element | null
   run.ready.catch(() => {})
   run.finished.catch(() => {}).finally(() => {
     named.forEach((el) => { el.style.viewTransitionName = '' })
-    if (current === run) delete root.dataset.swap
+    if (current === run) { delete root.dataset.swap; delete root.dataset.dir }
   })
 }
 
