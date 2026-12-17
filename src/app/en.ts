@@ -474,6 +474,8 @@ export const EN: Record<string, string> = {
   'Скопировать список': 'Copy the list',
   'Не удалось скопировать': 'Could not copy',
   'Список скопирован': 'The list is copied',
+  'Всё куплено': 'All bought',
+  'Отмечено {n} из {n}. Можно готовить.': '{n} of {n} checked. Time to cook.',
   'Править цены': 'Edit prices',
   'Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.': 'Salt and spices are assumed to be at home. What is left of a pack carries into next week.',
   'Магазин': 'Store',

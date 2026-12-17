@@ -3,6 +3,7 @@ import { recipes } from '../data'
 import { SHOWN_SLOTS } from '../planner/types'
 import { DishPicture } from './DishPicture'
 import { SLOT } from './labels'
+import { DrawnLine, Words } from './Drawn'
 
 const EXAMPLE = {
   breakfast: recipes.find((r) => r.type === 'breakfast')!,
@@ -18,7 +19,8 @@ export function Welcome() {
   return (
     <>
       <header>
-        <h1 tabIndex={-1}>{t('Что есть на этой неделе')}</h1>
+        <h1 tabIndex={-1}><Words text={t('Что есть на этой неделе')} /></h1>
+        <DrawnLine />
         <p className="sub">{t('Укажите норму, ограничения и бюджет. Меню соберётся из блюд, которые можно приготовить заранее.')}</p>
         <a className="go" href="#settings">{t('Заполнить настройки')}</a>
         <p className="sub">{t('Пример дня:')}</p>

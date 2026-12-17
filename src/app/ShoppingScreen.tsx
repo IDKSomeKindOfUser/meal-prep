@@ -1,4 +1,5 @@
 import { Pencil } from 'lucide-react'
+import { AllBought } from './Drawn'
 import { useRef, useState, type CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
@@ -140,6 +141,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
         </div>
         <p className="hint">{t('Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.')}</p>
       </header>
+      {all.length > 0 && done === all.length && <AllBought n={all.length} />}
       <Group title={t('Рынок')} cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
       <Group title={t('Магазин')} cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
     </>
