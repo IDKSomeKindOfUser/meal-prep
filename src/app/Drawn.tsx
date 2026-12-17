@@ -37,3 +37,42 @@ export function DrawnLine() {
     </svg>
   )
 }
+
+/** A wave of fixed half-waves, long enough for any word; each word shows only its start. */
+const WAVE = `M0 10 Q 5.5 5.5, 11 10 T${Array.from({ length: 54 }, (_, k) => ` ${22 + k * 11} 10`).join(' T')}`
+
+/**
+ * A bought item's name, crossed out by a wavy hand-drawn line.
+ * Every word has its own piece of the wave, so a name on two lines is crossed out on both;
+ * the pieces are drawn one after another, left to right.
+ */
+export function Struck({ text }: { text: string }) {
+  const words = text.split(' ')
+  return (
+    <span className="struck" style={{ '--n': words.length } as CSSProperties}>
+      {words.map((w, i) => (
+        <span key={i}>{i > 0 && ' '}<span className="sw" style={{ '--i': i } as CSSProperties}>{w}<svg className="strike" viewBox="0 0 600 20" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+          <path vectorEffect="non-scaling-stroke" d={WAVE} />
+        </svg></span></span>
+      ))}
+    </span>
+  )
+}
+
+/** Short rays around a checkbox; they fly out once when an item is checked. */
+export function Burst() {
+  return <span className="burst" aria-hidden="true"><i /><i /><i /><i /></span>
+}
+
+/** Plays the rays of a `Burst`. A new check restarts them at once. */
+export function burst(el: Element | null) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  el.querySelectorAll('i').forEach((line, k) => {
+    const a = 45 + k * 90
+    line.getAnimations().forEach((x) => x.cancel())
+    line.animate([
+      { transform: `rotate(${a}deg) translateY(-3px) scaleY(.5)`, opacity: 1 },
+      { transform: `rotate(${a}deg) translateY(-15px) scaleY(1)`, opacity: 0 },
+    ], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' })
+  })
+}

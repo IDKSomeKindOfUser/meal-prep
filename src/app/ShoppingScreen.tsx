@@ -1,5 +1,5 @@
 import { Pencil } from 'lucide-react'
-import { AllBought } from './Drawn'
+import { AllBought, Burst, Struck, burst } from './Drawn'
 import { useRef, useState, type CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
@@ -61,12 +61,16 @@ function Row({ item, catalog, checked, week, onCheck }: {
   return (
     <li>
       <label>
-        <input type="checkbox" checked={checked} onChange={(e) => onCheck(checkKey(week, item.id), e.target.checked)} />
+        <input type="checkbox" checked={checked} onChange={(e) => {
+          if (e.target.checked) burst(e.target.nextElementSibling)
+          onCheck(checkKey(week, item.id), e.target.checked)
+        }} />
+        <Burst />
         <span className="what">
-          <span className="name"><span className="line">{t(product.name)}</span></span>
+          <span className="name"><Struck text={t(product.name)} /></span>
           <span className="hint">{more}</span>
         </span>
-        <span className="qty"><span className="line">{amount}</span></span>
+        <span className="qty">{amount}</span>
         <b>{money(item.cost)}</b>
       </label>
     </li>
