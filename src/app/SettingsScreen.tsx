@@ -42,7 +42,7 @@ interface Props {
 
 const builtIn = recipes.flatMap((r) => r.ingredients.map((i) => i.id))
 
-const Group = ({ title, count, children }: { title: string; count?: string; children: ReactNode }) => (
+const Group = ({ title, count, children }: { title: string; count?: ReactNode; children: ReactNode }) => (
   <section className="group"><h2 tabIndex={-1}>{count && <><span className="count">{count}</span>{' '}</>}{title}</h2>{children}</section>
 )
 
@@ -71,7 +71,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const allErrors: Errors = read.ok ? {} : read.errors
   const errors: Errors = submitted ? (wizard ? stepErrors(allErrors, current) : allErrors) : {}
   const startError = submitted && shows('cook') && !isIsoDate(start) ? t('Укажите дату первого дня.') : undefined
-  const count = (s: Step) => wizard ? t('Шаг {n} из {all}', { n: STEPS.indexOf(s) + 1, all: STEPS.length }) : undefined
+  const count = (s: Step) => wizard ? <Phrase ru={'Шаг {n} из {all}'} nodes={{ n: <span className="step-n">{STEPS.indexOf(s) + 1}</span>, all: String(STEPS.length) }} /> : undefined
   const focusInvalid = () => requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus())
   const bad = (s: Step) => Object.keys(stepErrors(allErrors, s)).length > 0 || (s === 'cook' && !isIsoDate(start))
   const go = (to: number) => { stepped.current = true; setSubmitted(false); transition(() => setStep(to)) }

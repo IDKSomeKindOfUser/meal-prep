@@ -370,6 +370,8 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .exclude fieldset { margin-top: var(--space-4); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal[data-open], .exclude .disclose svg { transition: none; } }
 .build { padding: var(--space-5) var(--space-5) 0; }
+@keyframes step-pop { from { opacity: 0; translate: 0 .45em; scale: .9; } }
+@media (prefers-reduced-motion: no-preference) { .step-n { display: inline-block; animation: step-pop .42s var(--spring) backwards; } }
 .group h2 .count { display: block; margin-bottom: var(--space-1); color: var(--muted); font-size: var(--text-s); font-weight: 600; }
 .build .actions .back { background: none; font: inherit; font-weight: 600; cursor: pointer; }
 .missing { background: var(--surface); border: 1px solid var(--danger); border-radius: var(--radius-card); padding: var(--space-4); }
@@ -518,7 +520,9 @@ textarea { min-height: 144px; padding-block: var(--space-3); resize: vertical; }
 }
 .tip:focus-visible::after { opacity: 1; translate: 0 0; transition-delay: .4s; }
 @media (hover: hover) { .tip:hover::after { opacity: 1; translate: 0 0; transition-delay: .4s; } }
-.remove.tip::after { inset-inline: auto 0; margin-inline: 0; }
+:is(.find-open, .remove).tip::after { inset-inline: auto 0; margin-inline: 0; }
+/* Поиск стоит у самого верха страницы: подсказка открывается под кнопкой. */
+.find-open.tip::after { inset-block: calc(100% + 6px) auto; }
 .add-home { display: flex; gap: var(--space-3); align-items: end; }
 .add-home .field { flex: 1; min-width: 0; }
 .own .textbtn, .group .textbtn, .build .textbtn, .product .textbtn, .own + .textbtn { margin-right: var(--space-2); }
@@ -575,7 +579,7 @@ html:has(dialog[open]) { overflow: hidden; }
   animation: deal-out .42s var(--ease-in-out) both, deal-hide 1ms linear calc(580ms + var(--k) * 140ms) both;
 }
 ::view-transition-new(deal-1), ::view-transition-new(deal-2), ::view-transition-new(deal-3), ::view-transition-new(deal-4), ::view-transition-new(deal-5), ::view-transition-new(deal-6) {
-  animation: deal-in .56s var(--ease) calc(580ms + var(--k) * 140ms) both;
+  animation: deal-in .56s var(--ease) calc(580ms + var(--k) * 140ms) both, deal-wait calc(580ms + var(--k) * 140ms) linear;
 }
 ::view-transition-old(deal-1), ::view-transition-new(deal-1) { --k: 0; --deal-to: var(--deal-1, translateY(-24px) scale(.96)); }
 ::view-transition-old(deal-2), ::view-transition-new(deal-2) { --k: 1; --deal-to: var(--deal-2, translateY(-24px) scale(.96)); }
@@ -585,6 +589,7 @@ html:has(dialog[open]) { overflow: hidden; }
 ::view-transition-old(deal-6), ::view-transition-new(deal-6) { --k: 5; --deal-to: var(--deal-6, translateY(-24px) scale(.96)); }
 @keyframes deal-out { to { transform: var(--deal-to); } }
 @keyframes deal-hide { to { opacity: 0; } }
+@keyframes deal-wait { from, to { opacity: 0; } }
 @keyframes deal-in {
   from { transform: var(--deal-to); }
   12% { transform: var(--deal-to) translateY(-6px) scale(1.06); }
