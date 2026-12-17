@@ -646,28 +646,34 @@ nav { view-transition-name: nav; background: color-mix(in oklab, var(--surface) 
 
 /* Иконка раздела отзывается при выборе: у каждой своё движение. */
 nav svg > * { transform-box: view-box; transform-origin: 50% 50%; }
-nav [href='#today'][aria-current='page'] svg > * { animation: nav-spin .6s var(--spring); }
-/* Корзина: подъезжает одним целым, на остановке клюёт вперёд на переднем колесе и выравнивается. */
-nav [href='#shopping'][aria-current='page'] svg > * { transform-origin: 18px 22px; animation: nav-cart .6s var(--ease); }
-/* Настройки: ползунки по очереди сдвигаются и возвращаются, дорожки тянутся следом за ручками. */
-nav [href='#settings'][aria-current='page'] svg > * { animation: nav-track .6s cubic-bezier(.77, 0, .175, 1); }
-nav [href='#settings'] svg > :is(:nth-child(1), :nth-child(2), :nth-child(9)) { transform-origin: 3px 0; }
-nav [href='#settings'] svg > :is(:nth-child(5), :nth-child(6), :nth-child(7)) { transform-origin: 21px 0; }
-nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4), :nth-child(8)) { animation-name: nav-knob; }
-nav [href='#settings'] svg > :is(:nth-child(1), :nth-child(3), :nth-child(7)) { --d: 3px; --s: 1.43; --r: .57; }
-nav [href='#settings'] svg > :is(:nth-child(5), :nth-child(8), :nth-child(9)) { --d: 4px; --s: 1.8; --r: .56; }
-nav [href='#settings'] svg > :is(:nth-child(2), :nth-child(4), :nth-child(6)) { --d: -4px; --s: .56; --r: 1.8; }
-nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(5), :nth-child(6), :nth-child(7)) { animation-name: nav-track-r; }
-nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(5), :nth-child(8), :nth-child(9)) { animation-delay: .07s; }
-nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(4), :nth-child(6)) { animation-delay: .14s; }
-@keyframes nav-spin { from { rotate: -90deg; scale: .7; } }
-@keyframes nav-cart { 0% { translate: -7px 0; opacity: 0; } 45% { translate: 0 0; opacity: 1; rotate: 0deg; } 65% { rotate: 9deg; } 85% { rotate: -2deg; } }
+/* Солнце: круг мягко проявляется, лучи по очереди вырастают наружу по часовой стрелке. Ничего не сплющивается. */
+nav [href='#today'][aria-current='page'] svg > circle { animation: nav-sun .5s var(--spring); }
+nav [href='#today'][aria-current='page'] svg > path { --len: 2.5; stroke-dasharray: var(--len) 10; animation: nav-ray .28s var(--ease) backwards; }
+/* У лучей 2, 4, 6, 9 путь идёт снаружи внутрь, у 3, 5, 7, 8 изнутри наружу: знак сдвига выбирает, с какого конца расти. */
+nav [href='#today'] svg > :is(:nth-child(2), :nth-child(4), :nth-child(6), :nth-child(9)) { --from: calc(var(--len) * -1); }
+nav [href='#today'] svg > :is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(8)) { --from: var(--len); }
+nav [href='#today'][aria-current='page'] svg > :nth-child(9) { animation-delay: .04s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(7) { animation-delay: .08s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(5) { animation-delay: .12s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(3) { animation-delay: .16s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(8) { animation-delay: .2s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(6) { animation-delay: .24s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(4) { animation-delay: .28s; }
+@keyframes nav-sun { from { scale: .75; opacity: .3; } }
+@keyframes nav-ray { from { stroke-dashoffset: var(--from); } }
+/* Корзина: подъезжает слева одним целым, чуть проскакивает и встаёт. Без наклона. */
+nav [href='#shopping'][aria-current='page'] svg > * { animation: nav-cart .55s var(--ease); }
+@keyframes nav-cart { 0% { translate: -6px 0; opacity: 0; } 60% { translate: 1px 0; opacity: 1; } 100% { translate: 0 0; } }
+/* Настройки: ручки по очереди съезжают в свой зазор и возвращаются, дорожки стоят. */
+nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4), :nth-child(8)) { animation: nav-knob .6s cubic-bezier(.77, 0, .175, 1); }
+nav [href='#settings'] svg > :is(:nth-child(3), :nth-child(4)) { --d: -3px; }
+nav [href='#settings'] svg > :nth-child(8) { --d: 3px; }
+nav [href='#settings'][aria-current='page'] svg > :nth-child(8) { animation-delay: .07s; }
+nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-delay: .14s; }
 @keyframes nav-knob { 45% { translate: var(--d) 0; } }
-@keyframes nav-track { 45% { scale: var(--s) 1; } }
-@keyframes nav-track-r { 45% { scale: var(--r) 1; } }
 @media (max-width: 899px) {
   nav [aria-current='page'] svg { animation: nav-pill .4s var(--ease); }
-  @keyframes nav-pill { from { background-color: transparent; scale: .8 1; } }
+  @keyframes nav-pill { from { background-color: transparent; scale: .9; } }
 }
 
 /* Выбранная неделя и вкладка переезжают так же, как выбранный день. */
@@ -721,13 +727,13 @@ nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(2), :nth-child(
 .reroll:active:not(:disabled) { scale: .98; }
 @media (hover: hover) { .reroll:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 7%, transparent); } }
 
-/* Рецепты: при выборе книга плавно раскрывается от корешка, корешок стоит на месте. */
-nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-book .8s var(--ease); }
-@keyframes nav-book { from { scale: .08 1; opacity: .4; } 55% { opacity: 1; } }
+/* Рецепты: страницы открываются от корешка в обе стороны (обрезка, а не сжатие), корешок стоит на месте. */
+nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-book .55s var(--ease); }
+@keyframes nav-book { from { clip-path: inset(-2px 50%); opacity: .5; } to { clip-path: inset(-2px 0); } }
 /* Готовка: крышка кастрюли подпрыгивает от пара и садится на место, кастрюля стоит. */
 nav [href^='#cook'] svg > :is(:nth-child(3), :nth-child(4)) { transform-origin: 20px 5px; }
-nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease); }
-@keyframes nav-lid { 25% { translate: 0 -3px; rotate: -12deg; } 50% { translate: 0 0; rotate: 0deg; } 70% { translate: 0 -1px; rotate: -4deg; } }
+nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease-in-out); }
+@keyframes nav-lid { 30% { translate: 0 -2px; rotate: -7deg; } 60% { translate: 0 0; rotate: 0deg; } 78% { translate: 0 -.5px; rotate: -2deg; } }
 
 /* Список всех рецептов: заголовок с поиском справа, фильтры по типу. */
 .title-row { display: flex; align-items: start; justify-content: space-between; gap: var(--space-3); min-height: 48px; }
