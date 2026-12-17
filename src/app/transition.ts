@@ -8,14 +8,40 @@ const still = () => !document.startViewTransition || matchMedia('(prefers-reduce
 /** The transition running now; only it may clear the swap mark. */
 let current: ViewTransition | null = null
 
+type Box = { left: number; top: number; width: number; height: number }
+
+/** Where each card goes to lie in a fanned stack at the middle of the list. */
+export function stackTransforms(list: Box, cards: Box[]): string[] {
+  const cx = list.left + list.width / 2
+  const cy = list.top + list.height / 2
+  return cards.map((r, i) => {
+    const dx = Math.round(cx - (r.left + r.width / 2))
+    const dy = Math.round(cy - (r.top + r.height / 2))
+    return `translate(${dx}px, ${dy}px) rotate(${+(-6 + i * 2.4).toFixed(1)}deg) scale(.9)`
+  })
+}
+
+/** Before a new menu is dealt: the stack the old cards fly to, as `--deal-N` on the root. */
+function markDeal(root: HTMLElement): string[] {
+  const list = document.querySelector('.meals')
+  const cards = list ? [...list.children] : []
+  if (!list || cards.length === 0) return []
+  const keys = stackTransforms(list.getBoundingClientRect(), cards.map((c) => c.getBoundingClientRect()))
+    .map((v, i) => { root.style.setProperty(`--deal-${i + 1}`, v); return `--deal-${i + 1}` })
+  return keys
+}
+
 /**
  * Draws a state change as a view transition. `before` names the element that leaves,
  * `after` finds the element that arrives once the new state is drawn.
  * `inPlace`: the screen stays and only part of it changes, so the page fades without moving.
  */
-export function transition(change: () => void, photo?: { before?: Element | null; after?: () => Element | null | undefined }, inPlace = false, dir?: 'forward' | 'back' | null) {
+export function transition(change: () => void, photo?: { before?: Element | null; after?: () => Element | null | undefined }, inPlace = false, dir?: 'forward' | 'back' | 'deal' | null) {
   if (still()) { change(); return }
   const root = document.documentElement
+  // Without the old cards on the screen there is nothing to deal from: a plain change.
+  const dealt = dir === 'deal' ? markDeal(root) : []
+  if (dir === 'deal' && dealt.length === 0) dir = null
   if (dir) root.dataset.dir = dir
   else delete root.dataset.dir
   if (inPlace) root.dataset.swap = ''
@@ -37,6 +63,7 @@ export function transition(change: () => void, photo?: { before?: Element | null
   run.ready.catch(() => {})
   run.finished.catch(() => {}).finally(() => {
     named.forEach((el) => { el.style.viewTransitionName = '' })
+    dealt.forEach((k) => root.style.removeProperty(k))
     if (current === run) { delete root.dataset.swap; delete root.dataset.dir }
   })
 }

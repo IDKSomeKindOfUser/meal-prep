@@ -564,6 +564,37 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes screen-fwd { from { opacity: 0; transform: translateX(32px); } }
 @keyframes screen-back { from { opacity: 0; transform: translateX(-32px); } }
 ::view-transition-old(dish-photo), ::view-transition-new(dish-photo) { height: 100%; object-fit: cover; }
+/* В1. «Собрать заново»: старые карточки слетаются веером в стопку, новые раздаются по одной. Стопку считает transition.ts в --deal-N. */
+:root[data-dir='deal'] .meals > li:nth-child(1) { view-transition-name: deal-1; }
+:root[data-dir='deal'] .meals > li:nth-child(2) { view-transition-name: deal-2; }
+:root[data-dir='deal'] .meals > li:nth-child(3) { view-transition-name: deal-3; }
+:root[data-dir='deal'] .meals > li:nth-child(4) { view-transition-name: deal-4; }
+:root[data-dir='deal'] .meals > li:nth-child(5) { view-transition-name: deal-5; }
+:root[data-dir='deal'] .meals > li:nth-child(6) { view-transition-name: deal-6; }
+::view-transition-old(deal-1), ::view-transition-old(deal-2), ::view-transition-old(deal-3), ::view-transition-old(deal-4), ::view-transition-old(deal-5), ::view-transition-old(deal-6) {
+  animation: deal-out .42s var(--ease-in-out) both, deal-hide 1ms linear calc(580ms + var(--k) * 140ms) both;
+}
+::view-transition-new(deal-1), ::view-transition-new(deal-2), ::view-transition-new(deal-3), ::view-transition-new(deal-4), ::view-transition-new(deal-5), ::view-transition-new(deal-6) {
+  animation: deal-in .56s var(--ease) calc(580ms + var(--k) * 140ms) both;
+}
+::view-transition-old(deal-1), ::view-transition-new(deal-1) { --k: 0; --deal-to: var(--deal-1, translateY(-24px) scale(.96)); }
+::view-transition-old(deal-2), ::view-transition-new(deal-2) { --k: 1; --deal-to: var(--deal-2, translateY(-24px) scale(.96)); }
+::view-transition-old(deal-3), ::view-transition-new(deal-3) { --k: 2; --deal-to: var(--deal-3, translateY(-24px) scale(.96)); }
+::view-transition-old(deal-4), ::view-transition-new(deal-4) { --k: 3; --deal-to: var(--deal-4, translateY(-24px) scale(.96)); }
+::view-transition-old(deal-5), ::view-transition-new(deal-5) { --k: 4; --deal-to: var(--deal-5, translateY(-24px) scale(.96)); }
+::view-transition-old(deal-6), ::view-transition-new(deal-6) { --k: 5; --deal-to: var(--deal-6, translateY(-24px) scale(.96)); }
+@keyframes deal-out { to { transform: var(--deal-to); } }
+@keyframes deal-hide { to { opacity: 0; } }
+@keyframes deal-in {
+  from { transform: var(--deal-to); }
+  12% { transform: var(--deal-to) translateY(-6px) scale(1.06); }
+  to { transform: none; }
+}
+/* Кубик на кнопке крутится, пока меню собирается. */
+@keyframes dice-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  .reroll[aria-busy='true'] > svg { animation: dice-spin .6s var(--ease-in-out); }
+}
 /* Каскад карточек при первом открытии «Сегодня». */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes lift-in { from { translate: 0 16px; } }

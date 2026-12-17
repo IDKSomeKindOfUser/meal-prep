@@ -176,7 +176,7 @@ export function App() {
       const answer = await buildMenu({ settings, seed, prices: state.prices, own: state.own, previous: plan?.menu, onlyCookDay })
       if (answer.ok) {
         const next: SavedPlan = { settings, menu: answer.menu, seed, start: first, built: onlyCookDay === undefined ? today : plan?.built }
-        transition(() => setState((s) => ({ ...s, form: form ?? s.form, plan: next })))
+        transition(() => setState((s) => ({ ...s, form: form ?? s.form, plan: next })), undefined, false, 'deal')
         // The new menu is known now, so the check for later changes does not take the old one for it.
         setMessage({ text: onlyCookDay === undefined ? t('Меню собрано.') : t('Готовка собрана заново.'), previous: plan, after: planKey(next), ...(form && { form: state.form }) })
         setChosenDay(null)
