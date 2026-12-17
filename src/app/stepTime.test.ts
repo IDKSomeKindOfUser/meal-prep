@@ -15,3 +15,11 @@ describe('splitTimes', () => {
     expect(splitTimes('Нарежьте лук')).toEqual(['Нарежьте лук'])
   })
 })
+
+describe('splitTimes: короткое «мин» по-русски', () => {
+  it('находит «6 мин.» и «6 мин», но не «6 минеральной»', () => {
+    expect(splitTimes('Жарьте 6 мин. Добавьте')).toEqual(['Жарьте ', { text: '6 мин.', seconds: 360 }, ' Добавьте'])
+    expect(splitTimes('Жарьте 6 мин')).toEqual(['Жарьте ', { text: '6 мин', seconds: 360 }])
+    expect(splitTimes('Добавьте 6 минеральной воды')).toEqual(['Добавьте 6 минеральной воды'])
+  })
+})

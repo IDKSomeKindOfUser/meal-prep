@@ -1,6 +1,6 @@
 export type Piece = string | { text: string; seconds: number }
 
-const TIME = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(минут[а-я]*|мин\b\.?|час[а-я]*|minutes?|min\b\.?|hours?|hrs?\b)/gi
+const TIME = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(минут[а-я]*|мин(?![а-яё])\.?|час[а-я]*|minutes?|min\b\.?|hours?|hrs?\b)/gi
 
 /** Splits a step into plain text and time spans; a range like "8–10 минут" counts as its longer end. */
 export function splitTimes(step: string): Piece[] {
