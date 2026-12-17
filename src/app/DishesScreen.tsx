@@ -12,6 +12,7 @@ import { BackLink, GoIcon, MacroFacts, tintProps, WeightChip, WeightNote } from 
 import { cardHash, recipeHash } from './route'
 import { Steps } from './Steps'
 import { swap } from './transition'
+import { tiltProps } from './tilt'
 import { dishTints } from './tints'
 
 /** The meal color of a dish type. */
@@ -94,7 +95,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
             const { contains, may } = recipeAllergens(r, catalog.ingredient)
             const fresh = isNew(r, today)
             return (
-              <li key={r.id} className="dish" data-slot={COLOR[r.type]} data-new={fresh || undefined} {...tintProps(dishTints(r))}>
+              <li key={r.id} className="dish tilt" data-slot={COLOR[r.type]} data-new={fresh || undefined} {...tintProps(dishTints(r))} {...tiltProps}>
                 <div>
                   <h2><a href={cardHash(r.id)}>{t(r.name)}<GoIcon /></a></h2>
                   <ul className="facts">

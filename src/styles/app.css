@@ -680,6 +680,20 @@ html:has(dialog[open]) { overflow: hidden; }
 .meals .dish.open .swipe-action, .meals .dish.dragging .swipe-action { visibility: visible; transition: none; }
 @media (prefers-reduced-motion: reduce) { .meals .dish.swipe { transition: none; } }
 
+/* В7. На компьютере карточка в «Блюдах» чуть наклоняется за курсором, по ней скользит блик. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .meals .dish.tilt { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s var(--ease), scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
+  .meals .dish.tilt.tilting { transition: transform .12s linear, scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
+  .meals .dish.tilt::before {
+    content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+    background:
+      radial-gradient(circle 80px at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .5), rgb(255 255 255 / .08) 55%, rgb(255 255 255 / 0) 82%),
+      radial-gradient(circle 200px at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .22), rgb(255 255 255 / 0) 80%);
+    transition: opacity .3s var(--ease);
+  }
+  .meals .dish.tilt.tilting::before { opacity: .42; }
+}
+
 /* Каскад карточек при первом открытии «Сегодня». */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes lift-in { from { translate: 0 16px; } }
