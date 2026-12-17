@@ -75,3 +75,25 @@ export const swap = (change: () => void) => transition(change, undefined, true)
 export const cardPhoto = (hash: string) => document.querySelector(`a[href="${hash}"]`)?.closest('.dish')?.querySelector('.art')
 /** The photo on the dish screen. */
 export const heroPhoto = () => document.querySelector('.hero .art')
+
+/** Radius at which a circle from (x, y) covers the whole w × h screen. */
+export const circleEnd = (x: number, y: number, w: number, h: number) => Math.hypot(Math.max(x, w - x), Math.max(y, h - y))
+
+/** Theme change: the new theme spreads as a circle from `from`. Without motion it just switches. */
+export function themeCircle(change: () => void, from: Element | null | undefined) {
+  if (still() || !from) { change(); return }
+  const root = document.documentElement
+  const r = from.getBoundingClientRect()
+  const x = r.left + r.width / 2
+  const y = r.top + r.height / 2
+  root.dataset.dir = 'theme'
+  delete root.dataset.swap
+  const run = current = document.startViewTransition(() => flushSync(change))
+  run.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${circleEnd(x, y, innerWidth, innerHeight)}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+    )
+  }).catch(() => {})
+  run.finished.catch(() => {}).finally(() => { if (current === run) delete root.dataset.dir })
+}

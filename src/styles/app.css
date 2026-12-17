@@ -694,6 +694,10 @@ html:has(dialog[open]) { overflow: hidden; }
   .meals .dish.tilt.tilting::before { opacity: .42; }
 }
 
+/* В8. Новая тема расходится кругом от выбранной кнопки (круг рисует themeCircle). */
+:root[data-dir='theme']::view-transition-new(root) { animation: none; }
+:root[data-dir='theme'] :is(nav, .brand, .days [aria-pressed], .tabs [aria-pressed]) { view-transition-name: none; }
+
 /* Каскад карточек при первом открытии «Сегодня». */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes lift-in { from { translate: 0 16px; } }
