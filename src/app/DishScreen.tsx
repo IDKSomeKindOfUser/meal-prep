@@ -72,7 +72,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const last = session.every((k) => k === key || plan.cooked?.includes(k))
   return (
     <article className="recipe">
-      <div className="top"><BackLink href="#today">{t('Назад к меню дня')}</BackLink></div>
+      <div className="top"><BackLink href="#today">{t('Назад к меню дня')}</BackLink><span className="top-name" aria-hidden="true">{t(recipe.name)}</span></div>
       <div className="dish hero" data-slot={slot} {...tintProps(dishTints(recipe))}>
         <h1 tabIndex={-1}>{t(recipe.name)}</h1>
         <p>{SLOT[slot]}, {blockDays(plan.start, block)}</p>

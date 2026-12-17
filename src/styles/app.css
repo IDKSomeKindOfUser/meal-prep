@@ -595,6 +595,29 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .reroll[aria-busy='true'] > svg { animation: dice-spin .6s var(--ease-in-out); }
 }
+/* В2. Экран блюда: заголовок уходит под верх экрана, и сверху остаётся плашка с названием; фото на телефоне сдвигается внутри рамки и гаснет.
+   Без scroll-driven animations и при reduced motion плашки нет, экран как раньше. */
+.top-name { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .recipe:has(> .hero) { timeline-scope: --dish-title; }
+    .recipe > .hero h1 { view-timeline: --dish-title block; view-timeline-inset: 64px 0; }
+    .recipe:has(> .hero) > .top {
+      position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-3); min-height: 64px; background: var(--ground);
+      animation: top-bar linear both; animation-timeline: --dish-title; animation-range: exit 0% exit 100%;
+    }
+    .top-name {
+      display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700;
+      animation: top-name linear both; animation-timeline: --dish-title; animation-range: exit 0% exit 100%;
+    }
+    @media (max-width: 899px) {
+      .recipe > .hero > .art.photo { animation: hero-photo-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    }
+  }
+}
+@keyframes top-bar { from { box-shadow: none; } to { box-shadow: 0 1px 0 var(--line), 0 2px 6px rgb(0 0 0 / .08); } }
+@keyframes top-name { from { opacity: 0; translate: 0 8px; } }
+@keyframes hero-photo-out { to { object-position: 50% 15%; opacity: .25; } }
 /* Каскад карточек при первом открытии «Сегодня». */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes lift-in { from { translate: 0 16px; } }
