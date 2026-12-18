@@ -3,6 +3,7 @@ import { inRoubles } from './currency'
 import { useEffect, useRef, useState } from 'react'
 import { ai, AiError, type Source } from '../ai'
 import { SourceNote } from '../ai/ModelLoader'
+import { device } from '../ai/device'
 import { answer, hear, heardByModel, type Context, type Heard, type Reply } from './assistant'
 import { loadText, saveText, WISH_TEXT } from './recipeText'
 import { WISH_TASK } from './wishes'
@@ -36,6 +37,13 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
   const [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
+  /** Without the model on the device, what the rules miss goes to Kilo. */
+  const [offDevice, setOffDevice] = useState(false)
+  useEffect(() => {
+    let gone = false
+    device.ready().then((ready) => { if (!gone) setOffDevice(!ready) }, () => { if (!gone) setOffDevice(true) })
+    return () => { gone = true }
+  }, [])
   const button = useRef<HTMLButtonElement>(null)
   useMorph(button, stage === null ? unread : 'stop')
 
@@ -86,6 +94,7 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
         <textarea id="wish-text" rows={2} maxLength={MAX_WISH} value={text} disabled={stage !== null} aria-describedby="wish-hint"
           onChange={(e) => { setText(e.target.value); saveText(e.target.value, WISH_TEXT) }} />
         <p className="hint" id="wish-hint">{t('Например: «больше рыбы, уложиться в 4000», «хочу пиццу» или «что завтра на ужин?». Потом нажмите «Разобрать».')}</p>
+        {offDevice && <p className="hint">{t('Нейросети на этом устройстве нет, поэтому непонятные фразы разбирает сторонний сервис Kilo. Не пишите сюда личных данных.')}</p>}
       </div>
       {stage === null
         ? <button ref={button} type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>{t('Разобрать')}</button>

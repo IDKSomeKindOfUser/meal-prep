@@ -35,6 +35,7 @@ export const EN: Record<string, string> = {
   // Neural network
   'Разобрано на устройстве': 'Read on this device',
   'Разобрано через сервер': 'Read on the server',
+  'Нейросети на этом устройстве нет, поэтому непонятные фразы разбирает сторонний сервис Kilo. Не пишите сюда личных данных.': 'There is no AI model on this device, so phrases the rules miss go to Kilo, an outside service. Do not write personal details here.',
   'Нейросеть может работать на этом устройстве, без отправки текста на сервер. Загрузка: {size} ГБ, лучше по Wi-Fi.': 'The AI model can run on this device, without sending your text to a server. Download size: {size} GB, best over Wi-Fi.',
   'Скачать нейросеть': 'Download the AI model',
   'Загрузка нейросети': 'Downloading the AI model',

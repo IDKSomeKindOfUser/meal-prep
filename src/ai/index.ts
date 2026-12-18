@@ -1,10 +1,7 @@
-import { accessToken } from '../app/cloud'
 import { makeAi } from './ai'
 import { device } from './device'
-import { makeServer } from './server'
+import { makeKilo } from './kilo'
 
-const server = makeServer(accessToken)
-
-// `/api/ai` is not there yet, so the server never answers.
-export const ai = makeAi(device, { ...server, ready: async () => false })
+/** The model on the device first; when it is not there, the free model on the Kilo gateway. */
+export const ai = makeAi(device, makeKilo())
 export { AiError, MAX_TEXT, type Source, type Task } from './ai'
