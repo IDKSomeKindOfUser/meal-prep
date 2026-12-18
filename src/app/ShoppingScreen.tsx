@@ -166,12 +166,15 @@ function Bought({ n, show }: { n: number; show: boolean }) {
     if (!node || still()) { setKept(0); return }
     const css = getComputedStyle(node)
     node.style.overflow = 'hidden'
+    // First the card fades in place, then the empty space folds; at once with a sharp ease it looked like a jump.
+    const full = { blockSize: `${node.offsetHeight}px`, paddingBlock: `${css.paddingBlockStart} ${css.paddingBlockEnd}`, marginBlockEnd: css.marginBlockEnd }
     const run = node.animate(
       [
-        { opacity: 1, scale: 1, blockSize: `${node.offsetHeight}px`, paddingBlock: `${css.paddingBlockStart} ${css.paddingBlockEnd}`, marginBlockEnd: css.marginBlockEnd },
-        { opacity: 0, scale: 0.96, blockSize: '0px', paddingBlock: '0px', marginBlockEnd: '0px' },
+        { offset: 0, opacity: 1, scale: 1, ...full, easing: 'ease-in-out' },
+        { offset: 0.5, opacity: 0, scale: 0.96, ...full, easing: curve('--ease') },
+        { offset: 1, opacity: 0, scale: 0.96, blockSize: '0px', paddingBlock: '0px', marginBlockEnd: '0px' },
       ],
-      { duration: 280, easing: curve('--ease'), fill: 'forwards' },
+      { duration: 520, fill: 'forwards' },
     )
     // Ticked again mid-exit: the run is cancelled and the card stays.
     run.finished.then(() => setKept(0), () => {})
