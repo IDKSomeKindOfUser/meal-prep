@@ -1,6 +1,6 @@
 import { t } from './app/i18n'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { BookOpen, CookingPot, ShoppingCart, SlidersHorizontal, Sun } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent } from 'react'
+import { BookOpen, CookingPot, ShoppingCart, SlidersHorizontal, Sun, type LucideProps } from 'lucide-react'
 import { buildMenu } from './app/buildMenu'
 import { addDays, dayOfPlan, toIso } from './app/dates'
 import { blocks } from './planner/schedule'
@@ -44,7 +44,32 @@ import { describeMenu, replaceDish, type Missing } from './planner'
 import { ALL_SLOTS, type Settings, type Slot } from './planner/types'
 /** Разделы в меню. «Готовка» ведёт на ближайшую готовку, отдельного экрана у неё нет. */
 const NAV = ['today', 'cook', 'shopping', 'dishes', 'settings'] as const
-const NAV_ICONS: Record<(typeof NAV)[number], typeof Sun> = { today: Sun, cook: CookingPot, shopping: ShoppingCart, dishes: BookOpen, settings: SlidersHorizontal }
+function CookNavIcon(props: LucideProps) {
+  return (
+    <CookingPot {...props}>
+      <path d="M4 10c1.8-1.6-1.8-2.4 0-4" />
+      <path d="M20 10c-1.8-1.6 1.8-2.4 0-4" />
+      <path d="M16 10q-1.6-1.2 0-3" />
+    </CookingPot>
+  )
+}
+function DishesNavIcon(props: LucideProps) {
+  return (
+    <BookOpen {...props}>
+      <path d="M12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2" />
+      <path d="M12 5A5 5 0 0 1 16 3.002L20.001 3A2 2 0 0 1 22 5V17A2 2 0 0 1 20.001 19H16A5 5 0 0 0 12 21" />
+      <path d="M12 5A5 5 0 0 1 16 3.002L20.001 3A2 2 0 0 1 22 5V17A2 2 0 0 1 20.001 19H16A5 5 0 0 0 12 21" />
+    </BookOpen>
+  )
+}
+function SettingsNavIcon(props: LucideProps) {
+  return (
+    <SlidersHorizontal {...props}>
+      <path d="M10 5h4M8 12h4M12 19h4" />
+    </SlidersHorizontal>
+  )
+}
+const NAV_ICONS: Record<(typeof NAV)[number], ComponentType<LucideProps>> = { today: Sun, cook: CookNavIcon, shopping: ShoppingCart, dishes: DishesNavIcon, settings: SettingsNavIcon }
 
 const length = (plan: SavedPlan) => plan.settings.weeks * 7
 
