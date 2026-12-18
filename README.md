@@ -56,7 +56,7 @@ There are two ways to run it, and the app picks the one you have:
 - **On your device.** Qwen3.5-2B runs in the browser through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. Your text never leaves the phone or laptop and it works offline. It is a one-time download of about 1 GB, only after you agree in the settings or in the recipe form. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
 - **Through Kilo.** Without the on-device model, the text goes to [Kilo Gateway](https://kilo.ai), a free outside service (`nvidia/nemotron-3.5-super-vl:free`). No account or key is needed, the call is made straight from the browser, and the free tier allows 200 requests an hour per IP. The form says so next to the field, so don't type personal details there. A slow or busy service gives a plain message and the text stays in the field.
 
-![The recipe form filled from pasted text, then a menu wish turned into chips](docs/ai.gif)
+![The recipe form filled from pasted text, then a menu wish turned into chips](docs/ai-en.gif)
 
 I compared both on 15 recipes and 20 wishes with `npm run eval:ai` (answers are cached, so a rerun needs no network):
 
