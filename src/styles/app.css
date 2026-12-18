@@ -911,23 +911,23 @@ nav { view-transition-name: nav; background: color-mix(in oklab, var(--surface) 
 /* На компьютере панель по высоте пунктов, а не на весь экран. */
 @media (min-width: 900px) { nav { bottom: auto; } .meals { --gap: var(--space-6); } }
 
-/* Иконка раздела отзывается при выборе: у каждой своё движение. */
+/* Иконка раздела отзывается при выборе и при наведении мыши: у каждой своё движение. */
 nav svg { overflow: visible; }
 nav [href^='#cook'] svg > :nth-child(n+5),
 nav [href='#dishes'] svg > :nth-child(n+3),
 nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  nav [href='#today'][aria-current='page'] { --duration: 800ms; }
-  nav [href^='#cook'][aria-current='page'] { --duration: 900ms; }
-  nav [href='#shopping'][aria-current='page'] { --duration: 1000ms; }
-  nav [href='#dishes'][aria-current='page'] { --duration: 1000ms; }
-  nav [href='#settings'][aria-current='page'] { --duration: 820ms; }
-  nav [href='#today'][aria-current='page'] svg > *,
-  nav [href^='#cook'][aria-current='page'] svg > *,
-  nav [href='#shopping'][aria-current='page'] svg > *,
-  nav [href='#dishes'][aria-current='page'] svg > *,
-  nav [href='#settings'][aria-current='page'] svg > * {
+  nav [href='#today']:is([aria-current='page'], :hover) { --duration: 800ms; }
+  nav [href^='#cook']:is([aria-current='page'], :hover) { --duration: 900ms; }
+  nav [href='#shopping']:is([aria-current='page'], :hover) { --duration: 1000ms; }
+  nav [href='#dishes']:is([aria-current='page'], :hover) { --duration: 1000ms; }
+  nav [href='#settings']:is([aria-current='page'], :hover) { --duration: 820ms; }
+  nav [href='#today']:is([aria-current='page'], :hover) svg > *,
+  nav [href^='#cook']:is([aria-current='page'], :hover) svg > *,
+  nav [href='#shopping']:is([aria-current='page'], :hover) svg > *,
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > *,
+  nav [href='#settings']:is([aria-current='page'], :hover) svg > * {
     transform-box: view-box;
     transform-origin: 12px 12px;
     animation-duration: var(--duration);
@@ -936,7 +936,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   }
 
   /* Сегодня: поворачиваются только восемь лучей. */
-  nav [href='#today'][aria-current='page'] svg > :nth-child(n+2) {
+  nav [href='#today']:is([aria-current='page'], :hover) svg > :nth-child(n+2) {
     vector-effect: non-scaling-stroke;
     animation-name: spin-rays;
   }
@@ -949,7 +949,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   }
 
   /* Готовка: обе части крышки качаются вокруг общей оси, обод и дно стоят. */
-  nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) {
+  nav [href^='#cook']:is([aria-current='page'], :hover) svg > :is(:nth-child(3), :nth-child(4)) {
     transform-origin: 12px 6px;
     animation-name: vent-lid;
   }
@@ -963,14 +963,14 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
     85% { transform: translateY(-.8px) rotate(-4deg); }
     94% { transform: translateY(.3px) rotate(2deg); }
   }
-  nav [href^='#cook'][aria-current='page'] svg > :nth-child(n+5) {
+  nav [href^='#cook']:is([aria-current='page'], :hover) svg > :nth-child(n+5) {
     --drift: -2px;
     animation-name: steam;
     animation-timing-function: linear;
     animation-duration: 720ms;
   }
-  nav [href^='#cook'][aria-current='page'] svg > :nth-child(6) { --drift: 2px; --delay: 90ms; }
-  nav [href^='#cook'][aria-current='page'] svg > :nth-child(7) { --drift: 1px; --delay: 180ms; }
+  nav [href^='#cook']:is([aria-current='page'], :hover) svg > :nth-child(6) { --drift: 2px; --delay: 90ms; }
+  nav [href^='#cook']:is([aria-current='page'], :hover) svg > :nth-child(7) { --drift: 1px; --delay: 180ms; }
   @keyframes steam {
     9% { transform: translate(0, 0); opacity: 0; }
     26% { transform: translate(var(--drift), -2px); opacity: 1; }
@@ -979,12 +979,12 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   }
 
   /* Покупки: на ходу корзина едет вправо, разрыв окружности колёс поворачивается следом и закрывается на остановке. */
-  nav [href='#shopping'][aria-current='page'] svg > circle { stroke-dasharray: 12.57 4; }
-  nav [href='#shopping'][aria-current='page'] svg > * {
+  nav [href='#shopping']:is([aria-current='page'], :hover) svg > circle { stroke-dasharray: 12.57 4; }
+  nav [href='#shopping']:is([aria-current='page'], :hover) svg > * {
     animation-name: roll-cart;
     animation-timing-function: ease-in-out;
   }
-  nav [href='#shopping'][aria-current='page'] svg > path {
+  nav [href='#shopping']:is([aria-current='page'], :hover) svg > path {
     --squash: .88;
     --stretch: 1.05;
     transform-origin: 12px 18px;
@@ -1001,14 +1001,14 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   }
 
   /* Рецепты: вместо общего контура Lucide — две половинки на шарнире x=12; горизонтальное сжатие сохраняет корешок и толщину линии. */
-  nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { opacity: 0; }
-  nav [href='#dishes'][aria-current='page'] svg > :nth-child(n+3) {
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > :nth-child(2) { opacity: 0; }
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > :nth-child(n+3) {
     vector-effect: non-scaling-stroke;
     opacity: 1;
   }
-  nav [href='#dishes'][aria-current='page'] svg > :nth-child(3) { --fold: 22deg; --bounce: -6deg; }
-  nav [href='#dishes'][aria-current='page'] svg > :nth-child(4) { --fold: -22deg; --bounce: 6deg; }
-  nav [href='#dishes'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) { animation-name: pop-open; }
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > :nth-child(3) { --fold: 22deg; --bounce: -6deg; }
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > :nth-child(4) { --fold: -22deg; --bounce: 6deg; }
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > :is(:nth-child(3), :nth-child(4)) { animation-name: pop-open; }
   @keyframes pop-open {
     0% { transform: scaleX(1) skewY(0deg); }
     24% { transform: scaleX(.16) skewY(var(--fold)); }
@@ -1016,7 +1016,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
     76% { transform: scaleX(.97) skewY(0deg); }
     100% { transform: scaleX(1) skewY(0deg); }
   }
-  nav [href='#dishes'][aria-current='page'] svg > :nth-child(5) { opacity: 0; animation-name: turn-leaf; }
+  nav [href='#dishes']:is([aria-current='page'], :hover) svg > :nth-child(5) { opacity: 0; animation-name: turn-leaf; }
   @keyframes turn-leaf {
     0%, 42% { transform: scaleX(.68) skewY(-9deg); opacity: 0; }
     52% { transform: scaleX(.78) skewY(-12deg); opacity: .8; }
@@ -1027,18 +1027,18 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   }
 
   /* Настройки: десятый дочерний элемент соединяет разрывы неподвижных дорожек, пока движутся ползунки. */
-  nav [href='#settings'][aria-current='page'] svg > :nth-child(10) { animation-name: join-rails; }
+  nav [href='#settings']:is([aria-current='page'], :hover) svg > :nth-child(10) { animation-name: join-rails; }
   @keyframes join-rails {
     0%, 100% { opacity: 0; }
     9%, 91% { opacity: 1; }
   }
-  nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(8), :nth-child(4)) {
+  nav [href='#settings']:is([aria-current='page'], :hover) svg > :is(:nth-child(3), :nth-child(8), :nth-child(4)) {
     animation-name: slide-knob;
     animation-duration: 580ms;
   }
-  nav [href='#settings'][aria-current='page'] svg > :nth-child(3) { --travel: -8px; }
-  nav [href='#settings'][aria-current='page'] svg > :nth-child(8) { --travel: 9px; --delay: 120ms; }
-  nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { --travel: -9px; --delay: 240ms; }
+  nav [href='#settings']:is([aria-current='page'], :hover) svg > :nth-child(3) { --travel: -8px; }
+  nav [href='#settings']:is([aria-current='page'], :hover) svg > :nth-child(8) { --travel: 9px; --delay: 120ms; }
+  nav [href='#settings']:is([aria-current='page'], :hover) svg > :nth-child(4) { --travel: -9px; --delay: 240ms; }
   @keyframes slide-knob {
     0%, 100% { transform: translateX(0); }
     32% { transform: translateX(calc(var(--travel) * 1.16)); }
