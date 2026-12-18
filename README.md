@@ -51,13 +51,24 @@ You only need an account to sync between devices. The calorie numbers come from 
 
 Two things use a language model: you can paste a recipe as plain text and get the form filled in, and you can describe what you want in the menu in your own words ("more fish, keep it under 4000"). Both work in English as well as Russian.
 
-The model runs in your browser, not on a server. It is Qwen3.5-2B, run through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. I chose this so that your recipes and wishes never leave the device, and so the site costs nothing to run.
+There are two ways to run it, and the app picks the one you have:
+
+- **On your device.** Qwen3.5-2B runs in the browser through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. Your text never leaves the phone or laptop and it works offline. It is a one-time download of about 1 GB, only after you agree in the settings or in the recipe form. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
+- **Through Kilo.** Without the on-device model, the text goes to [Kilo Gateway](https://kilo.ai), a free outside service (`nvidia/nemotron-3.5-super-vl:free`). No account or key is needed, the call is made straight from the browser, and the free tier allows 200 requests an hour per IP. The form says so next to the field, so don't type personal details there. A slow or busy service gives a plain message and the text stays in the field.
 
 ![The recipe form filled from pasted text, then a menu wish turned into chips](docs/ai.gif)
 
-- The model is a one-time download of about 1 GB, and only after you ask for it in the settings or in the recipe form. The wish field shows up once the model is there. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
+I compared both on 15 recipes and 20 wishes with `npm run eval:ai` (answers are cached, so a rerun needs no network):
+
+| Model | Recipes right | Wishes right | Median reply (recipe) |
+|---|---|---|---|
+| Qwen3.5-2B, on device | 10 of 15 | 19 of 20 | 1 to 5 s, first load 18 s |
+| `nvidia/nemotron-3.5-super-vl:free`, Kilo | 14 of 15 | 20 of 20 | 2.2 s |
+
+Kilo is more accurate, so it is the main path. The on-device model stays as the private and offline one.
+
 - Nothing is applied silently. The recipe lands in the normal form and the wish becomes chips you can switch off. You check it, then save or build.
-- Without WebGPU both features stay hidden and everything else works the same.
+- Without WebGPU and without Kilo both features stay hidden and everything else works the same.
 
 ## How it's built
 
