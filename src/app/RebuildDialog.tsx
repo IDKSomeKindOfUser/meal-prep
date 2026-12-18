@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { t } from './i18n'
 import { useModal } from './modal'
 import type { Ingredient } from '../data/types'
@@ -87,6 +87,14 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
   }
   const now = swap && report.blocks[swap.block]!
   const set = <K extends keyof Answers>(key: K) => (value: Answers[K]) => setAnswers((a) => ({ ...a, [key]: value }))
+  const canReset = Boolean(wish || refused.length > 0 || !isEmpty(answers))
+  // Kept in the page while fading out: Firefox hides `hidden` at once and the fade disappears.
+  const [resetShown, setResetShown] = useState(canReset)
+  useEffect(() => {
+    if (canReset) { setResetShown(true); return }
+    const id = setTimeout(() => setResetShown(false), 500)
+    return () => clearTimeout(id)
+  }, [canReset])
 
   return (
     <dialog ref={ref} className="product" aria-labelledby="rebuild-title" onClose={close}
@@ -167,7 +175,7 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
           {!swap && <button type="submit" className="go">{t('Собрать меню')}</button>}
           <button type="button" className="textbtn" onClick={() => ref.current?.close()}>{t('Отмена')}</button>
           {/* Stays in the page while hidden, so it can fade in and out. Hidden, it cannot be focused or pressed. */}
-          <button type="button" className="textbtn reset" hidden={!(wish || refused.length > 0 || !isEmpty(answers))}
+          <button type="button" className="textbtn reset" hidden={!resetShown} data-leaving={!canReset || undefined} aria-hidden={!canReset || undefined} tabIndex={canReset ? undefined : -1}
             onClick={(e) => { (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus(); reset() }}>{t('Сбросить')}</button>
         </div>
       </form>

@@ -111,7 +111,10 @@ export function Steps({ steps }: { steps: string[] }) {
         const times = splitTimes(s).filter((p) => typeof p !== 'string')
         return (
           <li key={i} className={done.has(i) ? 'ticked' : undefined}>
-            <svg className="step-tick" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M8.5 14.5l3.7 3.7 7.3-8" /></svg>
+            <span className="step-box" aria-hidden="true">
+              <span className="step-num">{i + 1}</span>
+              <svg className="step-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            </span>
             <label>
               <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} />
               <span><Struck text={s} /></span>
