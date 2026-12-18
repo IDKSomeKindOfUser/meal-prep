@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react'
 import { AllBought, Burst, Struck, burst } from './Drawn'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { ShoppingItem } from '../planner/shopping'
 import type { Catalog } from '../planner/types'
@@ -9,7 +9,8 @@ import { LOCALE, t } from './i18n'
 import { aisleColor, count, num, money, vegPieces } from './labels'
 import { CopyContent, WeekTabs } from './parts'
 import { celebrate } from './confetti'
-import { useMorph } from './morph'
+import { curve, useMorph } from './morph'
+import { still } from './Toast'
 import type { SavedPlan } from './storage'
 import { Num } from './Num'
 
@@ -145,9 +146,37 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
         </div>
         <p className="hint">{t('Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.')}</p>
       </header>
-      {all.length > 0 && done === all.length && <AllBought n={all.length} />}
+      <Bought n={all.length} show={all.length > 0 && done === all.length} />
       <Group title={t('Рынок')} cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
       <Group title={t('Магазин')} cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
     </>
   )
+}
+
+/** "All bought" stays while everything is ticked. When a tick is taken off, the card fades and folds away instead of vanishing. */
+function Bought({ n, show }: { n: number; show: boolean }) {
+  const [kept, setKept] = useState(show ? n : 0)
+  if (show && n !== kept) setKept(n)
+  const leaving = !show && kept > 0
+  const el = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!leaving) return
+    const node = el.current
+    if (!node || still()) { setKept(0); return }
+    const css = getComputedStyle(node)
+    node.style.overflow = 'hidden'
+    const run = node.animate(
+      [
+        { opacity: 1, scale: 1, blockSize: `${node.offsetHeight}px`, paddingBlock: `${css.paddingBlockStart} ${css.paddingBlockEnd}`, marginBlockEnd: css.marginBlockEnd },
+        { opacity: 0, scale: 0.96, blockSize: '0px', paddingBlock: '0px', marginBlockEnd: '0px' },
+      ],
+      { duration: 280, easing: curve('--ease'), fill: 'forwards' },
+    )
+    // Ticked again mid-exit: the run is cancelled and the card stays.
+    run.finished.then(() => setKept(0), () => {})
+    return () => { run.cancel(); node.style.overflow = '' }
+  }, [leaving])
+
+  return kept > 0 ? <AllBought ref={el} n={kept} /> : null
 }

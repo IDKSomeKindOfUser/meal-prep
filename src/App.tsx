@@ -1,5 +1,5 @@
 import { t } from './app/i18n'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { BookOpen, CookingPot, ShoppingCart, SlidersHorizontal, Sun } from 'lucide-react'
 import { buildMenu } from './app/buildMenu'
 import { addDays, dayOfPlan, toIso } from './app/dates'
@@ -234,20 +234,27 @@ export function App() {
   const links = plan ? NAV : NAV.filter((s) => s === 'today' || s === 'dishes' || s === 'settings')
   useEffect(() => { document.title = `${route.screen === 'cook' ? t('Готовка') : 'block' in route && report ? `${route.screen === 'swap' ? `${t('Замена')}: ` : ''}${t(report.blocks[route.block]!.day.dishes[ALL_SLOTS.indexOf(route.slot)]!.recipe.name)}` : titles[screen as keyof typeof titles]} · Prepka` })
 
+  const here = (s: (typeof NAV)[number]) => s === screen ? 'page' as const
+    : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe' || screen === 'credits') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' as const : undefined
   return (
     <>
       <button type="button" className="skip" onClick={() => main.current?.querySelector<HTMLElement>('h1')?.focus()}>{t('Перейти к содержимому')}</button>
-      <a className="brand" href="#today" onClick={() => setChosenDay(null)}>
+      <a className="brand" href="#today" onClick={() => setChosenDay(null)} onPointerEnter={redrawWave}>
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <rect x="6" y="4" width="6" height="25" rx="3" />
           <path fillRule="evenodd" d="M17 3.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19zM17 8a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
           <circle cx="17" cy="13" r="2.4" />
         </svg>
-        Prepka
+        <span className="brand-name">Prepka<svg className="brand-wave" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="1" d="M2 5 Q 14 1.5, 26 5 T 50 5 T 74 5 T 98 5" />
+        </svg></span>
       </a>
-      <nav aria-label={t('Разделы')}>
+      {/* One mark for the chosen section; it moves to the new item instead of jumping. */}
+      <nav aria-label={t('Разделы')} data-pick={links.some((s) => here(s)) || undefined}
+        style={{ '--i': Math.max(0, links.findIndex((s) => here(s))), '--n': links.length } as CSSProperties}>
+        <span className="nav-pick" aria-hidden="true" />
         {links.map((s) => (
-          <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={s === screen ? 'page' : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe' || screen === 'credits') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' : undefined}
+          <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={here(s)}
             onClick={() => { if (s === 'today') setChosenDay(null) }}>
             {(() => { const Icon = NAV_ICONS[s]; return <Icon aria-hidden="true" /> })()}
             {titles[s]}
@@ -391,4 +398,12 @@ export function App() {
       </main>
     </>
   )
+}
+
+/** The wave under the name is drawn on load; a mouse over the logo draws it again. */
+function redrawWave(e: PointerEvent<HTMLAnchorElement>) {
+  if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const path = e.currentTarget.querySelector('.brand-wave path')
+  if (!path || path.getAnimations().some((a) => a.playState === 'running')) return
+  path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, easing: 'cubic-bezier(.65, 0, .35, 1)' })
 }

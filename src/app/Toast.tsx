@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { curve } from './morph'
 
-const still = () => !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches
+export const still = () => !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * A toast that stays on the page while `value` is set. It rises from the bottom

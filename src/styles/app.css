@@ -10,6 +10,14 @@ body { overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent;
 }
 ::selection { background: var(--accent); color: var(--on-accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Фокус поля проявляется и подтягивается к рамке, как в job-radar. Рамка прозрачная заранее, чтобы было откуда двигаться. */
+:where(input:not([type=checkbox], [type=radio], [type=range]), textarea, select) { outline: 3px solid transparent; outline-offset: 4px; transition: border-color .35s var(--ease), outline-color .35s var(--ease), outline-offset .35s var(--ease); }
+:where(input:not([type=checkbox], [type=radio], [type=range]), textarea, select):focus-visible { outline-color: var(--accent); outline-offset: 2px; }
+:where(input, textarea, select)[aria-invalid="true"]:focus-visible { outline-color: var(--danger); }
+@media (forced-colors: active) {
+  :where(input:not([type=checkbox], [type=radio], [type=range]), textarea, select) { outline: 0; }
+  :where(input:not([type=checkbox], [type=radio], [type=range]), textarea, select):focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+}
 h1:focus { outline: none; }
 a, button, summary, label, select { touch-action: manipulation; }
 .skip { position: fixed; inset-block-start: var(--space-2); inset-inline: 0; inline-size: fit-content; margin-inline: auto; z-index: 10; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-button); background: var(--accent); color: var(--on-accent); font-weight: 700; transform: translateY(-200%); }
@@ -60,7 +68,9 @@ nav a:focus-visible { outline-offset: -5px; border-radius: var(--radius-m); }
 nav a { transition: color 0.2s var(--ease), background-color 0.2s var(--ease), scale 0.15s var(--ease); }
 nav a:active { scale: 0.96; }
 nav [aria-current] { color: var(--accent); }
-nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--accent) 20%); }
+/* Метка выбранного раздела одна на всё меню и переезжает к новому пункту, а не мигает на месте. На телефоне это капсула под иконкой. */
+.nav-pick { position: absolute; top: 5px; left: calc(100% / var(--n) * (var(--i) + .5) - 28px); inline-size: 56px; block-size: 30px; border-radius: 999px; background: color-mix(in oklab, transparent, var(--accent) 20%); pointer-events: none; transition: left .42s var(--ease), top .42s var(--ease), opacity .2s var(--ease); }
+nav:not([data-pick]) .nav-pick { opacity: 0; }
 /* Счётчик неотмеченных покупок на иконке раздела (Б8). */
 .nav-badge {
   position: absolute; inset-block-start: 3px; inset-inline-start: calc(50% + 8px); z-index: 1; pointer-events: none;
@@ -80,6 +90,11 @@ nav [aria-current] svg { background: color-mix(in oklab, transparent, var(--acce
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: var(--space-3) var(--space-5) 0; color: var(--ink); text-decoration: none; font-size: var(--text-l); font-weight: 800; letter-spacing: -0.01em; }
 .brand svg { width: 28px; height: 28px; fill: var(--accent); }
 .brand circle { fill: var(--breakfast); }
+/* Волна под названием рисуется при загрузке и снова при наведении мыши. */
+.brand-name { position: relative; }
+.brand .brand-wave { position: absolute; inset-inline: 2px; inset-block-end: -5px; block-size: 7px; inline-size: calc(100% - 4px); overflow: visible; }
+.brand-wave path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; animation: draw .7s var(--ease-in-out) .35s both; }
+@media (prefers-reduced-motion: reduce) { .brand-wave path { animation: none; } }
 @media (hover: hover) { .brand:hover { color: var(--accent); } }
 
 /* Дни и недели */
@@ -303,7 +318,9 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 @media (prefers-reduced-motion: reduce) { .chip span { transition: none; } .chip:active span { scale: none; } }
 .chip :checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* Галочка: цвет не единственный признак выбора. */
-.chip :checked + span::before { content: ''; flex: none; width: 6px; height: 11px; margin: -3px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 42deg; }
+/* Галочка есть всегда, но без выбора у неё нулевая ширина: чип плавно раздвигается и сжимается, соседи не прыгают. */
+.chip span::before { content: ''; flex: none; width: 0; height: 11px; margin: -3px calc(-2px - var(--space-2)) 0 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 42deg; opacity: 0; scale: 0; transition: width .2s var(--ease), margin .2s var(--ease), opacity .15s var(--ease), scale .2s var(--ease); }
+.chip :checked + span::before { width: 6px; margin: -3px 2px 0; opacity: 1; scale: 1; }
 .chip :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
 .fields.three { grid-template-columns: repeat(3, 1fr); }
@@ -387,7 +404,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   .nav-badge { position: static; margin-inline-start: auto; }
   nav svg, nav [aria-current] svg, nav a:not([aria-current]):hover svg { width: 24px; height: 24px; padding: 0; border-radius: 0; background: none; }
   @media (hover: hover) { nav a:not([aria-current]):hover { background: color-mix(in oklab, transparent, var(--ink) 7%); color: var(--ink); } }
-  nav [aria-current] { background: color-mix(in oklab, transparent, var(--accent) 14%); }
+  .nav-pick { top: calc(84px + var(--i) * (48px + var(--space-1))); left: var(--space-2); inline-size: calc(100% - 2 * var(--space-2)); block-size: 48px; border-radius: var(--radius-m); background: color-mix(in oklab, transparent, var(--accent) 14%); }
   header .go { max-width: 320px; }
   section .go, .build .go { max-width: 320px; }
   .art, .big .art { width: 150px; height: 150px; }
@@ -419,6 +436,9 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   clip-path: inset(0 100% 100% 0); transition: clip-path 0.2s var(--ease);
 }
 .buy input:checked, .steps input:checked, .amounts input:checked { background: var(--accent); border-color: var(--accent); }
+/* Готовый шаг зелёный, как в демо В3. */
+.steps input::after { border-color: var(--on-done); }
+.steps input:checked { background: var(--done); border-color: var(--done); }
 .buy input:checked::after, .steps input:checked::after, .amounts input:checked::after { clip-path: inset(0); }
 .buy input:active, .steps input:active, .amounts input:active { scale: 0.88; }
 @media (hover: hover) { .buy label:hover input:not(:checked), .steps label:hover input:not(:checked), .amounts label:hover input:not(:checked) { border-color: var(--ink); } }
@@ -436,13 +456,18 @@ section:has(> .buy) { max-width: 720px; }
 
 /* Цены */
 .priced { max-width: 720px; }
-.priced li { content-visibility: auto; contain-intrinsic-size: auto 120px; display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+/* Без content-visibility: он обрезал рамку фокуса полей по бокам, а строк всего около сотни. */
+.priced li { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 .priced .what { flex: 1 1 100%; }
 .priced .name { display: block; font-weight: 600; }
 .priced label { display: block; flex: 1 1 110px; }
 .priced input { width: 100%; min-height: 48px; padding: 0 var(--space-3); border: 1px solid var(--control); border-radius: var(--radius-s); background: var(--surface); }
 .priced input[aria-invalid] { border-color: var(--danger); border-width: 2px; }
 .priced .warn { flex: 1 1 100%; margin: 0; }
+/* «Сбросить» в анкете проявляется и тает, а не мигает. Атрибут hidden нужен явно: класс кнопки задаёт свой display. */
+.actions .reset { transition: opacity .2s var(--ease), scale .2s var(--ease), display .2s allow-discrete; }
+.actions .reset[hidden] { display: none; opacity: 0; scale: .92; }
+@starting-style { .actions .reset { opacity: 0; scale: .92; } }
 /* Текст только для экранных читалок. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Действия — тональные кнопки, а не голый текст: видно, что нажимается. */
@@ -608,7 +633,7 @@ html:has(dialog[open]) { overflow: hidden; }
     .recipe:has(> .hero) { timeline-scope: --dish-title; }
     .recipe > .hero h1 { view-timeline: --dish-title block; view-timeline-inset: 64px 0; }
     .recipe:has(> .hero) > .top {
-      position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-3); min-height: 64px; background: var(--ground);
+      position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-3); min-height: 64px;
       animation: top-bar linear both; animation-timeline: --dish-title; animation-range: exit 0% exit 100%;
     }
     .top-name {
@@ -620,7 +645,11 @@ html:has(dialog[open]) { overflow: hidden; }
     }
   }
 }
-@keyframes top-bar { from { box-shadow: none; } to { box-shadow: 0 1px 0 var(--line), 0 2px 6px rgb(0 0 0 / .08); } }
+/* Пока заголовок виден, плашка прозрачная. Фон проявляется вместе с названием, полупрозрачный, чтобы не резать свечение фона. */
+@keyframes top-bar {
+  from { box-shadow: none; background-color: transparent; backdrop-filter: blur(0); }
+  to { box-shadow: 0 1px 0 var(--line), 0 2px 6px rgb(0 0 0 / .08); background-color: color-mix(in oklab, var(--ground) 78%, transparent); backdrop-filter: blur(14px); }
+}
 @keyframes top-name { from { opacity: 0; translate: 0 8px; } }
 @keyframes hero-photo-out { to { object-position: 50% 15%; opacity: .25; } }
 /* В3. Шаги рецепта: счётчик сделанного липнет к верху, пока видны шаги; шаги проявляются при прокрутке, готовый шаг гаснет и сдвигается. */
@@ -661,14 +690,15 @@ html:has(dialog[open]) { overflow: hidden; }
 .buy label { position: relative; }
 .buy .burst { position: absolute; left: 0; top: 50%; width: 24px; height: 24px; margin-top: -12px; pointer-events: none; }
 .buy .burst i { position: absolute; left: 50%; top: 50%; width: 2px; height: 7px; margin: -3.5px 0 0 -1px; border-radius: 2px; background: var(--accent); opacity: 0; }
-.buy .sw { position: relative; white-space: nowrap; }
-.buy .strike { position: absolute; left: 0; top: -3px; width: calc(100% + .3em); height: calc(100% + 6px); overflow: visible; pointer-events: none; clip-path: inset(-2px 100% -2px 0); transition: clip-path calc(.25s / var(--n)) linear calc((var(--n) - 1 - var(--i)) * .25s / var(--n)); }
-.buy .struck > span:first-child .strike { left: -4px; width: calc(100% + 4px + .3em); }
-.buy .struck > span:last-child .strike { width: calc(100% + 4px); }
-.buy .struck > span:only-child .strike { width: calc(100% + 8px); }
-.buy .strike path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.buy :checked ~ .what .strike { clip-path: inset(-2px 0 -2px 0); transition: clip-path calc(.55s / var(--n)) linear calc(.08s + var(--i) * .55s / var(--n)); }
-@media (prefers-reduced-motion: reduce) { .buy .strike { transition: none !important; } }
+/* Волнистое зачёркивание одно на всё: покупки, шаги рецепта, ингредиенты. В светлой теме линия бледнее. */
+.struck .sw { position: relative; white-space: nowrap; }
+.strike { position: absolute; left: 0; top: -3px; width: calc(100% + .3em); height: calc(100% + 6px); overflow: visible; pointer-events: none; clip-path: inset(-2px 100% -2px 0); transition: clip-path calc(.25s / var(--n)) linear calc((var(--n) - 1 - var(--i)) * .25s / var(--n)); }
+.struck > span:first-child .strike { left: -4px; width: calc(100% + 4px + .3em); }
+.struck > span:last-child .strike { width: calc(100% + 4px); }
+.struck > span:only-child .strike { width: calc(100% + 8px); }
+.strike path { fill: none; stroke: light-dark(color-mix(in oklab, var(--ink) 55%, transparent), var(--ink)); stroke-width: 2; stroke-linecap: round; }
+:is(.buy :checked ~ .what, .ticked) .strike { clip-path: inset(-2px 0 -2px 0); transition: clip-path calc(.55s / var(--n)) linear calc(.08s + var(--i) * .55s / var(--n)); }
+@media (prefers-reduced-motion: reduce) { .strike { transition: none !important; } }
 
 /* В6. Касанием карточку блюда тянут влево, за ней кнопка замены. Мышь карточку не тянет. */
 .meals:has(> .swipe) { overflow-x: clip; }
@@ -838,9 +868,6 @@ button.tonal[data-on] { background: var(--accent); color: var(--on-accent, #fff)
 .buy input:active, .steps input:active, .amounts input:active { transition-duration: .3s, .3s, .12s; }
 .buy input::after, .steps input::after, .amounts input::after { transition: clip-path .15s var(--ease); }
 .buy input:checked::after, .steps input:checked::after, .amounts input:checked::after { transition: clip-path .35s var(--ease) .06s; }
-/* Зачёркивание везде одно: линия прочерчивается слева направо и убирается быстрее. */
-.line { background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0 2px; transition: background-size .3s var(--ease); }
-:is(.steps li, .amounts li).ticked .line { background-size: 100% 2px; transition: background-size .32s var(--ease) .04s; }
 .steps li { transition: opacity .5s var(--ease); }
 
 /* «Приготовлено»: кнопка заливается цветом, галочка выскакивает. */
@@ -850,7 +877,7 @@ button.tonal[data-on] { background: var(--accent); color: var(--on-accent, #fff)
 @keyframes pop { from { scale: 0; rotate: -30deg; } }
 @media (prefers-reduced-motion: reduce) {
   .tonal[data-on] svg { animation: none; }
-  .steps label span, .line { transition: none !important; }
+  .steps label span { transition: none !important; }
   ::view-transition-new(root) { animation: none; }
 }
 
@@ -898,10 +925,6 @@ nav [href='#settings'] svg > :nth-child(8) { --d: 3px; }
 nav [href='#settings'][aria-current='page'] svg > :nth-child(8) { animation-delay: .07s; }
 nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-delay: .14s; }
 @keyframes nav-knob { 45% { translate: var(--d) 0; } }
-@media (max-width: 899px) {
-  nav [aria-current='page'] svg { animation: nav-pill .4s var(--ease); }
-  @keyframes nav-pill { from { background-color: transparent; scale: .9; } }
-}
 
 /* Выбранная неделя и вкладка переезжают так же, как выбранный день. */
 .tabs:not(.two) [aria-pressed='true'] { view-transition-name: week-pick; }
@@ -922,6 +945,8 @@ nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-dela
 /* Число меняется мягко: старое уходит вверх, новое приходит снизу (Б1). */
 .subtle { display: inline-grid; }
 .subtle > span { grid-area: 1 / 1; transition: translate .3s var(--ease), opacity .3s var(--ease); }
+/* Базовая линия сетки берётся у первого элемента. Пустое старое число её ломает, поэтому новое идёт первым. */
+.subtle-new { order: -1; }
 .subtle-old { opacity: 0; translate: 0 -.45em; }
 .subtle.is-swapping .subtle-old { opacity: 1; translate: 0 0; }
 .subtle.is-swapping .subtle-new { opacity: 0; translate: 0 .45em; }
@@ -1037,7 +1062,7 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .find-icon { position: absolute; inset-inline-start: 14px; color: var(--muted); pointer-events: none; }
 .find input {
   inline-size: min(17rem, 58vw); block-size: 44px; padding: 0 44px 0 42px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit;
-  transition: inline-size .3s var(--ease), opacity .2s var(--ease);
+  transition: inline-size .3s var(--ease), opacity .2s var(--ease), outline-color .35s var(--ease), outline-offset .35s var(--ease);
 }
 .find input::-webkit-search-cancel-button { display: none; }
 @starting-style { .find input { inline-size: 44px; opacity: 0; } }

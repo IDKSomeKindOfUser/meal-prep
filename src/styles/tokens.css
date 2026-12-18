@@ -11,6 +11,9 @@
   --on-accent: #ffffff;
   --selected: #0f5b3a;
   --on-selected: #ffffff;
+  /* Готовый шаг рецепта: зелёный в обеих темах. */
+  --done: #0f5b3a;
+  --on-done: #ffffff;
   --danger: #a8201a;
   --breakfast: #f2c94c;
   --on-breakfast: #3a2c00;
@@ -83,6 +86,8 @@
     --on-accent: #3a1206;
     --selected: #f7d84a;
     --on-selected: #3a2c00;
+    --done: #6fcf97;
+    --on-done: #0b2a1a;
     --danger: #ffb0a6;
     --breakfast: #f2d36b;
     --on-breakfast: #2e2300;
@@ -126,6 +131,8 @@
   --on-accent: #3a1206;
   --selected: #f7d84a;
   --on-selected: #3a2c00;
+  --done: #6fcf97;
+  --on-done: #0b2a1a;
   --danger: #ffb0a6;
   --breakfast: #f2d36b;
   --on-breakfast: #2e2300;

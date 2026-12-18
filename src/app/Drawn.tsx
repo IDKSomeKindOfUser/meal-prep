@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, Ref } from 'react'
 import { t } from './i18n'
 
 /** A heading that appears word by word: the whole phrase is read once, the words are only shown. */
@@ -14,9 +14,9 @@ export function Words({ text }: { text: string }) {
 }
 
 /** The end of shopping: a basket with a tick is drawn by a line, then the words come. */
-export function AllBought({ n }: { n: number }) {
+export function AllBought({ n, ref }: { n: number; ref?: Ref<HTMLDivElement> }) {
   return (
-    <div className="all-bought">
+    <div ref={ref} className="all-bought">
       <svg className="drawn" viewBox="0 0 120 100" width="120" height="100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path className="draw d1" pathLength="1" d="M26 40 H94 L88 90 Q60 94 32 90 Z" />
         <path className="draw d2" pathLength="1" d="M44 40 C44 24 76 24 76 40" />
@@ -42,7 +42,7 @@ export function DrawnLine() {
 const WAVE = `M0 10 Q 5.5 5.5, 11 10 T${Array.from({ length: 54 }, (_, k) => ` ${22 + k * 11} 10`).join(' T')}`
 
 /**
- * A bought item's name, crossed out by a wavy hand-drawn line.
+ * A bought item, a done step or a ticked ingredient, crossed out by a wavy hand-drawn line.
  * Every word has its own piece of the wave, so a name on two lines is crossed out on both;
  * the pieces are drawn one after another, left to right.
  */

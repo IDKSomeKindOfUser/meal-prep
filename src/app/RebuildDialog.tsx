@@ -166,7 +166,9 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
         <div className="actions">
           {!swap && <button type="submit" className="go">{t('Собрать меню')}</button>}
           <button type="button" className="textbtn" onClick={() => ref.current?.close()}>{t('Отмена')}</button>
-          {(wish || refused.length > 0 || !isEmpty(answers)) && <button type="button" className="textbtn" onClick={reset}>{t('Сбросить')}</button>}
+          {/* Stays in the page while hidden, so it can fade in and out. Hidden, it cannot be focused or pressed. */}
+          <button type="button" className="textbtn reset" hidden={!(wish || refused.length > 0 || !isEmpty(answers))}
+            onClick={(e) => { (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus(); reset() }}>{t('Сбросить')}</button>
         </div>
       </form>
     </dialog>

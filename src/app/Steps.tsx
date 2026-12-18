@@ -1,5 +1,6 @@
 import { Timer as TimerIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Struck } from './Drawn'
 import { t } from './i18n'
 import { splitTimes } from './stepTime'
 import { celebrate } from './confetti'
@@ -112,7 +113,7 @@ export function Steps({ steps }: { steps: string[] }) {
           <li key={i} className={done.has(i) ? 'ticked' : undefined}>
             <label>
               <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} />
-              <span><span className="line">{s}</span></span>
+              <span><Struck text={s} /></span>
             </label>
             {times.length > 0 && <span className="timers">{times.map((t, k) => <Timer key={k} {...t} />)}</span>}
           </li>

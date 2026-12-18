@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Struck } from './Drawn'
 import { spiceText, stepsOf, t } from './i18n'
 import { BackLink, tintProps, WeightChip, WeightNote } from './parts'
 import { dishTints } from './tints'
@@ -44,7 +45,7 @@ export function Ingredients({ items }: { items: { id: string; name: string; text
         <li key={i.id} className={got.has(i.id) ? 'ticked' : undefined}>
           <label>
             <input type="checkbox" checked={got.has(i.id)} onChange={() => toggle(i.id)} />
-            <span><span className="line">{i.name}</span></span><b><span className="line">{i.text}</span></b>
+            <span><Struck text={i.name} /></span><b><Struck text={i.text} /></b>
           </label>
         </li>
       ))}
