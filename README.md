@@ -5,8 +5,8 @@
 <h1 align="center">Prepka</h1>
 
 <p align="center">
-  A meal planner that builds a menu for one week or four,<br>
-  then a shopping list and a cooking plan to go with it.
+  Meal planning for batch cooking. Plan one week or four,<br>
+  see what the groceries will cost and know what to cook, in what order, and what to freeze.
 </p>
 
 <p align="center">
@@ -25,40 +25,49 @@
 
 ## Why it exists
 
-I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The app works in Russian and in English, recipe steps included. I collected the prices in rubles in Kaliningrad shops and at the market. If you'd rather see dollars or euros, the site converts them at the Bank of Russia rate for the day.
+I made it for myself. I cook twice a week and do most of the planning on my phone, either in the kitchen or already standing in the shop. The app works in Russian and in English, recipe steps included. Prices are in rubles, collected in Kaliningrad shops and at the market. If you'd rather see dollars or euros, the site converts them at the Bank of Russia rate (the last saved one if it can't reach the bank).
 
 ## What it does
 
-You enter your calorie target (or let the site estimate it), what you can't eat, how often you cook and how much you want to spend. Vegetarian and vegan menus work too. It picks from 300 recipes, each with a photo, and scales the portions to fit.
+- It builds a menu for 1 to 6 people. You say how often you cook (1 to 7 times a week), set a calorie and protein target (or let the site estimate it from your height, weight and age) and a budget. Vegetarian and vegan menus work too.
+- It picks from 300 recipes, each with a photo, and scales the portions to fit.
+- Allergens, excluded products and missing kitchen equipment are hard limits. That includes traces and things like lactose. A dish that would spoil before the next cooking day is skipped, unless it can be frozen.
+- Groceries are counted the way shops sell them. If a recipe needs 100 g of rice you still buy the whole pack, and the leftovers and what you already have at home are taken into account while the menu is being searched. You can correct a pack weight in the prices screen.
+- The budget is a soft limit. If the money isn't enough, you get the cheapest menu it found and the amount you're short. It is the cheapest found, not a proven minimum: the search allows up to 5% extra cost to keep the menu varied.
 
-Allergens, excluded products and missing kitchen equipment are hard limits, and the planner never breaks them. It also won't plan a dish that would spoil before the next cooking day. Budget works differently: if the money isn't enough, you get the cheapest menu it found and the amount you're short.
+Once the menu exists:
 
-Groceries are counted the way shops sell them. If a recipe needs 100 g of rice, you still buy the whole pack, and in a four week plan the rest goes into the following weeks.
+- Swap a dish by swiping. You see how the calories, the protein and the cost of the whole menu change, and the swap applies to every cooking day the dish is in.
+- Rebuild a single cooking day, bring back the previous menu, or shift the dates.
+- Before a full rebuild, say what's left in the fridge so it isn't bought again.
+- Follow a cooking day in order: what to start first, what to do while something bakes, which appliances run in parallel, how to split the food into containers and which portions to freeze. Timers start right from the recipe steps.
+- Shopping is split by store section, with progress, and the remaining items can be copied in one tap.
+- Add your own products and recipes. They take part in the search like the built-in ones.
+- If a dish isn't in the menu, the app says why: an allergen, no equipment, or it won't keep until the cooking day.
+- Aim for the target. From 3500 kcal a day the menu adds a second snack. Light dishes get a mark, and from age 60 (when the target comes from the form) or with low activity the menu leans towards them.
+- Dark theme, installable on a phone, works offline.
 
-Besides that, you can:
+You can try it with a sample plan before signing up. An account is only needed to sync between devices. The calorie numbers come from reference tables, so treat them as estimates. Prices are partly estimated too, and food labels are worth checking on your own for allergies.
 
-- swap a dish and see how the calories and the bill change
-- tell it what's still in the fridge before a rebuild, so you don't buy it again
-- follow a cooking day in order, with timers inside the recipe steps
-- add your own recipes and correct the prices
-- see which dishes are light and which are heavy (if you're over 60 or don't move much, the menu leans towards the light ones)
-- switch to a dark theme
-- install it on a phone and use it offline
+## The assistant
 
-You only need an account to sync between devices. The calorie numbers come from reference tables, so treat them as estimates.
+A language model reads text in two places: you can paste a recipe as plain text and get the form filled in, and you can describe what you want in the menu in your own words ("more fish, keep it under 4000"). It also answers questions about the menu you already have, like "what's for dinner tomorrow", "how much does it cost" or "when do I cook". Common phrases are parsed by plain rules without any model. Both work in English as well as Russian.
 
-## The AI part
+The assistant never lifts an allergen or an exclusion on its own and applies nothing without your confirmation.
 
-Two things use a language model: you can paste a recipe as plain text and get the form filled in, and you can describe what you want in the menu in your own words ("more fish, keep it under 4000"). Both work in English as well as Russian.
+There are two ways to run the model, and the app picks the one you have:
 
-There are two ways to run it, and the app picks the one you have:
+- On your device. Qwen3.5-2B runs in the browser through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. It works offline. It is a one-time download of about 1 GB, only after you agree in the settings or in the recipe form. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
+- Through Kilo. Without the on-device model, the text goes to [Kilo Gateway](https://kilo.ai), a free outside service (`nvidia/nemotron-3.5-super-vl:free`). No account or key is needed and the call is made straight from the browser. The free tier has a rate limit, and the form says next to the field that the text leaves your device, so don't type personal details there. A slow or busy service gives a plain message and the text stays in the field.
 
-- **On your device.** Qwen3.5-2B runs in the browser through [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU. Your text never leaves the phone or laptop and it works offline. It is a one-time download of about 1 GB, only after you agree in the settings or in the recipe form. It needs roughly 2 GB of video memory and unloads itself after 60 seconds of idling.
-- **Through Kilo.** Without the on-device model, the text goes to [Kilo Gateway](https://kilo.ai), a free outside service (`nvidia/nemotron-3.5-super-vl:free`). No account or key is needed, the call is made straight from the browser, and the free tier allows 200 requests an hour per IP. The form says so next to the field, so don't type personal details there. A slow or busy service gives a plain message and the text stays in the field.
+The on-device model is tried first. If it fails or returns broken JSON, the text can still fall back to Kilo, so don't treat it as a hard privacy guarantee.
 
 ![The recipe form filled from pasted text, then a menu wish turned into chips](docs/ai-en.gif)
 
-I compared both on 15 recipes and 20 wishes with `npm run eval:ai` (answers are cached, so a rerun needs no network):
+- Nothing is applied silently. The recipe lands in the normal form and the wish becomes chips you can switch off. You check it, then save or build.
+- Without WebGPU and without Kilo the model fields stay visible but can't be used. The assistant still handles what the rules can parse.
+
+I compared both on 15 recipes and 20 wishes with `npm run eval:ai -- --model <id>`, or `--model fixture` to score the saved answers without any network. The Qwen reply time is a separate run.
 
 | Model | Recipes right | Wishes right | Median reply (recipe) |
 |---|---|---|---|
@@ -67,12 +76,9 @@ I compared both on 15 recipes and 20 wishes with `npm run eval:ai` (answers are 
 
 Kilo is more accurate, so it is the main path. The on-device model stays as the private and offline one.
 
-- Nothing is applied silently. The recipe lands in the normal form and the wish becomes chips you can switch off. You check it, then save or build.
-- Without WebGPU and without Kilo both features stay hidden and everything else works the same.
-
 ## How it's built
 
-React, TypeScript and Vite, with Supabase for sign-in and sync and Vercel for hosting.
+React, TypeScript and Vite, with Supabase for sign-in and sync (only when sync is turned on) and Vercel for hosting.
 
 The planner runs in the browser, in a Web Worker. It filters out recipes that don't fit, then searches for a cheap and varied menu with simulated annealing. Building a menu uses neither AI nor a server; the model only reads your wishes beforehand.
 
@@ -82,7 +88,7 @@ The planner runs in the browser, in a Web Worker. It filters out recipes that do
 - `supabase/schema.sql` has the table and the access rules
 - `scripts/` has helpers for photos, icons and the offline build
 
-The tests check the data as well as the code. If a recipe's calories don't match its ingredients, the test run fails. The rules the app must never break, like allergens or how portions are rounded, are written down in `RULES.md` in Russian. Each one has its own test, and a git hook won't let a commit through while any of them fails.
+The tests check the data as well as the code. If a recipe's calories don't match its ingredients, the test run fails. The rules the app must never break are written down in `RULES.md` in Russian: allergens, calories matching the ingredients (R08), a warning when the menu misses the target (R09) and so on, 17 in all. Each one has its own test, and a git hook won't let a commit through while any of them fails.
 
 ## Run it locally
 
@@ -106,8 +112,8 @@ VITE_SUPABASE_KEY=
 
 Don't use the secret key here, because Vite puts these values into the public bundle.
 
-If the same thing was edited on two devices, the newer edit wins.
+Each user sees only their own rows, and data from one account is never sent under another. If the same thing was edited on two devices, the newer edit wins.
 
 ## License
 
-The code is under the [MIT license](LICENSE). The food photos in `public/photos/`, including the ones in the screenshot, belong to their owners and [are not part of it](public/photos/NOTICE.md).
+The code is under the [MIT license](LICENSE). The food photos in `public/photos/`, including the ones in the screenshot, belong to their owners and [are not part of it](public/photos/NOTICE.md). Almost all of them come from cooking sites and Pinterest, nine from Wikimedia Commons, and the sources are listed on the `#credits` page of the app.
