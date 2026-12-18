@@ -442,7 +442,11 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .buy input:checked, .steps input:checked, .amounts input:checked { background: var(--accent); border-color: var(--accent); }
 /* Готовый шаг зелёный, как в демо В3. */
 .steps input::after { border-color: var(--on-accent); }
-.steps li:has(input:checked)::before { content: '\2713'; background: var(--done); color: var(--on-done); font-size: var(--text-m); }
+.steps li:has(input:checked)::before { background: var(--done); color: transparent; }
+.step-tick { grid-column: 1; grid-row: 1; inline-size: 28px; block-size: 28px; margin-top: -2px; fill: none; stroke: var(--on-done); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.step-tick path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .12s ease-in; }
+.steps li:has(input:checked) .step-tick path { stroke-dashoffset: 0; transition: stroke-dashoffset .4s var(--ease) .12s; }
+@media (prefers-reduced-motion: reduce) { .step-tick path { transition: none !important; } }
 .buy input:checked::after, .steps input:checked::after, .amounts input:checked::after { clip-path: inset(0); }
 .buy input:active, .steps input:active, .amounts input:active { scale: 0.88; }
 @media (hover: hover) { .buy label:hover input:not(:checked), .steps label:hover input:not(:checked), .amounts label:hover input:not(:checked) { border-color: var(--ink); } }
@@ -469,9 +473,9 @@ section:has(> .buy) { max-width: 720px; }
 .priced input[aria-invalid] { border-color: var(--danger); border-width: 2px; }
 .priced .warn { flex: 1 1 100%; margin: 0; }
 /* «Сбросить» в анкете проявляется и тает, а не мигает. Атрибут hidden нужен явно: класс кнопки задаёт свой display. */
-.actions .reset { transition: opacity .2s var(--ease), scale .2s var(--ease), display .2s allow-discrete; }
+.actions .reset { transition: opacity .45s var(--ease), scale .45s var(--ease), display .45s allow-discrete; }
 /* Leaving takes longer and eases evenly: with --ease the button was nearly gone in 80 ms and looked cut off. */
-.actions .reset[hidden] { display: none; opacity: 0; scale: .94; transition-duration: .34s; transition-timing-function: ease-out; }
+.actions .reset[hidden] { display: none; opacity: 0; scale: .94; transition-duration: .5s; transition-timing-function: ease-in-out; }
 @starting-style { .actions .reset { opacity: 0; scale: .92; } }
 /* Текст только для экранных читалок. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1310,3 +1314,5 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
   .meals[data-view='spotlight'] .dish:not(.big) { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: none; }
   .meals[data-view='spotlight'] .dish:not(.big) > .art { block-size: 100%; aspect-ratio: auto; }
 }
+/* Подпись кнопки «Остановить» не переносится по буквам. */
+#wish-read, .from-text .textbtn { white-space: nowrap; inline-size: max-content; max-inline-size: 100%; }
