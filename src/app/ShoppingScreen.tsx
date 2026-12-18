@@ -160,6 +160,30 @@ export function Bought({ n, show }: { n: number; show: boolean }) {
   const leaving = !show && kept > 0
   const el = useRef<HTMLDivElement>(null)
 
+  // Appearing mirrors leaving: the space opens first, then the card fades in. Not on the first render of a screen that is already done.
+  const shown = kept > 0
+  const first = useRef(shown)
+  useEffect(() => {
+    if (!shown) { first.current = false; return }
+    if (first.current) return
+    const node = el.current
+    if (!node || still()) return
+    const css = getComputedStyle(node)
+    const full = { blockSize: `${node.offsetHeight}px`, paddingBlock: `${css.paddingBlockStart} ${css.paddingBlockEnd}`, marginBlockEnd: css.marginBlockEnd }
+    node.style.overflow = 'hidden'
+    const run = node.animate(
+      [
+        { offset: 0, opacity: 0, scale: 0.96, blockSize: '0px', paddingBlock: '0px', marginBlockEnd: '0px', easing: 'ease-in-out' },
+        { offset: 0.5, opacity: 0, scale: 0.96, ...full, easing: curve('--ease') },
+        { offset: 1, opacity: 1, scale: 1, ...full },
+      ],
+      { duration: 520 },
+    )
+    const clear = () => { node.style.overflow = '' }
+    run.finished.then(clear, clear)
+    return () => run.cancel()
+  }, [shown])
+
   useEffect(() => {
     if (!leaving) return
     const node = el.current

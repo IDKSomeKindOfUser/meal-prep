@@ -442,7 +442,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .buy input:checked, .steps input:checked, .amounts input:checked { background: var(--accent); border-color: var(--accent); }
 /* Готовый шаг зелёный, как в демо В3. */
 .steps input::after { border-color: var(--on-accent); }
-.steps li:has(input:checked)::before { background: var(--done); color: var(--on-done); }
+.steps li:has(input:checked)::before { content: '\2713'; background: var(--done); color: var(--on-done); font-size: var(--text-m); }
 .buy input:checked::after, .steps input:checked::after, .amounts input:checked::after { clip-path: inset(0); }
 .buy input:active, .steps input:active, .amounts input:active { scale: 0.88; }
 @media (hover: hover) { .buy label:hover input:not(:checked), .steps label:hover input:not(:checked), .amounts label:hover input:not(:checked) { border-color: var(--ink); } }
