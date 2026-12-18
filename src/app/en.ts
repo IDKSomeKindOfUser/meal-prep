@@ -750,4 +750,13 @@ export const EN: Record<string, string> = {
   'Укажите количество.': 'Enter the amount.',
   'Вес примерный.': 'The weight is approximate.',
   'осталось купить: {n}': '{n} left to buy',
+  // First screen demo
+  'Так будет выглядеть ваше меню. Откройте любую карточку:': 'This is how your menu will look. Open any card:',
+  'День меню': 'Day of the menu',
+  'Блюда на день: состав, калории и БЖУ': 'Meals for a day: ingredients, calories and macros',
+  'Один вечер у плиты, еда на несколько дней. Шаги отмечаются по ходу': 'One evening at the stove, food for several days. Tick the steps as you go',
+  'Список на неделю по отделам магазина. Купленное зачёркивается': 'A week’s list by supermarket aisle. Bought items are crossed out',
+  'Калории по дням рядом с вашей нормой': 'Calories by day next to your target',
+  'Собираем пример меню…': 'Making a sample menu…',
+  'Пример сейчас не собрался.': 'The sample could not be made right now.',
 }

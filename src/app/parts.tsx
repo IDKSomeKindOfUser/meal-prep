@@ -66,7 +66,7 @@ export interface SwipeSwap { href: string; open: boolean; onOpen: (open: boolean
  * A dish of the day. With `about` the card also carries a short description, a calories and time line
  * and the macros, which app.css shows only on a wide screen, and it tilts after the mouse.
  */
-export function DishField({ slot, dish, href, note, big, cooked, swap, about }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap; about?: string }) {
+export function DishField({ slot, dish, href, note, big, cooked, swap, about }: { slot: Slot; dish: PortionedDish; href?: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap; about?: string }) {
   const swipe = useSwipe(swap?.open ?? false, swap?.onOpen ?? (() => {}))
   const rich = about !== undefined
   const pointer = rich ? {
@@ -77,7 +77,7 @@ export function DishField({ slot, dish, href, note, big, cooked, swap, about }: 
     <li className={`dish${big ? ' big' : ''}${rich ? ' rich tilt' : ''}${swap ? ` swipe${swap.open ? ' open' : ''}` : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))} {...(swap && swipe)} {...pointer}>
       {swap && <a className="swipe-action" href={swap.href} tabIndex={-1} aria-hidden="true"><ArrowLeftRight aria-hidden="true" /><span>{t('Заменить')}</span></a>}
       <div>
-        <h2><a href={href}>{t(dish.recipe.name)}<GoIcon /></a></h2>
+        <h2>{href ? <a href={href}>{t(dish.recipe.name)}<GoIcon /></a> : t(dish.recipe.name)}</h2>
         <ul className="facts">
           <li>{SLOT[slot]}</li>
           <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} />

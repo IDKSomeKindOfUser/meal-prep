@@ -53,7 +53,7 @@ function detail(item: ShoppingItem): string {
   return parts.join(', ')
 }
 
-function Row({ item, catalog, checked, week, onCheck }: {
+export function Row({ item, catalog, checked, week, onCheck }: {
   item: ShoppingItem; catalog: Catalog; checked: boolean; week: number; onCheck: Props['onCheck']
 }) {
   const product = catalog.ingredient(item.id)
@@ -154,7 +154,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
 }
 
 /** "All bought" stays while everything is ticked. When a tick is taken off, the card fades and folds away instead of vanishing. */
-function Bought({ n, show }: { n: number; show: boolean }) {
+export function Bought({ n, show }: { n: number; show: boolean }) {
   const [kept, setKept] = useState(show ? n : 0)
   if (show && n !== kept) setKept(n)
   const leaving = !show && kept > 0

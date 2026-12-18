@@ -10,6 +10,8 @@ document.documentElement.lang = lang
 await loadWords()
 // Some modules take their texts while loading, so the app comes after the dictionary.
 const { App } = await import('./App')
+const { detailsMotion } = await import('./app/detailsMotion')
+detailsMotion()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
