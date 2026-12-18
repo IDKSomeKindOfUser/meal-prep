@@ -1,4 +1,5 @@
 import { t } from './i18n'
+import { authMessage, NO_CONNECTION } from './authMessage'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SavedState } from './storage'
@@ -25,11 +26,15 @@ export interface Cloud {
   status: SyncStatus
   /** Returns what to tell the user when it did not work. */
   signIn: (email: string, password: string) => Promise<string | null>
+  signUp: (email: string, password: string) => Promise<string | null>
+  verifyCode: (email: string, code: string) => Promise<string | null>
+  resendCode: (email: string) => Promise<string | null>
+  sendReset: (email: string) => Promise<string | null>
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<string | null>
   signOut: () => Promise<string | null>
   syncNow: () => void
 }
 
-const NO_CONNECTION = t('Облако не отвечает. Проверьте сеть и попробуйте ещё раз.')
 /** After the last edit. */
 const DELAY = 1500
 const POLL = 60_000
@@ -121,10 +126,53 @@ export function useCloud(state: SavedState, setState: (change: (s: SavedState) =
         const { error } = await (await getClient()).auth.signInWithPassword({ email, password })
         if (!error) return null
         if (error.code === 'invalid_credentials') return t('Почта или пароль не подходят.')
-        if (error.code === 'email_not_confirmed') return t('Почта не подтверждена. Откройте письмо со ссылкой и подтвердите её.')
+        if (error.code === 'email_not_confirmed') return t('Почта не подтверждена. Введите код из письма, чтобы подтвердить её.')
         if (error.status === 429) return t('Слишком много попыток. Подождите несколько минут.')
         // The cloud answered, so the network is fine.
         return error.status && error.status < 500 ? t('Войти не получилось. Если ошибка повторяется, напишите владельцу сайта.') : NO_CONNECTION
+      } catch {
+        return NO_CONNECTION
+      }
+    },
+    async signUp(email, password) {
+      try {
+        const { error } = await (await getClient()).auth.signUp({ email, password })
+        return authMessage('signUp', error)
+      } catch {
+        return NO_CONNECTION
+      }
+    },
+    async verifyCode(email, code) {
+      try {
+        const { error } = await (await getClient()).auth.verifyOtp({ email, token: code.trim(), type: 'signup' })
+        return authMessage('verify', error)
+      } catch {
+        return NO_CONNECTION
+      }
+    },
+    async resendCode(email) {
+      try {
+        const { error } = await (await getClient()).auth.resend({ type: 'signup', email })
+        return authMessage('verify', error)
+      } catch {
+        return NO_CONNECTION
+      }
+    },
+    async sendReset(email) {
+      try {
+        const { error } = await (await getClient()).auth.resetPasswordForEmail(email)
+        return authMessage('reset', error)
+      } catch {
+        return NO_CONNECTION
+      }
+    },
+    async resetPassword(email, code, newPassword) {
+      try {
+        const c = await getClient()
+        const { error } = await c.auth.verifyOtp({ email, token: code.trim(), type: 'recovery' })
+        if (error) return authMessage('reset', error)
+        const { error: updateError } = await c.auth.updateUser({ password: newPassword })
+        return authMessage('reset', updateError)
       } catch {
         return NO_CONNECTION
       }

@@ -1,5 +1,5 @@
 import { t } from './i18n'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Cloud } from './cloud'
 import { Field } from './fields'
 
@@ -10,12 +10,19 @@ const STATUS: Record<Cloud['status'], string> = {
   'other-account': t('В этом браузере лежат данные другого аккаунта, поэтому они не отправляются. Выйдите и войдите под прежней почтой.'),
 }
 
+type Mode = 'in' | 'up' | 'code' | 'forgot' | 'reset'
+const COOLDOWN = 30
+
 export function AccountForm({ cloud, unsent }: { cloud: Cloud; unsent: boolean }) {
+  const [mode, setMode] = useState<Mode>('in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [cooldown, setCooldown] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
+  const shownMode = useRef(mode)
 
   async function run(action: () => Promise<string | null>) {
     setBusy(true)
@@ -25,6 +32,23 @@ export function AccountForm({ cloud, unsent }: { cloud: Cloud; unsent: boolean }
     setBusy(false)
     return problem === null
   }
+
+  function go(next: Mode) {
+    setError(null)
+    setMode(next)
+  }
+
+  useEffect(() => {
+    if (shownMode.current === mode) return
+    shownMode.current = mode
+    formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
+  }, [mode])
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => setCooldown((s) => (s > 0 ? s - 1 : 0)), 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
 
   if (cloud.email === undefined) return <p>{t('Проверяем вход…')}</p>
   if (cloud.email !== null) {
@@ -40,21 +64,111 @@ export function AccountForm({ cloud, unsent }: { cloud: Cloud; unsent: boolean }
       </>
     )
   }
-  return (
-    <form ref={formRef} noValidate onSubmit={async (e) => {
-      e.preventDefault()
-      if (!email.trim() || !password) {
+
+  const trimmedEmail = email.trim()
+  const trimmedCode = code.trim()
+
+  function focus(selector: string) {
+    formRef.current?.querySelector<HTMLInputElement>(selector)?.focus()
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (busy) return
+    if (mode === 'in') {
+      if (!trimmedEmail || !password) {
         setError(t('Введите почту и пароль.'))
-        formRef.current?.querySelector<HTMLInputElement>(email.trim() ? '[type=password]' : '[type=email]')?.focus()
+        focus(trimmedEmail ? '[type=password]' : '[type=email]')
         return
       }
-      if (await run(() => cloud.signIn(email.trim(), password))) setPassword('')
-    }}>
-      <p>{t('Войдите, чтобы меню и рецепты были на всех ваших устройствах. Без входа всё хранится только в этом браузере.')}</p>
-      <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Field label={t('Пароль')} type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      {error && <p className="warn" role="alert">{error}</p>}
-      <button type="submit" className="textbtn" disabled={busy}>{busy ? t('Входим…') : t('Войти')}</button>
+      if (await run(() => cloud.signIn(trimmedEmail, password))) setPassword('')
+      return
+    }
+    if (mode === 'up') {
+      if (!trimmedEmail || !password) {
+        setError(t('Введите почту и пароль.'))
+        focus(trimmedEmail ? '[type=password]' : '[type=email]')
+        return
+      }
+      if (await run(() => cloud.signUp(trimmedEmail, password))) {
+        setPassword('')
+        setCode('')
+        setCooldown(COOLDOWN)
+        go('code')
+      }
+      return
+    }
+    if (mode === 'code') {
+      if (!/^\d{8}$/.test(trimmedCode)) {
+        setError(t('Введите 8 цифр из письма.'))
+        focus('[inputmode=numeric]')
+        return
+      }
+      await run(() => cloud.verifyCode(trimmedEmail, trimmedCode))
+      return
+    }
+    if (mode === 'forgot') {
+      if (!trimmedEmail) {
+        setError(t('Введите почту.'))
+        focus('[type=email]')
+        return
+      }
+      if (await run(() => cloud.sendReset(trimmedEmail))) {
+        setCode('')
+        go('reset')
+      }
+      return
+    }
+    if (!/^\d{8}$/.test(trimmedCode) || !password) {
+      setError(t('Введите код из письма и новый пароль.'))
+      focus(!/^\d{8}$/.test(trimmedCode) ? '[inputmode=numeric]' : '[type=password]')
+      return
+    }
+    if (await run(() => cloud.resetPassword(trimmedEmail, trimmedCode, password))) setPassword('')
+  }
+
+  return (
+    <form ref={formRef} noValidate onSubmit={submit}>
+      {mode === 'in' && <>
+        <p>{t('Войдите, чтобы меню и рецепты были на всех ваших устройствах. Без входа всё хранится только в этом браузере.')}</p>
+        <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label={t('Пароль')} type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="warn" role="alert">{error}</p>}
+        <button type="submit" className="textbtn" disabled={busy}>{busy ? t('Входим…') : t('Войти')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('up')}>{t('Создать аккаунт')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('forgot')}>{t('Забыли пароль?')}</button>
+      </>}
+      {mode === 'up' && <>
+        <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label={t('Пароль')} type="password" name="password" autoComplete="new-password" hint={t('Пароль должен быть не короче 8 символов.')} value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="warn" role="alert">{error}</p>}
+        <button type="submit" className="textbtn" disabled={busy}>{t('Создать аккаунт')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}>{t('Уже есть аккаунт')}</button>
+      </>}
+      {mode === 'code' && <>
+        <p>{t('Мы отправили код на {email}. Введите 8 цифр из письма.', { email: trimmedEmail })}</p>
+        <Field label={t('Код из письма')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
+        {error && <p className="warn" role="alert">{error}</p>}
+        <button type="submit" className="textbtn" disabled={busy}>{t('Подтвердить')}</button>
+        <button type="button" className="textbtn" disabled={busy || cooldown > 0} onClick={async () => {
+          if (await run(() => cloud.resendCode(trimmedEmail))) setCooldown(COOLDOWN)
+        }}>{cooldown > 0 ? t('Отправить код ещё раз через {n} с', { n: cooldown }) : t('Отправить код ещё раз')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}>{t('Назад')}</button>
+      </>}
+      {mode === 'forgot' && <>
+        <p>{t('Укажите почту аккаунта, и мы отправим код для смены пароля.')}</p>
+        <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {error && <p className="warn" role="alert">{error}</p>}
+        <button type="submit" className="textbtn" disabled={busy}>{t('Отправить код')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}>{t('Назад')}</button>
+      </>}
+      {mode === 'reset' && <>
+        <Field label={t('Код из письма')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
+        <Field label={t('Новый пароль')} type="password" name="password" autoComplete="new-password" hint={t('Пароль должен быть не короче 8 символов.')} value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="warn" role="alert">{error}</p>}
+        <button type="submit" className="textbtn" disabled={busy}>{t('Сменить пароль')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('forgot')}>{t('Назад')}</button>
+      </>}
     </form>
   )
 }

@@ -713,7 +713,8 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .strike { transition: none !important; } }
 
 /* В6. Касанием карточку блюда тянут влево, за ней кнопка замены. Мышь карточку не тянет. */
-.meals:has(> .swipe) { overflow-x: clip; }
+/* Правый край режется по тени карточки: кнопка шире карточки и не выглядывает из-за закрытой. */
+.meals:has(> .swipe) { overflow-x: clip; clip-path: inset(0 calc(var(--space-5) - 6px) 0 0); }
 .meals .dish.swipe { touch-action: pan-y; transition: transform .35s var(--spring), scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
 .meals .dish.swipe.open { transform: translateX(-112px); }
 .meals .dish.swipe.dragging { transition: none; }
@@ -722,7 +723,7 @@ html:has(dialog[open]) { overflow: hidden; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border-radius: var(--radius-card); background: var(--accent); color: var(--on-accent);
   font-size: .875rem; font-weight: 700; text-decoration: none;
-  visibility: hidden; transition: visibility 0s .35s;
+  visibility: hidden;
 }
 .meals .dish.open .swipe-action, .meals .dish.dragging .swipe-action { visibility: visible; transition: none; }
 @media (prefers-reduced-motion: reduce) { .meals .dish.swipe { transition: none; } }

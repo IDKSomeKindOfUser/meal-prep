@@ -131,16 +131,17 @@ function CookingProducts({ report, day, catalog }: { report: Report; day: number
   return (
     <details className="cook-products">
       <summary>{t('Продукты')}: {count(items.length, 'позиция', 'позиции', 'позиций')}</summary>
-      <ul>
-        {items.map(({ id, grams }) => {
-          const product = catalog.ingredient(id)
-          return (
-            <li key={id} style={{ '--cat': aisleColor(product.category) } as CSSProperties}>
-              <span>{t(product.name)}</span> <b>{amount(product, grams)}</b>
-            </li>
-          )
-        })}
-      </ul>
+      {[...new Set(items.map(({ id }) => catalog.ingredient(id).category))].map((cat) => (
+        <div key={cat}>
+          <h3 className="aisle" style={{ '--cat': aisleColor(cat) } as CSSProperties}>{t(cat)}</h3>
+          <ul>
+            {items.filter(({ id }) => catalog.ingredient(id).category === cat).map(({ id, grams }) => {
+              const product = catalog.ingredient(id)
+              return <li key={id} style={{ '--cat': aisleColor(cat) } as CSSProperties}><span>{t(product.name)}</span> <b>{amount(product, grams)}</b></li>
+            })}
+          </ul>
+        </div>
+      ))}
     </details>
   )
 }
@@ -149,7 +150,7 @@ function CookingProducts({ report, day, catalog }: { report: Report; day: number
 export function CookSide({ plan, report, catalog, day }: { plan: SavedPlan; report: Report; catalog: Catalog; day: number }) {
   const items = cookingList(report, day, catalog).map(({ id, grams }) => {
     const product = catalog.ingredient(id)
-    return { id, name: t(product.name), text: amount(product, grams) }
+    return { id, name: t(product.name), text: amount(product, grams), group: { name: t(product.category), color: aisleColor(product.category) } }
   })
   return (
     <aside className="side widgets cook-side" aria-label={t('Сводка готовки')}>

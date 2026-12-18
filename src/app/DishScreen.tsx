@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Struck } from './Drawn'
 import { spiceText, stepsOf, t } from './i18n'
 import { BackLink, tintProps, WeightChip, WeightNote } from './parts'
@@ -36,20 +36,34 @@ export function blockDays(start: string, block: Block): string {
 }
 
 /** Список продуктов: нажатие отмечает продукт, он зачёркивается. */
-export function Ingredients({ items }: { items: { id: string; name: string; text: string }[] }) {
+export function Ingredients({ items }: { items: { id: string; name: string; text: string; group?: { name: string; color: string } }[] }) {
   const [got, setGot] = useState<Set<string>>(new Set())
   const toggle = (id: string) => setGot((g) => { const n = new Set(g); if (!n.delete(id)) n.add(id); return n })
+  // Подряд идущие продукты одного вида — один список с заголовком; без вида — один общий список.
+  const parts: { group?: { name: string; color: string }; list: typeof items }[] = []
+  for (const i of items) {
+    const last = parts.at(-1)
+    if (last && last.group?.name === i.group?.name) last.list.push(i)
+    else parts.push({ group: i.group, list: [i] })
+  }
   return (
-    <ul className="amounts">
-      {items.map((i) => (
-        <li key={i.id} className={got.has(i.id) ? 'ticked' : undefined}>
-          <label>
-            <input type="checkbox" checked={got.has(i.id)} onChange={() => toggle(i.id)} />
-            <span><Struck text={i.name} /></span><b><Struck text={i.text} /></b>
-          </label>
-        </li>
+    <>
+      {parts.map(({ group, list }) => (
+        <div key={group?.name ?? ''}>
+          {group && <h3 className="aisle" style={{ '--cat': group.color } as CSSProperties}>{group.name}</h3>}
+          <ul className="amounts">
+            {list.map((i) => (
+              <li key={i.id} className={got.has(i.id) ? 'ticked' : undefined}>
+                <label>
+                  <input type="checkbox" checked={got.has(i.id)} onChange={() => toggle(i.id)} />
+                  <span><Struck text={i.name} /></span><b><Struck text={i.text} /></b>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </>
   )
 }
 
