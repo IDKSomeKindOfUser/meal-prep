@@ -470,7 +470,8 @@ section:has(> .buy) { max-width: 720px; }
 .priced .warn { flex: 1 1 100%; margin: 0; }
 /* «Сбросить» в анкете проявляется и тает, а не мигает. Атрибут hidden нужен явно: класс кнопки задаёт свой display. */
 .actions .reset { transition: opacity .2s var(--ease), scale .2s var(--ease), display .2s allow-discrete; }
-.actions .reset[hidden] { display: none; opacity: 0; scale: .92; }
+/* Leaving takes longer and eases evenly: with --ease the button was nearly gone in 80 ms and looked cut off. */
+.actions .reset[hidden] { display: none; opacity: 0; scale: .94; transition-duration: .34s; transition-timing-function: ease-out; }
 @starting-style { .actions .reset { opacity: 0; scale: .92; } }
 /* Текст только для экранных читалок. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -897,38 +898,38 @@ nav { view-transition-name: nav; background: color-mix(in oklab, var(--surface) 
 .brand { view-transition-name: brand; }
 ::view-transition-group(brand), ::view-transition-new(brand) { animation: none; }
 ::view-transition-old(brand) { display: none; }
-.brand svg { transition: rotate .5s var(--spring), scale .5s var(--spring); }
-@media (hover: hover) { .brand:hover svg { rotate: -10deg; } }
-.brand:active svg { scale: .9; transition-duration: .12s; }
+.brand > svg { transition: rotate .5s var(--spring), scale .5s var(--spring); }
+@media (hover: hover) { .brand:hover > svg { rotate: -10deg; } }
+.brand:active > svg { scale: .9; transition-duration: .12s; }
 /* На компьютере панель по высоте пунктов, а не на весь экран. */
 @media (min-width: 900px) { nav { bottom: auto; } .meals { --gap: var(--space-6); } }
 
 /* Иконка раздела отзывается при выборе: у каждой своё движение. */
 nav svg > * { transform-box: view-box; transform-origin: 50% 50%; }
 /* Солнце: круг мягко проявляется, лучи по очереди вырастают наружу по часовой стрелке. Ничего не сплющивается. */
-nav [href='#today'][data-on] svg > circle { animation: nav-sun .5s var(--spring); }
-nav [href='#today'][data-on] svg > path { --len: 2.5; stroke-dasharray: var(--len) 10; animation: nav-ray .28s var(--ease) backwards; }
+nav [href='#today'][aria-current='page'] svg > circle { animation: nav-sun .5s var(--spring); }
+nav [href='#today'][aria-current='page'] svg > path { --len: 2.5; stroke-dasharray: var(--len) 10; animation: nav-ray .28s var(--ease) backwards; }
 /* У лучей 2, 4, 6, 9 путь идёт снаружи внутрь, у 3, 5, 7, 8 изнутри наружу: знак сдвига выбирает, с какого конца расти. */
 nav [href='#today'] svg > :is(:nth-child(2), :nth-child(4), :nth-child(6), :nth-child(9)) { --from: calc(var(--len) * -1); }
 nav [href='#today'] svg > :is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(8)) { --from: var(--len); }
-nav [href='#today'][data-on] svg > :nth-child(9) { animation-delay: .04s; }
-nav [href='#today'][data-on] svg > :nth-child(7) { animation-delay: .08s; }
-nav [href='#today'][data-on] svg > :nth-child(5) { animation-delay: .12s; }
-nav [href='#today'][data-on] svg > :nth-child(3) { animation-delay: .16s; }
-nav [href='#today'][data-on] svg > :nth-child(8) { animation-delay: .2s; }
-nav [href='#today'][data-on] svg > :nth-child(6) { animation-delay: .24s; }
-nav [href='#today'][data-on] svg > :nth-child(4) { animation-delay: .28s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(9) { animation-delay: .04s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(7) { animation-delay: .08s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(5) { animation-delay: .12s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(3) { animation-delay: .16s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(8) { animation-delay: .2s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(6) { animation-delay: .24s; }
+nav [href='#today'][aria-current='page'] svg > :nth-child(4) { animation-delay: .28s; }
 @keyframes nav-sun { from { scale: .75; opacity: .3; } }
 @keyframes nav-ray { from { stroke-dashoffset: var(--from); } }
 /* Корзина: подъезжает слева одним целым, чуть проскакивает и встаёт. Без наклона. */
-nav [href='#shopping'][data-on] svg > * { animation: nav-cart .55s var(--ease); }
+nav [href='#shopping'][aria-current='page'] svg > * { animation: nav-cart .55s var(--ease); }
 @keyframes nav-cart { 0% { translate: -6px 0; opacity: 0; } 60% { translate: 1px 0; opacity: 1; } 100% { translate: 0 0; } }
 /* Настройки: ручки по очереди съезжают в свой зазор и возвращаются, дорожки стоят. */
-nav [href='#settings'][data-on] svg > :is(:nth-child(3), :nth-child(4), :nth-child(8)) { animation: nav-knob .6s cubic-bezier(.77, 0, .175, 1); }
+nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4), :nth-child(8)) { animation: nav-knob .6s cubic-bezier(.77, 0, .175, 1); }
 nav [href='#settings'] svg > :is(:nth-child(3), :nth-child(4)) { --d: -3px; }
 nav [href='#settings'] svg > :nth-child(8) { --d: 3px; }
-nav [href='#settings'][data-on] svg > :nth-child(8) { animation-delay: .07s; }
-nav [href='#settings'][data-on] svg > :nth-child(4) { animation-delay: .14s; }
+nav [href='#settings'][aria-current='page'] svg > :nth-child(8) { animation-delay: .07s; }
+nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-delay: .14s; }
 @keyframes nav-knob { 45% { translate: var(--d) 0; } }
 
 /* Выбранная неделя и вкладка переезжают так же, как выбранный день. */
@@ -1049,11 +1050,11 @@ nav [href='#settings'][data-on] svg > :nth-child(4) { animation-delay: .14s; }
 @media (hover: hover) { .reroll:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 7%, transparent); } }
 
 /* Рецепты: страницы открываются от корешка в обе стороны (обрезка, а не сжатие), корешок стоит на месте. */
-nav [href='#dishes'][data-on] svg > :nth-child(2) { animation: nav-book .55s var(--ease); }
+nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-book .55s var(--ease); }
 @keyframes nav-book { from { clip-path: inset(-2px 50%); opacity: .5; } to { clip-path: inset(-2px 0); } }
 /* Готовка: крышка кастрюли подпрыгивает от пара и садится на место, кастрюля стоит. */
 nav [href^='#cook'] svg > :is(:nth-child(3), :nth-child(4)) { transform-origin: 20px 5px; }
-nav [href^='#cook'][data-on] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease-in-out); }
+nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease-in-out); }
 @keyframes nav-lid { 30% { translate: 0 -2px; rotate: -7deg; } 60% { translate: 0 0; rotate: 0deg; } 78% { translate: 0 -.5px; rotate: -2deg; } }
 
 /* Список всех рецептов: заголовок с поиском справа, фильтры по типу. */
@@ -1082,9 +1083,23 @@ nav [href^='#cook'][data-on] svg > :is(:nth-child(3), :nth-child(4)) { animation
 .filters button { flex: 1 1 auto; padding-inline: var(--space-2); }
 @media (min-width: 480px) { .filters button { flex: 0 1 auto; padding-inline: var(--space-4); } }
 .found:empty { display: none; }
-/* Пока поиск открыт, место под «Найдено: N» держится, и карточки не прыгают на первой букве. */
-.dishes-head:has(.find[data-open]) + .found:empty { display: block; min-block-size: calc(1lh + var(--space-2)); }
-.found { padding: 0 var(--space-5) var(--space-2); color: var(--muted); font-size: var(--text-s); }
+.found { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-s); }
+.find-count { display: none; }
+/* На телефоне фильтры занимают всю ширину, и места под строку «Найдено: N» нет: число стоит прямо в поле, полная строка остаётся для скринридера.
+   Поле занимает место рядом с заголовком, а заголовок не сжимается и не рвётся посреди слова. */
+@media (max-width: 479px) {
+  .dishes-head .found { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+  .title-row h1 { flex: none; }
+  .find[data-open] { flex: 1 1 0; min-inline-size: 0; justify-content: flex-end; }
+  .find[data-open] input { inline-size: 100%; }
+  .find-count { display: block; position: absolute; inset-inline-end: 44px; color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; pointer-events: none; }
+  .find:has(.find-count) input { padding-inline-end: 84px; }
+}
+/* Шире фильтры не тянутся, и счётчик встаёт справа в их строке, не сдвигая карточки ни при открытии поиска, ни на первой букве. */
+@media (min-width: 480px) {
+  .dishes-head { position: relative; }
+  .dishes-head .found { position: absolute; inset-inline-end: var(--space-5); inset-block-end: var(--space-3); block-size: 48px; display: flex; align-items: center; margin: 0; }
+}
 .dishes-empty { margin-inline: var(--space-5); }
 
 /* Смена фильтра, дня, недели или вкладки: экран на месте, новое содержимое проявляется без сдвига. */

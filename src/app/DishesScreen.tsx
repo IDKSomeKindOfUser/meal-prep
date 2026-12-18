@@ -67,6 +67,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
                 <Search className="find-icon" aria-hidden="true" />
                 <input ref={input} type="search" autoFocus aria-label={t('Поиск по названию')} placeholder={t('Например, плов…')} value={query}
                   onChange={(e) => onQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close() } }} />
+                {query && <span className="find-count" aria-hidden="true">{num(found.length)}</span>}
                 <button type="button" className="find-clear tip" aria-label={query ? t('Очистить поиск') : t('Закрыть поиск')} data-tip={query ? t('Очистить поиск') : t('Закрыть поиск')}
                   onClick={() => { if (query) { onQuery(''); input.current?.focus() } else close() }}><X aria-hidden="true" /></button>
               </>
@@ -81,8 +82,8 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
             <button key={f.value} type="button" aria-pressed={f.value === filter} onClick={() => swap(() => onFilter(f.value))}>{f.label}</button>
           ))}
         </div>
+        <p className="found" role="status">{query ? t('Найдено: {n}', { n: num(found.length) }) : ''}</p>
       </header>
-      <p className="found" role="status">{query ? t('Найдено: {n}', { n: num(found.length) }) : ''}</p>
       {found.length === 0 ? (
         <div className="empty dishes-empty">
           <b>{t('Ничего не нашлось')}</b>

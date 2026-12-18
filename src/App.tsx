@@ -239,13 +239,12 @@ export function App() {
     : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe' || screen === 'credits') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' as const : undefined
   const pickAt = links.findIndex((s) => here(s))
   const [firstPick] = useState(pickAt)
-  // The mark and the icon move only once the new screen is shown, or the screen change swallows their start.
+  // The mark moves only once the new screen is shown, or the screen change swallows its start.
   useEffect(() => {
     let live = true
     void whenShown().then(() => {
       if (!live || !nav.current) return
       nav.current.style.setProperty('--i', String(Math.max(0, pickAt)))
-      nav.current.querySelectorAll('a').forEach((a, i) => a.toggleAttribute('data-on', i === pickAt))
     })
     return () => { live = false }
   }, [pickAt])
