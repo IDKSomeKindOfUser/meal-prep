@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { AiError, makeAi, MAX_TEXT, readJson, type Adapter, type Task } from './ai'
 import { isSupported } from './device'
-import { makeServer } from './server'
 
 const task: Task = { id: 'recipe', system: 'Выпиши продукты.', schema: { type: 'object' }, maxTokens: 100 }
 
@@ -73,31 +72,4 @@ describe('the device', () => {
   })
 
   it('fits with all of them', async () => expect(await isSupported(gpu(['shader-f16']))).toBe(true))
-})
-
-describe('the server', () => {
-  const answer = (status: number, body: unknown = {}) => vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }))
-
-  it('sends only the name of the task and the text, as the signed-in user', async () => {
-    const send = answer(200, { text: '{"a":1}' })
-    expect(await makeServer(async () => 'token', send).parse(task, 'борщ')).toBe('{"a":1}')
-    const [url, init] = send.mock.calls[0]!
-    expect(url).toBe('/api/ai')
-    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer token')
-    expect(JSON.parse(String(init?.body))).toEqual({ task: 'recipe', text: 'борщ' })
-  })
-
-  it('asks to sign in without sending anything', async () => {
-    const send = answer(200)
-    expect(await kind(makeServer(async () => null, send).parse(task, 'борщ'))).toBe('signin')
-    expect(send).not.toHaveBeenCalled()
-  })
-
-  it.each([[401, 'signin'], [400, 'too-long'], [429, 'busy'], [404, 'failed'], [500, 'failed']])('explains status %i', async (status, want) => {
-    expect(await kind(makeServer(async () => 'token', answer(status)).parse(task, 'борщ'))).toBe(want)
-  })
-
-  it('explains a lost connection', async () => {
-    expect(await kind(makeServer(async () => 'token', async () => { throw new TypeError('Failed to fetch') }).parse(task, 'борщ'))).toBe('offline')
-  })
 })

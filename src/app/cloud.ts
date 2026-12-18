@@ -18,12 +18,6 @@ const getClient = () => {
   return client
 }
 
-/** The key of the signed-in user, for our own server. */
-export async function accessToken(): Promise<string | null> {
-  const { data } = await (await getClient()).auth.getSession()
-  return data.session?.access_token ?? null
-}
-
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'too-big' | 'error' | 'other-account'
 export interface Cloud {
   /** `undefined` until known. */
