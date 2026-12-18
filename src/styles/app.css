@@ -69,7 +69,9 @@ nav a { transition: color 0.2s var(--ease), background-color 0.2s var(--ease), s
 nav a:active { scale: 0.96; }
 nav [aria-current] { color: var(--accent); }
 /* Метка выбранного раздела одна на всё меню и переезжает к новому пункту, а не мигает на месте. На телефоне это капсула под иконкой. */
-.nav-pick { position: absolute; top: 5px; left: calc(100% / var(--n) * (var(--i) + .5) - 28px); inline-size: 56px; block-size: 30px; border-radius: 999px; background: color-mix(in oklab, transparent, var(--accent) 20%); pointer-events: none; transition: left .42s var(--ease), top .42s var(--ease), opacity .2s var(--ease); }
+.nav-pick { position: absolute; top: 5px; left: 0; inline-size: calc(100% / var(--n)); block-size: 30px; translate: calc(100% * var(--i)) 0; pointer-events: none; transition: translate .42s var(--ease), opacity .2s var(--ease); }
+/* The mark moves by translate, not left/top: the compositor keeps it smooth while the new screen is being built. */
+.nav-pick::before { content: ''; position: absolute; inset: 0 auto 0 50%; inline-size: 56px; margin-inline-start: -28px; border-radius: 999px; background: color-mix(in oklab, transparent, var(--accent) 20%); }
 nav:not([data-pick]) .nav-pick { opacity: 0; }
 /* Счётчик неотмеченных покупок на иконке раздела (Б8). */
 .nav-badge {
@@ -404,7 +406,8 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   .nav-badge { position: static; margin-inline-start: auto; }
   nav svg, nav [aria-current] svg, nav a:not([aria-current]):hover svg { width: 24px; height: 24px; padding: 0; border-radius: 0; background: none; }
   @media (hover: hover) { nav a:not([aria-current]):hover { background: color-mix(in oklab, transparent, var(--ink) 7%); color: var(--ink); } }
-  .nav-pick { top: calc(84px + var(--i) * (48px + var(--space-1))); left: var(--space-2); inline-size: calc(100% - 2 * var(--space-2)); block-size: 48px; border-radius: var(--radius-m); background: color-mix(in oklab, transparent, var(--accent) 14%); }
+  .nav-pick { top: 84px; left: var(--space-2); inline-size: calc(100% - 2 * var(--space-2)); block-size: 48px; translate: 0 calc(var(--i) * (48px + var(--space-1))); }
+  .nav-pick::before { inset: 0; inline-size: auto; margin: 0; border-radius: var(--radius-m); background: color-mix(in oklab, transparent, var(--accent) 14%); }
   header .go { max-width: 320px; }
   section .go, .build .go { max-width: 320px; }
   .art, .big .art { width: 150px; height: 150px; }
@@ -901,29 +904,29 @@ nav { view-transition-name: nav; background: color-mix(in oklab, var(--surface) 
 /* Иконка раздела отзывается при выборе: у каждой своё движение. */
 nav svg > * { transform-box: view-box; transform-origin: 50% 50%; }
 /* Солнце: круг мягко проявляется, лучи по очереди вырастают наружу по часовой стрелке. Ничего не сплющивается. */
-nav [href='#today'][aria-current='page'] svg > circle { animation: nav-sun .5s var(--spring); }
-nav [href='#today'][aria-current='page'] svg > path { --len: 2.5; stroke-dasharray: var(--len) 10; animation: nav-ray .28s var(--ease) backwards; }
+nav [href='#today'][data-on] svg > circle { animation: nav-sun .5s var(--spring); }
+nav [href='#today'][data-on] svg > path { --len: 2.5; stroke-dasharray: var(--len) 10; animation: nav-ray .28s var(--ease) backwards; }
 /* У лучей 2, 4, 6, 9 путь идёт снаружи внутрь, у 3, 5, 7, 8 изнутри наружу: знак сдвига выбирает, с какого конца расти. */
 nav [href='#today'] svg > :is(:nth-child(2), :nth-child(4), :nth-child(6), :nth-child(9)) { --from: calc(var(--len) * -1); }
 nav [href='#today'] svg > :is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(8)) { --from: var(--len); }
-nav [href='#today'][aria-current='page'] svg > :nth-child(9) { animation-delay: .04s; }
-nav [href='#today'][aria-current='page'] svg > :nth-child(7) { animation-delay: .08s; }
-nav [href='#today'][aria-current='page'] svg > :nth-child(5) { animation-delay: .12s; }
-nav [href='#today'][aria-current='page'] svg > :nth-child(3) { animation-delay: .16s; }
-nav [href='#today'][aria-current='page'] svg > :nth-child(8) { animation-delay: .2s; }
-nav [href='#today'][aria-current='page'] svg > :nth-child(6) { animation-delay: .24s; }
-nav [href='#today'][aria-current='page'] svg > :nth-child(4) { animation-delay: .28s; }
+nav [href='#today'][data-on] svg > :nth-child(9) { animation-delay: .04s; }
+nav [href='#today'][data-on] svg > :nth-child(7) { animation-delay: .08s; }
+nav [href='#today'][data-on] svg > :nth-child(5) { animation-delay: .12s; }
+nav [href='#today'][data-on] svg > :nth-child(3) { animation-delay: .16s; }
+nav [href='#today'][data-on] svg > :nth-child(8) { animation-delay: .2s; }
+nav [href='#today'][data-on] svg > :nth-child(6) { animation-delay: .24s; }
+nav [href='#today'][data-on] svg > :nth-child(4) { animation-delay: .28s; }
 @keyframes nav-sun { from { scale: .75; opacity: .3; } }
 @keyframes nav-ray { from { stroke-dashoffset: var(--from); } }
 /* Корзина: подъезжает слева одним целым, чуть проскакивает и встаёт. Без наклона. */
-nav [href='#shopping'][aria-current='page'] svg > * { animation: nav-cart .55s var(--ease); }
+nav [href='#shopping'][data-on] svg > * { animation: nav-cart .55s var(--ease); }
 @keyframes nav-cart { 0% { translate: -6px 0; opacity: 0; } 60% { translate: 1px 0; opacity: 1; } 100% { translate: 0 0; } }
 /* Настройки: ручки по очереди съезжают в свой зазор и возвращаются, дорожки стоят. */
-nav [href='#settings'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4), :nth-child(8)) { animation: nav-knob .6s cubic-bezier(.77, 0, .175, 1); }
+nav [href='#settings'][data-on] svg > :is(:nth-child(3), :nth-child(4), :nth-child(8)) { animation: nav-knob .6s cubic-bezier(.77, 0, .175, 1); }
 nav [href='#settings'] svg > :is(:nth-child(3), :nth-child(4)) { --d: -3px; }
 nav [href='#settings'] svg > :nth-child(8) { --d: 3px; }
-nav [href='#settings'][aria-current='page'] svg > :nth-child(8) { animation-delay: .07s; }
-nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-delay: .14s; }
+nav [href='#settings'][data-on] svg > :nth-child(8) { animation-delay: .07s; }
+nav [href='#settings'][data-on] svg > :nth-child(4) { animation-delay: .14s; }
 @keyframes nav-knob { 45% { translate: var(--d) 0; } }
 
 /* Выбранная неделя и вкладка переезжают так же, как выбранный день. */
@@ -1044,11 +1047,11 @@ nav [href='#settings'][aria-current='page'] svg > :nth-child(4) { animation-dela
 @media (hover: hover) { .reroll:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 7%, transparent); } }
 
 /* Рецепты: страницы открываются от корешка в обе стороны (обрезка, а не сжатие), корешок стоит на месте. */
-nav [href='#dishes'][aria-current='page'] svg > :nth-child(2) { animation: nav-book .55s var(--ease); }
+nav [href='#dishes'][data-on] svg > :nth-child(2) { animation: nav-book .55s var(--ease); }
 @keyframes nav-book { from { clip-path: inset(-2px 50%); opacity: .5; } to { clip-path: inset(-2px 0); } }
 /* Готовка: крышка кастрюли подпрыгивает от пара и садится на место, кастрюля стоит. */
 nav [href^='#cook'] svg > :is(:nth-child(3), :nth-child(4)) { transform-origin: 20px 5px; }
-nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease-in-out); }
+nav [href^='#cook'][data-on] svg > :is(:nth-child(3), :nth-child(4)) { animation: nav-lid .7s var(--ease-in-out); }
 @keyframes nav-lid { 30% { translate: 0 -2px; rotate: -7deg; } 60% { translate: 0 0; rotate: 0deg; } 78% { translate: 0 -.5px; rotate: -2deg; } }
 
 /* Список всех рецептов: заголовок с поиском справа, фильтры по типу. */

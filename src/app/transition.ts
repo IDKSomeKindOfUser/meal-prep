@@ -68,6 +68,12 @@ export function transition(change: () => void, photo?: { before?: Element | null
   })
 }
 
+/**
+ * Resolves once the running screen change is on screen. While a view transition builds the new
+ * screen nothing is painted, so motion started inside it would be half over before it is seen.
+ */
+export const whenShown = (): Promise<unknown> => (current?.ready ?? Promise.resolve()).catch(() => {})
+
 /** A change inside the screen: a filter, a day, a week, a tab. */
 export const swap = (change: () => void) => transition(change, undefined, true)
 

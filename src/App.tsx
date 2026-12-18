@@ -39,7 +39,7 @@ import { SwapScreen } from './app/SwapScreen'
 import { Today } from './app/Today'
 import { Toast } from './app/Toast'
 import { Welcome } from './app/Welcome'
-import { cardPhoto, heroPhoto, transition } from './app/transition'
+import { cardPhoto, heroPhoto, transition, whenShown } from './app/transition'
 import { describeMenu, replaceDish, type Missing } from './planner'
 import { ALL_SLOTS, type Settings, type Slot } from './planner/types'
 /** Разделы в меню. «Готовка» ведёт на ближайшую готовку, отдельного экрана у неё нет. */
@@ -87,6 +87,7 @@ export function App() {
   const left = useRef(0)
   const swapFromDish = useRef(false)
   const main = useRef<HTMLElement>(null)
+  const nav = useRef<HTMLElement>(null)
   const today = useToday()
   const { form, plan } = state
   const catalog = useMemo(() => makeCatalog(state.prices, state.own), [state.prices, state.own])
@@ -236,6 +237,18 @@ export function App() {
 
   const here = (s: (typeof NAV)[number]) => s === screen ? 'page' as const
     : ('block' in route && s === 'today') || ((screen === 'recipes' || screen === 'recipe' || screen === 'credits') && s === 'settings') || (screen === 'card' && s === 'dishes') ? 'true' as const : undefined
+  const pickAt = links.findIndex((s) => here(s))
+  const [firstPick] = useState(pickAt)
+  // The mark and the icon move only once the new screen is shown, or the screen change swallows their start.
+  useEffect(() => {
+    let live = true
+    void whenShown().then(() => {
+      if (!live || !nav.current) return
+      nav.current.style.setProperty('--i', String(Math.max(0, pickAt)))
+      nav.current.querySelectorAll('a').forEach((a, i) => a.toggleAttribute('data-on', i === pickAt))
+    })
+    return () => { live = false }
+  }, [pickAt])
   return (
     <>
       <button type="button" className="skip" onClick={() => main.current?.querySelector<HTMLElement>('h1')?.focus()}>{t('Перейти к содержимому')}</button>
@@ -250,8 +263,8 @@ export function App() {
         </svg></span>
       </a>
       {/* One mark for the chosen section; it moves to the new item instead of jumping. */}
-      <nav aria-label={t('Разделы')} data-pick={links.some((s) => here(s)) || undefined}
-        style={{ '--i': Math.max(0, links.findIndex((s) => here(s))), '--n': links.length } as CSSProperties}>
+      <nav ref={nav} aria-label={t('Разделы')} data-pick={pickAt >= 0 || undefined}
+        style={{ '--i': Math.max(0, firstPick), '--n': links.length } as CSSProperties}>
         <span className="nav-pick" aria-hidden="true" />
         {links.map((s) => (
           <a key={s} href={s === 'cook' ? cookHash(nextCook) : `#${s}`} aria-current={here(s)}
