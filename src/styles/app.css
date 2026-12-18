@@ -1278,14 +1278,14 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .meals .facts .warnchip.maybe { background: none; border: 1px dashed var(--danger); }
 .meals[data-view='plates'] :is(.cooked, .from) { grid-column: 1 / -1; justify-self: start; margin: 0; }
 .meals[data-view='plates'] .dish > .art {
-  order: 0; justify-self: end; inline-size: 256px; block-size: auto; aspect-ratio: 1; border-radius: 50%; margin: -40px -12px 0 0;
+  order: 0; justify-self: end; inline-size: 256px; block-size: auto; aspect-ratio: 1; border-radius: 50%; margin: -40px 10px 0 0;
   box-shadow: 0 0 0 8px var(--surface), 0 20px 36px rgb(42 31 26 / .3);
 }
 @container (width < 520px) {
   .meals[data-view='plates'] .dish { grid-template-columns: minmax(0, 1fr) 124px; grid-template-rows: auto auto auto; gap: 12px 10px; min-block-size: 0; padding: 20px 18px 18px 20px; }
   .meals[data-view='plates'] .dish > div { display: contents; }
   .meals[data-view='plates'] .dish h2 { grid-column: 1; grid-row: 1; align-self: center; font-size: 1.25rem; }
-  .meals[data-view='plates'] .dish > .art { grid-column: 2; grid-row: 1; inline-size: 124px; margin: -34px -6px 0 0; }
+  .meals[data-view='plates'] .dish > .art { grid-column: 2; grid-row: 1; inline-size: 124px; margin: -34px 10px 0 0; }
   .meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
   .meals[data-view='plates'] .facts li { min-block-size: 30px; padding-inline: 10px; font-size: .85rem; }
   .meals[data-view='plates'] :is(.cooked, .from) { grid-row: 3; }
