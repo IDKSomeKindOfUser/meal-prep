@@ -376,7 +376,7 @@ export function App() {
                 ...s, plan: { ...s.plan, checked: bought ? [...new Set([...(s.plan.checked ?? []), key])] : (s.plan.checked ?? []).filter((k) => k !== key) },
               } || s)} />
           ) : (
-            <Today plan={plan} report={report} today={today} day={day} onDay={setChosenDay} busy={busy} onShuffle={() => setAsking(true)} />
+            <Today plan={plan} report={report} today={today} day={day} onDay={setChosenDay} busy={busy} onShuffle={() => setAsking(true)} catalog={catalog} />
           )}
           {asking && plan && report && (
             <RebuildDialog products={[...ingredients.values(), ...state.own.products]} plan={plan} report={report} catalog={catalog} today={today} onSwap={change} budget={plan.settings.budget !== null}

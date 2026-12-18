@@ -557,6 +557,7 @@ export const EN: Record<string, string> = {
   'белок {n} г': 'protein {n} g',
   'чек': 'bill',
   '{n} мин': '{n} min',
+  'Белки {p} г · Жиры {f} г · Углеводы {c} г': 'Protein {p} g · Fat {f} g · Carbs {c} g',
   'Ещё понял': 'Also understood',
   'Лишнее снимите. Отмеченное останется в настройках, вернуть можно там же.': 'Untick what is wrong. Ticked items stay in the settings; you can undo them there.',
   'Отмеченное попадётся чаще, остальное тоже может быть. Ничего не отмечать — оставить как есть.': 'Ticked items will appear more often; the rest may still appear. Tick nothing to keep things as they are.',

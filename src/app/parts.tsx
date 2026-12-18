@@ -1,5 +1,5 @@
 import { t } from './i18n'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { ArrowLeft, ArrowLeftRight, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, Weight } from 'lucide-react'
 import type { Recipe } from '../data/types'
 import type { PortionedDish } from '../planner/portions'
@@ -12,6 +12,7 @@ import { DishPicture } from './DishPicture'
 import { num, SLOT } from './labels'
 import { swap } from './transition'
 import { useSwipe } from './swipe'
+import { tiltProps } from './tilt'
 import { dishTints, type Tint } from './tints'
 
 export function BackLink({ href, onClick, children }: { href: string; onClick?: (e: import("react").MouseEvent) => void; children: ReactNode }) {
@@ -61,10 +62,19 @@ export const tintProps = (tints: Tint[]) => tints.length === 0 ? {} : {
 
 export interface SwipeSwap { href: string; open: boolean; onOpen: (open: boolean) => void }
 
-export function DishField({ slot, dish, href, note, big, cooked, swap }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap }) {
+/**
+ * A dish of the day. With `about` the card also carries a short description, a calories and time line
+ * and the macros, which app.css shows only on a wide screen, and it tilts after the mouse.
+ */
+export function DishField({ slot, dish, href, note, big, cooked, swap, about }: { slot: Slot; dish: PortionedDish; href: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap; about?: string }) {
   const swipe = useSwipe(swap?.open ?? false, swap?.onOpen ?? (() => {}))
+  const rich = about !== undefined
+  const pointer = rich ? {
+    onPointerMove(e: PointerEvent<HTMLElement>) { if (swap) swipe.onPointerMove(e); tiltProps.onPointerMove(e) },
+    onPointerLeave: tiltProps.onPointerLeave,
+  } : {}
   return (
-    <li className={`dish${big ? ' big' : ''}${swap ? ` swipe${swap.open ? ' open' : ''}` : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))} {...(swap && swipe)}>
+    <li className={`dish${big ? ' big' : ''}${rich ? ' rich tilt' : ''}${swap ? ` swipe${swap.open ? ' open' : ''}` : ''}`} data-slot={slot} {...tintProps(dishTints(dish.recipe))} {...(swap && swipe)} {...pointer}>
       {swap && <a className="swipe-action" href={swap.href} tabIndex={-1} aria-hidden="true"><ArrowLeftRight aria-hidden="true" /><span>{t('Заменить')}</span></a>}
       <div>
         <h2><a href={href}>{t(dish.recipe.name)}<GoIcon /></a></h2>
@@ -73,6 +83,9 @@ export function DishField({ slot, dish, href, note, big, cooked, swap }: { slot:
           <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} />
           {cooked && <li className="cooked">{t('Приготовлено')}</li>}
         </ul>
+        {rich && <p className="sum">{t('{n} ккал', { n: num(dish.kcal) })} · {t('{n} мин', { n: dish.recipe.minutes })}</p>}
+        {about && <p className="about">{about}</p>}
+        {rich && <p className="bju">{t('Белки {p} г · Жиры {f} г · Углеводы {c} г', { p: num(dish.protein), f: num(dish.fat), c: num(dish.carbs) })}</p>}
         {note && <p className="from">{note}</p>}
       </div>
       <DishPicture recipe={dish.recipe} />

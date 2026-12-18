@@ -2,7 +2,7 @@ import { t } from './i18n'
 import { Dices } from 'lucide-react'
 import type { Report } from '../planner'
 import { blocks } from '../planner/schedule'
-import { ALL_SLOTS, SHOWN_SLOTS } from '../planner/types'
+import { ALL_SLOTS, SHOWN_SLOTS, type Catalog } from '../planner/types'
 import { useEffect, useState } from 'react'
 import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, weekday, weekdayShort } from './dates'
 import { daysCount, num, money } from './labels'
@@ -12,6 +12,7 @@ import { cookedKey, type SavedPlan } from './storage'
 import { swap } from './transition'
 import { Num, Phrase } from './Num'
 import { MorphText } from './MorphText'
+import { dishAbout } from './about'
 
 interface Props {
   plan: SavedPlan
@@ -21,6 +22,7 @@ interface Props {
   onDay: (day: number) => void
   busy: boolean
   onShuffle: () => void
+  catalog: Catalog
 }
 
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
@@ -28,7 +30,7 @@ const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1)
 // Каскад карточек играет только при первом показе «Сегодня» за сессию, не при смене дня.
 let cascaded = false
 
-export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Props) {
+export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalog }: Props) {
   const [cascade] = useState(() => !cascaded)
   const [opened, setOpened] = useState<{ day: number; slot: string } | null>(null)
   useEffect(() => { cascaded = true }, [])
@@ -64,6 +66,7 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle }: Prop
       <ul className={cascade ? 'meals cascade' : 'meals'} aria-label={t('Блюда дня')}>
         {SHOWN_SLOTS.map((slot) => [slot, ALL_SLOTS.indexOf(slot)] as const).filter(([, i]) => menu.dishes[i]).map(([slot, i]) => (
           <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))}
+            about={dishAbout(menu.dishes[i]!.recipe, (id) => t(catalog.ingredient(id).name))}
             swap={{ href: swapHash(blockIndex, slot), open: opened?.day === day && opened.slot === slot, onOpen: (open) => setOpened(open ? { day, slot } : null) }} />
         ))}
       </ul>
