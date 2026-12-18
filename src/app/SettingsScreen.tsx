@@ -15,6 +15,7 @@ import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type
 import { ACTIVITY, ALLERGEN, DIET, COOK, GOAL, LACTOSE, missingLines, money, num } from './labels'
 import type { Own } from './own'
 import { applyTheme, currentTheme, type Theme } from './theme'
+import { currentTodayView, saveTodayView, type TodayView } from './todayView'
 import { swap, themeCircle, transition } from './transition'
 import { Num, Phrase } from './Num'
 
@@ -50,6 +51,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const [start, setStart] = useState(suggested)
   const [submitted, setSubmitted] = useState(false)
   const [theme, setTheme] = useState<Theme>(currentTheme)
+  const [todayView, setTodayView] = useState<TodayView>(currentTodayView)
   const [langStuck, setLangStuck] = useState(false)
   const { currency, rates } = useCurrency()
   const [tab, setTab] = useState<'form' | 'site'>('form')
@@ -199,6 +201,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         <Group title={t('Вид')}>
           <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => themeCircle(() => { setTheme(next); applyTheme(next) }, document.querySelector('input[name="theme"]:checked')?.closest('.chip'))}
             options={[['system', t('Как в системе')], ['light', t('Светлая')], ['dark', t('Тёмная')]]} />
+          <Choice name="today-view" legend={t('Блюда на экране «Сегодня»')} value={todayView} onChange={(next) => { setTodayView(next); saveTodayView(next) }}
+            options={[['plates', t('Тарелки')], ['spotlight', t('Главное блюдо')]]} />
           <Choice name="lang" legend={t('Язык')} value={lang} options={LANGS.map((l) => [l, LANG_NAMES[l]] as const)}
             onChange={(next) => {
               if (!saveLang(next)) { setLangStuck(true); return }

@@ -1,6 +1,6 @@
 import { t } from './i18n'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
-import { ArrowLeft, ArrowLeftRight, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, Weight } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, TriangleAlert, Weight } from 'lucide-react'
 import type { Recipe } from '../data/types'
 import type { PortionedDish } from '../planner/portions'
 import type { Block } from '../planner/schedule'
@@ -66,7 +66,7 @@ export interface SwipeSwap { href: string; open: boolean; onOpen: (open: boolean
  * A dish of the day. With `about` the card also carries a short description, a calories and time line
  * and the macros, which app.css shows only on a wide screen, and it tilts after the mouse.
  */
-export function DishField({ slot, dish, href, note, big, cooked, swap, about }: { slot: Slot; dish: PortionedDish; href?: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap; about?: string }) {
+export function DishField({ slot, dish, href, note, big, cooked, swap, about, allergens }: { slot: Slot; dish: PortionedDish; href?: string; note?: string; big?: boolean; cooked?: boolean; swap?: SwipeSwap; about?: string; allergens?: { contains: string; may: string } }) {
   const swipe = useSwipe(swap?.open ?? false, swap?.onOpen ?? (() => {}))
   const rich = about !== undefined
   const pointer = rich ? {
@@ -81,6 +81,9 @@ export function DishField({ slot, dish, href, note, big, cooked, swap, about }: 
         <ul className="facts">
           <li>{SLOT[slot]}</li>
           <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} />
+          {rich && <WeightChip recipe={dish.recipe} />}
+          {allergens?.contains && <li className="warnchip"><TriangleAlert aria-hidden="true" />{allergens.contains}</li>}
+          {allergens?.may && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: allergens.may })}</li>}
           {cooked && <li className="cooked">{t('Приготовлено')}</li>}
         </ul>
         {rich && <p className="sum">{t('{n} ккал', { n: num(dish.kcal) })} · {t('{n} мин', { n: dish.recipe.minutes })}</p>}

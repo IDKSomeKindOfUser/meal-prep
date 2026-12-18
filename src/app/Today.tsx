@@ -3,9 +3,11 @@ import { Dices } from 'lucide-react'
 import type { Report } from '../planner'
 import { blocks } from '../planner/schedule'
 import { ALL_SLOTS, SHOWN_SLOTS, type Catalog } from '../planner/types'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, weekday, weekdayShort } from './dates'
-import { daysCount, num, money } from './labels'
+import { ALLERGEN, daysCount, num, money } from './labels'
+import { recipeAllergens } from '../data'
+import type { Recipe } from '../data/types'
 import { DishField, portionNote, Warnings, WeekTabs } from './parts'
 import { dishHash, swapHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
@@ -13,6 +15,7 @@ import { swap } from './transition'
 import { Num, Phrase } from './Num'
 import { MorphText } from './MorphText'
 import { dishAbout } from './about'
+import { currentTodayView } from './todayView'
 
 interface Props {
   plan: SavedPlan
@@ -33,6 +36,7 @@ let cascaded = false
 export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalog }: Props) {
   const [cascade] = useState(() => !cascaded)
   const [opened, setOpened] = useState<{ day: number; slot: string } | null>(null)
+  const [view] = useState(currentTodayView)
   useEffect(() => { cascaded = true }, [])
   const { settings, start } = plan
   const date = addDays(start, day)
@@ -42,6 +46,14 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalo
   const schedule = blocks(settings.cookTimes, settings.weeks)
   const blockIndex = schedule.findIndex((b) => day >= b.firstDay && day < b.firstDay + b.days)
   const block = schedule[blockIndex]!
+  const shown = SHOWN_SLOTS.map((slot) => [slot, ALL_SLOTS.indexOf(slot)] as const).filter(([, i]) => menu.dishes[i])
+  // «Главное блюдо»: обед идёт первым и крупно, остальные блюда рядом под ним.
+  const ordered = view === 'spotlight' ? [...shown.filter(([s]) => s === 'lunch'), ...shown.filter(([s]) => s !== 'lunch')] : shown
+  const allergenNames = (recipe: Recipe) => {
+    const { contains, may } = recipeAllergens(recipe, catalog.ingredient)
+    const names = (list: typeof may) => list.map((a) => ALLERGEN[a].toLowerCase()).join(', ')
+    return { contains: names(contains), may: names(may) }
+  }
   return (
     <>
       <header>
@@ -63,13 +75,16 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalo
           })}
         </div>
       </header>
-      <ul className={cascade ? 'meals cascade' : 'meals'} aria-label={t('Блюда дня')}>
-        {SHOWN_SLOTS.map((slot) => [slot, ALL_SLOTS.indexOf(slot)] as const).filter(([, i]) => menu.dishes[i]).map(([slot, i]) => (
+      <div className="today-view">
+      <ul className={cascade ? 'meals cascade' : 'meals'} data-view={view} style={{ '--n': Math.max(1, ordered.length - 1) } as CSSProperties} aria-label={t('Блюда дня')}>
+        {ordered.map(([slot, i]) => (
           <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))}
+            allergens={allergenNames(menu.dishes[i]!.recipe)}
             about={dishAbout(menu.dishes[i]!.recipe, (id) => t(catalog.ingredient(id).name))}
             swap={{ href: swapHash(blockIndex, slot), open: opened?.day === day && opened.slot === slot, onOpen: (open) => setOpened(open ? { day, slot } : null) }} />
         ))}
       </ul>
+      </div>
       <section className="rebuild">
         <button type="button" className="shuffle reroll" onClick={onShuffle} disabled={busy} aria-busy={busy}>
           <Dices aria-hidden="true" />

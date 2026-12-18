@@ -1149,18 +1149,18 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
   .meals { grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 3 * var(--gap)) / 4, (960px - 100%) * 999, (100% - var(--gap)) / 2), 1fr)); }
   .meals .dish > .art, .meals .dish:has(> div) > .art { aspect-ratio: 3 / 2; }
 }
-/* Карточка «Сегодня» на компьютере как в демо В7: тип и «ккал · мин» в ряд, название, состав, БЖУ. На телефоне вид прежний. */
+/* Карточка демо на приветствии как в демо В7: тип и «ккал · мин» в ряд, название, состав, БЖУ. На «Сегодня» свои виды, они ниже. */
 .dish.rich :is(.sum, .about, .bju) { display: none; }
 @media (min-width: 900px) {
-  .meals .dish.rich > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px var(--space-2); }
-  .dish.rich .facts { display: contents; }
-  .dish.rich .facts > li:first-child { grid-area: 1 / 1; justify-self: start; }
-  .dish.rich .facts .ico { display: none; }
-  .dish.rich .sum { display: block; grid-area: 1 / 2; text-align: end; color: var(--muted); font-size: var(--text-s); }
-  .dish.rich > div > :not(.facts, .sum), .dish.rich .cooked { grid-column: 1 / -1; justify-self: start; margin: 0; }
-  .dish.rich :is(.cooked, .from) { order: 1; }
-  .dish.rich .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: .9375rem; }
-  .dish.rich .bju { display: block; color: var(--muted); font-size: var(--text-s); }
+  .meals:not([data-view]) .dish.rich > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px var(--space-2); }
+  .meals:not([data-view]) .dish.rich .facts { display: contents; }
+  .meals:not([data-view]) .dish.rich .facts > li:first-child { grid-area: 1 / 1; justify-self: start; }
+  .meals:not([data-view]) .dish.rich .facts .ico { display: none; }
+  .meals:not([data-view]) .dish.rich .sum { display: block; grid-area: 1 / 2; text-align: end; color: var(--muted); font-size: var(--text-s); }
+  .meals:not([data-view]) .dish.rich > div > :not(.facts, .sum), .dish.rich .cooked { grid-column: 1 / -1; justify-self: start; margin: 0; }
+  .meals:not([data-view]) .dish.rich :is(.cooked, .from) { order: 1; }
+  .meals:not([data-view]) .dish.rich .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: .9375rem; }
+  .meals:not([data-view]) .dish.rich .bju { display: block; color: var(--muted); font-size: var(--text-s); }
 }
 
 /* Кнопки-клавиши: у кнопок тёмный нижний край, при нажатии кнопка садится на него. Край нарисован тенью, чтобы высота не менялась. */
@@ -1257,3 +1257,62 @@ nav [href^='#cook'][aria-current='page'] svg > :is(:nth-child(3), :nth-child(4))
 .demo-note { padding: 0 var(--space-5) var(--space-4); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .demo-card::details-content, .demo-chevron { transition: none; } }
 .details-js :is(.demo-card, .cook-products)::details-content { transition: none; }
+
+/* Экран «Сегодня»: вид блюд выбирают в настройках. Ширину меряем по колонке экрана, а не по окну: на ноутбуке её сжимают боковые панели. */
+.today-view { container-type: inline-size; }
+.meals[data-view] .protein { display: none; }
+
+/* «Тарелки»: название и время слева, круглое фото справа выходит за край карточки. */
+.meals[data-view='plates'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); row-gap: calc(var(--gap) + 18px); padding-block-start: 18px; }
+.meals[data-view='plates'] .dish {
+  grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: none; align-items: center;
+  min-block-size: 250px; padding: 26px 0 24px 26px; border-radius: 26px; overflow: visible;
+}
+.meals[data-view='plates'] .dish > div { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px 10px; padding: 0 var(--space-2) 0 0; align-self: center; }
+.meals[data-view='plates'] .dish h2 { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: 1.5rem; line-height: 1.15; }
+.meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 8px; }
+.meals[data-view='plates'] .facts li { min-block-size: 32px; padding-inline: 12px; font-size: .9rem; }
+.meals[data-view='plates'] .protein { display: inline-flex; }
+.meals .facts .warnchip { background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
+.meals .facts .warnchip.maybe { background: none; border: 1px dashed var(--danger); }
+.meals[data-view='plates'] :is(.cooked, .from) { grid-column: 1 / -1; justify-self: start; margin: 0; }
+.meals[data-view='plates'] .dish > .art {
+  order: 0; justify-self: end; inline-size: 256px; block-size: auto; aspect-ratio: 1; border-radius: 50%; margin: -40px -12px 0 0;
+  box-shadow: 0 0 0 8px var(--surface), 0 20px 36px rgb(42 31 26 / .3);
+}
+@container (width < 520px) {
+  .meals[data-view='plates'] .dish { grid-template-columns: minmax(0, 1fr) 124px; grid-template-rows: auto auto auto; gap: 12px 10px; min-block-size: 0; padding: 20px 18px 18px 20px; }
+  .meals[data-view='plates'] .dish > div { display: contents; }
+  .meals[data-view='plates'] .dish h2 { grid-column: 1; grid-row: 1; align-self: center; font-size: 1.25rem; }
+  .meals[data-view='plates'] .dish > .art { grid-column: 2; grid-row: 1; inline-size: 124px; margin: -34px -6px 0 0; }
+  .meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
+  .meals[data-view='plates'] .facts li { min-block-size: 30px; padding-inline: 10px; font-size: .85rem; }
+  .meals[data-view='plates'] :is(.cooked, .from) { grid-row: 3; }
+}
+
+/* «Главное блюдо»: обед крупно, фото слева, остальные блюда рядом под ним. */
+.meals[data-view='spotlight'] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.meals[data-view='spotlight'] > .big { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: none; min-block-size: 360px; }
+.meals[data-view='spotlight'] > .big > .art { block-size: 0; min-block-size: 100%; aspect-ratio: auto; }
+.meals[data-view='spotlight'] > .big > div { display: grid; gap: 14px; align-self: center; padding: 28px 32px; }
+.meals[data-view='spotlight'] > .big h2 { margin: 0; font-size: 2.1rem; line-height: 1.1; }
+.meals[data-view='spotlight'] > .big .facts { font-size: .95rem; }
+.meals[data-view='spotlight'] > .big .protein { display: inline-flex; }
+.meals[data-view='spotlight'] > .big .about { display: block; margin: 0; color: var(--muted); }
+.meals[data-view='spotlight'] .dish > .art { aspect-ratio: 16 / 10; }
+.meals[data-view='spotlight'] .dish:not(.big) h2 { font-size: 1.15rem; }
+@container (width < 760px) {
+  .meals[data-view='spotlight'] { --gap: var(--space-3); }
+  .meals[data-view='spotlight'] > .big h2 { font-size: 1.6rem; }
+  .meals[data-view='spotlight'] > .big > div { padding: 22px; }
+  .meals[data-view='spotlight'] .dish:not(.big) h2 { font-size: 1rem; }
+  .meals[data-view='spotlight'] .dish:not(.big) > div { padding: var(--space-3); }
+}
+@container (width < 520px) {
+  .meals[data-view='spotlight'] { grid-template-columns: minmax(0, 1fr); }
+  .meals[data-view='spotlight'] > .big { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
+  .meals[data-view='spotlight'] > .big > .art { block-size: auto; min-block-size: 0; aspect-ratio: 16 / 10; }
+  .meals[data-view='spotlight'] > .big > div { padding: 20px; }
+  .meals[data-view='spotlight'] .dish:not(.big) { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: none; }
+  .meals[data-view='spotlight'] .dish:not(.big) > .art { block-size: 100%; aspect-ratio: auto; }
+}
