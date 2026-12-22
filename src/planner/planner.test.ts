@@ -233,6 +233,9 @@ describe('replacing a dish', () => {
   })
 })
 
+// The full set takes about 20 seconds, so it runs in CI. Locally the first quarter of the same settings is checked.
+const RANDOM_SETTINGS = import.meta.env.CI ? 400 : 100
+
 test('hundreds of random settings never break a hard limit', () => {
   let state = 42
   const rnd = () => (state = (state * 16807) % 2147483647) / 2147483647
@@ -240,7 +243,7 @@ test('hundreds of random settings never break a hard limit', () => {
   const some = <T,>(a: readonly T[], p: number) => a.filter(() => rnd() < p)
   const products = [...ingredients.keys()]
   let built = 0
-  for (let n = 0; n < 400; n++) {
+  for (let n = 0; n < RANDOM_SETTINGS; n++) {
     const s: Settings = {
       kcal: 1300 + Math.floor(rnd() * 2000), protein: 60 + Math.floor(rnd() * 120),
       weeks: n % 10 === 0 ? 4 : 1, cookTimes: pick([1, 2, 3, 7] as const),
@@ -278,7 +281,7 @@ test('hundreds of random settings never break a hard limit', () => {
     })
     expect(result.report.shortage).toBeCloseTo(Math.max(0, result.report.shopping.total - (s.budget ?? Infinity)))
   }
-  expect(built).toBeGreaterThan(200)
+  expect(built).toBeGreaterThan(RANDOM_SETTINGS / 2)
 }, 300_000)
 
 test('is fast enough', () => {
