@@ -67,8 +67,8 @@ export function PricesScreen({ overrides, onChange }: Props) {
   const shown = q ? products.filter((p) => t(p.name).toLowerCase().includes(q)) : products
   return (
     <>
+      <div className="top"><BackLink href="#shopping">{t('Назад к покупкам')}</BackLink></div>
       <header>
-        <div className="top"><BackLink href="#shopping">{t('Назад к покупкам')}</BackLink></div>
         <h1 tabIndex={-1}>{t('Цены и пачки')}</h1>
         <p className="sub">{t('Исправьте цену или вес пачки, меню и чек пересчитаются. Новое меню подберётся уже по вашим ценам.')}</p>
         {count > 0 && (

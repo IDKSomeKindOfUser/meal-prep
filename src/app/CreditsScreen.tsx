@@ -17,8 +17,8 @@ const person = (author: string) => author.replace(/^Original description was:\s*
 export function CreditsScreen() {
   return (
     <>
+      <div className="top"><BackLink href="#settings">{t('Назад к настройкам')}</BackLink></div>
       <header>
-        <div className="top"><BackLink href="#settings">{t('Назад к настройкам')}</BackLink></div>
         <h1 tabIndex={-1}>{t('Авторы фото')}</h1>
         <p className="note">{t('Фотографии блюд взяты с кулинарных сайтов и Wikimedia Commons и обрезаны до квадрата.')}</p>
       </header>

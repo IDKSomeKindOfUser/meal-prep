@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prepka · Капсулы</title>
+<style>
+@font-face{
+  font-family:Sofia;font-weight:100 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212;
+}
+@font-face{
+  font-family:Sofia;font-weight:100 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range:U+0400-052F,U+2116;
+}
+@font-face{
+  font-family:Playfair;font-weight:400 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212;
+}
+@font-face{
+  font-family:Playfair;font-weight:400 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/playfair-display/files/playfair-display-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range:U+0400-052F,U+2116;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  color-scheme:light;
+  --ground:#f7f2ec;--surface:#fff;--ink:#2a1f1a;--muted:#66574e;--line:#e3d8cd;
+  --control:#8a7468;--accent:#b23c17;--on:#fff;--danger:#a8201a;--done:#0f5b3a;
+  --breakfast:#f2c94c;--lunch:#ec8a2e;--soft:#efece8;--track:#e9e4de;--thumb:#fff;
+  --tint:#fbe5da;--glass:rgb(255 253 250/.92);--haze:rgb(242 201 76/.14);
+  --shade:0 6px 26px rgb(65 34 14/.065);--radius:14px;--gutter:clamp(16px,5vw,24px);
+  --safe:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.2,.8,.2,1);
+  font:16px/1.35 Sofia,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  scroll-padding:24px 0 calc(110px + var(--safe));
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --ground:#15110f;--surface:#221c19;--ink:#f3ebe4;--muted:#b0a59c;--line:#362e2a;
+  --control:#8f8178;--accent:#ff8a65;--on:#3a1206;--danger:#ffb0a6;--done:#6fcf97;
+  --breakfast:#f2d36b;--lunch:#f4a259;--soft:#372f2b;--track:#302925;--thumb:#443831;
+  --tint:#47271d;--glass:rgb(34 28 25/.94);--haze:rgb(236 138 46/.09);--shade:0 8px 26px #0003;
+}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 10% 0%,var(--haze),transparent 55%),var(--ground);background-attachment:fixed}
+h1,h2,p{margin:0}
+h1,h2{font:700 30px/1.15 Playfair,Georgia,serif;letter-spacing:-.02em;text-wrap:pretty}
+h2{font-size:20px;letter-spacing:-.01em;line-height:1.2}
+img{display:block;width:100%;height:auto;object-fit:cover}
+.i{height:20px;width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input{font:inherit;color:inherit;margin:0}
+button,.goods label{
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:scale 100ms var(--ease),background-color .15s,color .15s;
+}
+button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;
+  padding:0;background:none;border:0;border-radius:var(--radius);font-weight:650;line-height:1.14;
+}
+button:active:not(:disabled),.goods label:active,.meal:has(button:active){scale:.97}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1:focus{outline:none}
+button:disabled{cursor:default;color:var(--muted);font-weight:450}
+.primary,.secondary{padding:10px 16px}
+.primary{min-height:50px;background:var(--accent);color:var(--on);font-weight:700}
+.secondary{background:var(--soft)}
+.wide{display:flex;width:100%;margin-top:20px}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1}
+main{width:min(100%,600px);margin:auto;padding:0 var(--gutter) calc(114px + var(--safe))}
+header,.brand,nav button span,.meta,.meta span,.warning,.notice,.notice>span,.facts span,.summary p{display:flex;align-items:center}
+header{height:72px;gap:8px;margin-bottom:8px}
+.brand{font-size:21px;font-weight:780;letter-spacing:-.03em;gap:6px;line-height:1}
+.brand svg{display:block;color:var(--accent);width:28px}
+.brand span svg{width:100%;height:7px;margin-top:2px}
+.brand span{padding-top:7px}
+.switcher{position:relative;margin-left:auto;z-index:4}
+#switch,#theme{font-size:15px;background:var(--surface);border-radius:var(--radius)}
+#switch{padding:0 12px}
+#switch .down,.right,.back{width:16px;height:16px;stroke-width:2.4}
+#switch .layers{color:var(--accent);width:18px}
+#theme{border-radius:50%}
+[data-theme=light] #theme .sun,[data-theme=dark] #theme .moon{display:none}
+.group,.notice,.summary{background:var(--surface);border-radius:16px}
+#screens{position:absolute;top:calc(100% + 6px);right:0;width:212px;padding:6px;box-shadow:0 8px 36px #160d0633}
+#screens button{justify-content:flex-start;padding:0 10px;width:100%;gap:10px}
+#screens button[aria-current]{background:var(--soft);color:var(--accent)}
+.check{margin-left:auto;stroke-width:2.6;color:var(--accent)}
+#screens button:not([aria-current]) .check,.rows button[aria-pressed=false] .check{visibility:hidden}
+.lead{color:var(--muted);margin:6px 0 18px}
+nav,dialog{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%)}
+nav{position:fixed;z-index:3;inset:auto 0 0;display:flex;padding:7px 0 calc(7px + var(--safe));box-shadow:0 -4px 22px #291b110a}
+nav .brand{display:none}
+nav button{flex:1;flex-direction:column;gap:3px;min-height:52px;font-size:clamp(11px,3.35vw,14px);font-weight:560}
+nav button:focus-visible{outline-offset:-3px}
+nav button span{position:relative;justify-content:center;width:44px;height:28px;border-radius:20px}
+nav .i{height:23px;width:23px}
+nav [aria-current]{color:var(--accent);font-weight:750}
+nav [aria-current] span{background:var(--tint)}
+#badge{position:absolute;top:-3px;left:30px;font-size:11px;line-height:16px;border-radius:12px;padding:0 5px;background:var(--accent);color:var(--on)}
+.segment,#week{display:grid;grid-template-columns:repeat(var(--count,2),minmax(0,1fr))}
+.segment{position:relative;isolation:isolate;border-radius:var(--radius);background:var(--track);padding:3px}
+.segment:before{
+  content:"";position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/var(--count,2));
+  border-radius:calc(var(--radius) - 3px);background:var(--thumb);box-shadow:0 1px 5px #23160612;
+  transform:translateX(calc(100% * var(--at,0)));transition:transform .28s var(--ease);z-index:-1;
+}
+.segment button{font-size:15px;font-weight:500;min-width:0;padding:5px 2px}
+.segment [aria-pressed=true]{font-weight:730}
+#week{margin-bottom:14px}
+#week button{flex-direction:column;font-size:14px;gap:2px;padding:6px 0;min-width:44px}
+#week b{font-size:18px}
+#week [aria-pressed=true]{color:var(--accent)}
+.notice{padding:5px 6px 5px 14px;justify-content:space-between;margin:0 0 16px;gap:5px}
+.notice>span{gap:9px;font-weight:550}
+.notice .ok{color:var(--done)}
+.notice button{font-size:15px;padding-inline:14px}
+.meals,.options{display:grid;gap:16px}
+.meal,.option{position:relative;min-width:0;border-radius:16px;background:var(--surface);box-shadow:var(--shade)}
+.meal h2 button{display:block;text-align:left;font:inherit;letter-spacing:inherit;line-height:inherit;text-wrap:pretty}
+.meal{transition:scale 100ms var(--ease)}
+.meal h2 button:active:not(:disabled){scale:none}
+.meal h2 button:focus-visible:after{outline:3px solid var(--accent);outline-offset:3px}
+.meal h2 button:focus-visible{outline:none}
+.meal h2 button:after{content:"";position:absolute;inset:0;border-radius:16px}
+.meal .right{color:var(--accent);margin-left:4px;stroke-width:2.7}
+.tag{display:inline-flex;font-size:14px;line-height:1;font-weight:700;border-radius:var(--radius);padding:6px 10px;color:#3a2c00;background:var(--breakfast)}
+#meal1 .tag{background:var(--lunch);color:#2b1500}
+.meta,.warning,.facts{font-size:14px;font-weight:520;color:var(--muted)}
+.meta,.facts{flex-wrap:wrap;gap:5px 13px}
+.meta span,.facts span,.warning{gap:5px}
+.meta span,.facts span{white-space:nowrap}
+.meta span+span:before,.facts span:nth-child(even):before{content:"";width:3px;height:3px;border-radius:50%;background:var(--control);margin-right:7px}
+.meta .i,.facts .i,.warning .i{width:16px;height:16px}
+.warning{margin-top:7px;color:var(--danger)}
+#back{margin:0 0 16px;font-size:15px}
+.options{gap:12px}
+.option{
+  padding:14px;display:grid;gap:9px 12px;
+  grid-template-columns:76px minmax(0,1fr) auto;align-items:center;
+}
+.option img{grid-row:1;aspect-ratio:1;border-radius:12px}
+.option h2{grid-column:2/-1;font:700 18px/1.15 Sofia,system-ui,sans-serif}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.facts div{display:flex;flex-wrap:wrap;row-gap:2px}
+.facts span:nth-child(even):before{margin-left:8px}
+.facts b{color:var(--ink)}
+.facts strong{color:var(--accent)}
+.option button{grid-column:3;justify-self:end;font-size:15px}
+#tabs{margin:15px 0 24px}
+.field,.numbers,#manual{margin-top:19px}
+.caption,#profile label{display:block;font-size:15px;font-weight:630}
+.caption{margin-bottom:7px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input:not([type=checkbox]){
+  display:block;border:1px solid var(--control);border-radius:10px;width:100%;min-width:0;min-height:46px;
+  background:var(--surface);margin-top:7px;padding:8px 12px;font-size:17px;font-weight:450;
+}
+input::placeholder{color:var(--muted)}
+input[aria-invalid=true]{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.summary{padding:18px;margin:22px 0 28px}
+.summary p{justify-content:space-between;font-size:17px}
+.summary strong{font:700 26px/1.2 Playfair,Georgia,serif}
+#bought,#feedback{font-size:15px;margin-top:8px;color:var(--muted)}
+#shopping .actions{flex-wrap:wrap;gap:8px}
+#shopping button{flex:auto;font-size:15px;padding-inline:10px}
+.goods{padding:0 16px;margin-top:12px}
+.goods label{display:grid;align-items:center;grid-template-columns:24px 1fr auto 56px;gap:10px;min-height:64px;padding:10px 0}
+.goods label+label,.rows button+button{border-top:1px solid var(--line)}
+.goods label span:last-of-type{font-size:15px;color:var(--muted)}
+.goods b{text-align:right;font-weight:650}
+.goods input{appearance:none;display:grid;place-content:center;width:24px;height:24px;border:1.5px solid var(--control);border-radius:8px;cursor:pointer}
+.goods input:checked{background:var(--done);border-color:var(--done)}
+.goods input:checked:after{content:"";width:11px;height:6px;transform:translateY(-1px) rotate(-45deg);border:solid var(--surface);border-width:0 0 2.5px 2.5px}
+.goods input:checked+span{text-decoration:line-through;color:var(--muted)}
+.goods.copyable label{user-select:text;-webkit-user-select:text}
+body:has(dialog[open]){overflow:hidden}
+dialog{
+  border:none;color:var(--ink);padding:0;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,500px);
+  max-width:none;max-height:92dvh;border-radius:25px 25px 0 0;overscroll-behavior:contain;
+}
+dialog::backdrop{background:rgb(20 12 7/.42)}
+.sheet{text-align:center;padding:0 20px calc(18px + var(--safe))}
+.handle,#sheet-title{touch-action:none;user-select:none}
+.handle{padding:11px 0 18px;cursor:grab}
+.handle:before{content:"";display:block;width:40px;height:5px;background:var(--control);border-radius:20px;margin:auto}
+#sheet-title{font-size:23px;max-width:290px;margin:auto;cursor:grab;text-wrap:balance}
+#cancel{margin-top:9px;min-height:48px}
+#preview img{margin:12px auto;width:100%;height:min(22vh,190px);border-radius:14px}
+#preview p{margin:12px 0;color:var(--muted)}
+#preview button{width:100%;text-align:left;justify-content:flex-start;gap:14px;margin-top:12px}
+#preview button img{width:66px;height:66px;margin:0}
+
+:root{--radius:999px}
+.secondary,.segment button[aria-pressed=true]:not(#week button){color:var(--accent)}
+.secondary{background:var(--tint)}
+.segment{background:var(--surface)}
+.segment:before{background:var(--tint);box-shadow:none}
+#week button{gap:4px;padding-block:0;min-height:64px}
+#week b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+#week [aria-pressed=true] b{color:var(--on);background:var(--accent)}
+.notice,.summary,.goods,.option,.meal{border-radius:26px}
+.notice{padding-left:16px}
+.meal{display:grid;grid-template-columns:1fr 40%;align-items:center;gap:14px 6px;padding:16px 12px 16px 18px}
+.intro{grid-area:1/1}
+.meal img{grid-area:1/2;border-radius:50%;aspect-ratio:1}
+.meal h2{margin-top:10px}
+.details{grid-column:1/-1}
+.option img,.goods input,#preview button img{border-radius:50%}
+input:not([type=checkbox]){border-radius:24px;padding-inline:16px}
+@media(max-width:939px){
+  nav{margin:auto;bottom:calc(10px + var(--safe));width:min(540px,calc(100% - 24px));padding:7px 10px;border-radius:40px;box-shadow:0 6px 26px #24100624}
+  nav button{font-size:clamp(11px,3.15vw,14px)}
+  nav button[aria-current]{background:var(--tint)}
+  nav button[aria-current] span{background:none}
+}
+@media(max-width:359px){
+  nav{width:calc(100% - 12px);padding-inline:6px}
+  .meal{padding:14px}
+  .meal h2{font-size:18px}
+}
+@media(min-width:940px){.meal{grid-template-columns:1fr 43%;padding:22px}}
+@media(hover:hover) and (pointer:fine){
+  button:hover:not(:disabled),.goods label:hover{filter:brightness(.94)}
+  .meal:hover h2 button,.rows button:hover,nav button:hover,#screens button:hover{color:var(--accent)}
+  [data-theme=dark] button:hover:not(:disabled){filter:brightness(1.09)}
+}
+@media(max-width:389px){
+  #week{margin-inline:min(0px,calc((100% - 314px)/2))}
+  .segment:not(#week) button{font-size:14px}
+  .facts{font-size:13px}
+  .meta{gap:4px 8px}
+  .meta span+span:before{margin-right:3px}
+  .numbers{gap:6px}
+  .goods{padding-inline:12px}
+  .goods label{gap:7px;font-size:15px;grid-template-columns:24px 1fr auto 50px}
+}
+@media(max-width:359px){
+  :root{--gutter:14px}
+  h1{font-size:28px}
+  .brand{font-size:19px}
+  #switch{padding-inline:8px}
+  #screens{right:-28px}
+  .option{grid-template-columns:64px 1fr auto;column-gap:8px}
+  .option button{grid-row:1;align-self:start;padding:8px;font-size:13px}
+  .option h2{grid-column:2/3}
+  .option h2{font-size:16px}
+  .summary{padding:14px}
+  .summary strong{font-size:22px}
+  .meta{font-size:13px}
+  .numbers label{font-size:14px}
+}
+@media(min-width:360px) and (max-width:519px){
+  .option{grid-template-columns:74px 1fr auto;column-gap:8px;row-gap:12px}
+  .facts{grid-column:1/3;font-size:13px}
+  .option button{font-size:14px;padding-inline:10px}
+  .facts span{gap:3px}
+  .facts span:nth-child(even):before{margin-inline:3px}
+  .facts .i{display:none}
+}
+@media(min-width:520px){
+  .option{grid-template-columns:92px minmax(0,1fr) auto;column-gap:16px}
+  .option img,.option button{grid-row:1/3}
+  .option h2,.facts{grid-column:2}
+  .facts{font-size:14px}
+  .option h2{align-self:end}
+  .facts{align-self:start}
+  .meal h2{font-size:22px}
+  .summary{padding:24px}
+}
+@media(min-width:940px){
+  :root{--rail:232px;scroll-padding-bottom:34px}
+  body{padding-left:var(--rail)}
+  nav{inset:0 auto 0 0;width:var(--rail);flex-direction:column;padding:38px 18px;gap:6px;box-shadow:none}
+  nav .brand{display:flex;margin:0 0 34px 14px;font-size:24px}
+  header .brand{display:none}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;padding:0 14px;gap:14px;font-size:17px}
+  nav button span{width:28px}
+  nav [aria-current]{background:var(--tint)}
+  #badge{left:137px;top:4px;font-size:13px;line-height:20px}
+  main{width:min(100%,1000px);padding:24px 40px 60px}
+  header{height:52px;margin:0;position:relative;z-index:2;pointer-events:none}
+  header>*{pointer-events:auto}
+  section{margin-top:-44px}
+  h1{font-size:36px;margin-right:200px}
+  #week{margin-top:24px}
+  #settings,#shopping,#swap{max-width:696px;margin-inline:auto}
+  #settings h1,#shopping h1{margin-bottom:10px}
+  #tabs{margin-top:28px}
+  .option h2{font-size:19px}
+  .option{grid-template-columns:110px 1fr auto;column-gap:22px}
+  .option img{width:110px}
+  .facts{font-size:16px}
+  .wide:not(dialog button){max-width:420px;margin:26px auto 0}
+  .notice{margin:18px 0}
+  .meals:not(.group){grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .meal h2{font-size:clamp(19px,1.8vw,23px)}
+  .goods label{min-height:68px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  button:active:not(:disabled),.goods label:active,.meal:has(button:active){scale:1;filter:brightness(.89)}
+}
+@media(prefers-reduced-transparency:reduce){
+  nav,dialog{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  dialog::backdrop{background:var(--ground)}
+  body{background:var(--ground)}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Основное меню">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 30 32"><path d="M6 4v23M6 13a9 9 0 1 1 18 0 9 9 0 1 1-18 0" stroke="currentColor" fill="none" stroke-width="5.6" stroke-linecap="round"/><circle cx="15" cy="13" r="2.9" fill="#f2c94c"/></svg><span>Prepka<svg aria-hidden="true" viewBox="0 0 60 7"><path d="M1 4C11 -3 19 10 30 4S47 9 59 3" fill="none" stroke="currentColor" stroke-width="2.3"/></svg></span></div>
+  <button data-go="today"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i sun"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span>Сегодня</button>
+  <button data-preview="cook"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i pot"><path d="M4 10h16v8q0 3-3 3H7q-3 0-3-3ZM2 12h2m16 0h2M3 7l17-4M10 5V3l3-.7v2"/></svg></span>Готовка</button>
+  <button data-go="shopping"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i cart"><path d="M2 3h3l3 13h11l3-9H6M10 20a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0M19 20a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0"/></svg><b id="badge">31</b></span>Покупки</button>
+  <button data-preview="recipes"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i book"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-5-2-10 1v14"/></svg></span>Рецепты</button>
+  <button data-go="settings"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i settings"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h4m4 0h10M9 3a2 2 0 1 0 .01 0M16 10a2 2 0 1 0 .01 0M9 17a2 2 0 1 0 .01 0"/></svg></span>Настройки</button>
+</nav>
+<main>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 30 32"><path d="M6 4v23M6 13a9 9 0 1 1 18 0 9 9 0 1 1-18 0" stroke="currentColor" fill="none" stroke-width="5.6" stroke-linecap="round"/><circle cx="15" cy="13" r="2.9" fill="#f2c94c"/></svg><span>Prepka<svg aria-hidden="true" viewBox="0 0 60 7"><path d="M1 4C11 -3 19 10 30 4S47 9 59 3" fill="none" stroke="currentColor" stroke-width="2.3"/></svg></span></div>
+  <div class="switcher">
+    <button id="switch" aria-controls="screens" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="i layers"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Экраны<svg aria-hidden="true" viewBox="0 0 24 24" class="i down"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="screens" class="group" hidden>
+      <button data-go="today"><svg aria-hidden="true" viewBox="0 0 24 24" class="i sun"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Сегодня<svg aria-hidden="true" viewBox="0 0 24 24" class="i check"><path d="m4 12 5 5L20 6"/></svg></button>
+      <button data-go="swap"><svg aria-hidden="true" viewBox="0 0 24 24" class="i swap"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Чем заменить<svg aria-hidden="true" viewBox="0 0 24 24" class="i check"><path d="m4 12 5 5L20 6"/></svg></button>
+      <button data-go="settings"><svg aria-hidden="true" viewBox="0 0 24 24" class="i settings"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h4m4 0h10M9 3a2 2 0 1 0 .01 0M16 10a2 2 0 1 0 .01 0M9 17a2 2 0 1 0 .01 0"/></svg>Настройки<svg aria-hidden="true" viewBox="0 0 24 24" class="i check"><path d="m4 12 5 5L20 6"/></svg></button>
+      <button data-go="shopping"><svg aria-hidden="true" viewBox="0 0 24 24" class="i cart"><path d="M2 3h3l3 13h11l3-9H6M10 20a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0M19 20a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0"/></svg>Покупки<svg aria-hidden="true" viewBox="0 0 24 24" class="i check"><path d="m4 12 5 5L20 6"/></svg></button>
+    </div>
+  </div>
+  <button id="theme" aria-label="Тёмная тема"><svg aria-hidden="true" viewBox="0 0 24 24" class="i moon"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5a9 9 0 1 0 10.7 10.7Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" class="i sun"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+</header>
+
+<section id="today" aria-labelledby="day-title">
+  <h1 id="day-title" tabindex="-1">Сегодня, среда</h1>
+  <p class="lead" id="totals">2 134 ккал, белка 143 г</p>
+  <div id="week" class="" role="group" aria-label="Дни недели" style="--count:7">
+    <button aria-pressed="true" aria-label="среда, 23 декабря"><span>ср</span><b>23</b></button>
+    <button aria-pressed="false" aria-label="четверг, 24 декабря"><span>чт</span><b>24</b></button>
+    <button aria-pressed="false" aria-label="пятница, 25 декабря"><span>пт</span><b>25</b></button>
+    <button aria-pressed="false" aria-label="суббота, 26 декабря"><span>сб</span><b>26</b></button>
+    <button aria-pressed="false" aria-label="воскресенье, 27 декабря"><span>вс</span><b>27</b></button>
+    <button aria-pressed="false" aria-label="понедельник, 28 декабря"><span>пн</span><b>28</b></button>
+    <button aria-pressed="false" aria-label="вторник, 29 декабря"><span>вт</span><b>29</b></button>
+  </div>
+  <div class="notice" id="notice"><span role="status"><svg aria-hidden="true" viewBox="0 0 24 24" class="i ok"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3.5 3.5L17 9"/></svg><span id="message">Меню собрано.</span></span><button id="hide" class="secondary">Скрыть</button></div>
+  <div class="meals">
+    <article class="meal" id="meal0">
+      <img alt="" src="../public/photos/b-d-buckchick.webp" width="500" height="500">
+      <div class="intro">
+        <span class="tag">Завтрак</span>
+        <h2><button data-meal="0">Утренняя гречка с курицей и грибами<svg aria-hidden="true" viewBox="0 0 24 24" class="i right"><path d="m9 5 7 7-7 7"/></svg></button></h2>
+      </div>
+      <div class="details">
+        <div class="meta"><span>584 ккал</span><span>42 г белка</span><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i time"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>30 мин</span></div>
+        <span class="warning"><svg aria-hidden="true" viewBox="0 0 24 24" class="i alert"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.7H3.9A1.8 1.8 0 0 1 2.3 18ZM12 9v5m0 3v.1"/></svg>возможно, глютен</span>
+      </div>
+    </article>
+    <article class="meal" id="meal1">
+      <img alt="" src="../public/photos/m-vg-soycabbage.webp" width="500" height="500">
+      <div class="intro">
+        <span class="tag">Обед</span>
+        <h2><button data-meal="1">Ленивые голубцы с соевым фаршем<svg aria-hidden="true" viewBox="0 0 24 24" class="i right"><path d="m9 5 7 7-7 7"/></svg></button></h2>
+      </div>
+      <div class="details">
+        <div class="meta"><span>595 ккал</span><span>41 г белка</span><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i time"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>50 мин</span></div>
+        <span class="warning"><svg aria-hidden="true" viewBox="0 0 24 24" class="i alert"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.7H3.9A1.8 1.8 0 0 1 2.3 18ZM12 9v5m0 3v.1"/></svg>соя</span>
+      </div>
+    </article>
+  </div>
+  <button class="primary wide" id="rebuild"><svg aria-hidden="true" viewBox="0 0 24 24" class="i refresh"><path d="M20 5v5h-5M4 19v-5h5m-5 0a8.3 8.3 0 0 0 16 1m0-5A8.3 8.3 0 0 0 4 9"/></svg>Собрать меню заново</button>
+</section>
+
+<section id="swap" aria-labelledby="swap-title" hidden>
+  <button id="back" class="secondary"><svg aria-hidden="true" viewBox="0 0 24 24" class="i back"><path d="m15 5-7 7 7 7"/></svg>Назад к рецепту</button>
+  <h1 id="swap-title" tabindex="-1">Чем заменить</h1>
+  <p class="lead">Сейчас в меню «<span id="current">Утренняя гречка с курицей и грибами</span>»</p>
+  <div class="options">
+    <article class="option">
+      <img alt="" src="../public/photos/b-v-chickpatty.webp" width="500" height="500">
+      <h2 id="option0">Нутовые оладьи из духовки с горошком и шпинатом</h2>
+      <div class="facts">
+        <div><span>2 130 ккал <b>−4</b></span><span>белок 134 г <b>−9</b></span></div>
+        <div><span>чек за неделю <strong>+1 442 ₽</strong></span><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i time"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>45 мин</span></div>
+      </div>
+      <button class="secondary" data-choose="0" aria-describedby="option0">Выбрать</button>
+    </article>
+    <article class="option">
+      <img alt="" src="../public/photos/b-v-beantomato.webp" width="500" height="500">
+      <h2 id="option1">Фасоль в томате с картофелем и грибами</h2>
+      <div class="facts">
+        <div><span>2 130 ккал <b>−4</b></span><span>белок 134 г <b>−9</b></span></div>
+        <div><span>чек за неделю <strong>+1 007 ₽</strong></span><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i time"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>35 мин</span></div>
+      </div>
+      <button class="secondary" data-choose="1" aria-describedby="option1">Выбрать</button>
+    </article>
+    <article class="option">
+      <img alt="" src="../public/photos/b-syrniki.webp" width="500" height="500">
+      <h2 id="option2">Сырники + ягоды</h2>
+      <div class="facts">
+        <div><span>2 130 ккал <b>−4</b></span><span>белок 154 г <b>+11</b></span></div>
+        <div><span>чек за неделю <strong>+334 ₽</strong></span><span><svg aria-hidden="true" viewBox="0 0 24 24" class="i time"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>30 мин</span></div>
+      </div>
+      <button class="secondary" data-choose="2" aria-describedby="option2">Выбрать</button>
+    </article>
+  </div>
+</section>
+
+<section id="settings" aria-labelledby="settings-title" hidden>
+  <h1 id="settings-title" tabindex="-1">Настройки</h1>
+  <div class="segment" id="tabs" role="group" aria-label="Раздел настроек">
+    <button aria-pressed="true" aria-controls="profile">Анкета</button>
+    <button aria-pressed="false" aria-controls="preferences">Рецепты и сайт</button>
+  </div>
+  <div id="profile">
+    <div class="field"><div class="caption">Откуда взять калории</div>
+  <div class="segment" role="group" aria-label="Откуда взять калории" id="source" style="--count:2;--at:0">
+    <button aria-pressed="true">Посчитать по анкете</button>
+    <button aria-pressed="false">Ввести самому</button>
+  </div></div>
+    <div id="auto">
+      <div class="field"><div class="caption">Пол</div>
+  <div class="segment" role="group" aria-label="Пол" id="sex" style="--count:2;--at:0">
+    <button aria-pressed="true">Женский</button>
+    <button aria-pressed="false">Мужской</button>
+  </div></div>
+      <div class="numbers">
+        <label>Возраст, лет<input inputmode="numeric" value="30" required pattern="[0-9]+"></label>
+        <label>Рост, см<input inputmode="numeric" value="178" required pattern="[0-9]+"></label>
+        <label>Вес, кг<input inputmode="numeric" value="75" required pattern="[0-9]+"></label>
+      </div>
+      <div class="field"><div class="caption">Цель</div>
+  <div class="segment" role="group" aria-label="Цель" id="goal" style="--count:3;--at:0">
+    <button aria-pressed="true">Похудеть</button>
+    <button aria-pressed="false">Держать вес</button>
+    <button aria-pressed="false">Набрать</button>
+  </div></div>
+      <div id="target" class="field">
+        <label>Целевой вес, кг<input id="weight" placeholder="Например, 70" required inputmode="decimal" aria-invalid="true" aria-describedby="error"></label>
+        <p id="error" class="warning"><svg aria-hidden="true" viewBox="0 0 24 24" class="i alert"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.7H3.9A1.8 1.8 0 0 1 2.3 18ZM12 9v5m0 3v.1"/></svg>Укажите желаемый вес.</p>
+      </div>
+    </div>
+    <label id="manual" hidden>Калории в день<input value="2130" inputmode="numeric" required pattern="[0-9]+"></label>
+    <div class="actions">
+      <button class="secondary" disabled id="save">Сохранить</button>
+      <button class="primary" id="next">Дальше<svg aria-hidden="true" viewBox="0 0 24 24" class="i right"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div id="preferences" hidden>
+    <div class="field"><div class="caption">Тема сайта</div>
+  <div class="segment" role="group" aria-label="Тема сайта" id="appearance" style="--count:2;--at:0">
+    <button aria-pressed="true">Светлая</button>
+    <button aria-pressed="false">Тёмная</button>
+  </div></div>
+    <div class="field"><div class="caption">Время приготовления</div>
+  <div class="segment" role="group" aria-label="Время приготовления" id="timer" style="--count:3;--at:0">
+    <button aria-pressed="true">Любое</button>
+    <button aria-pressed="false">До 30 мин</button>
+    <button aria-pressed="false">До 60 мин</button>
+  </div></div>
+    <button class="primary wide" id="done">Готово</button>
+  </div>
+</section>
+
+<section id="shopping" aria-labelledby="shopping-title" hidden>
+  <h1 id="shopping-title" tabindex="-1">Покупки</h1>
+  <p class="lead">23 декабря — 29 декабря</p>
+  <div class="summary">
+    <p>Итого за неделю <strong>7 927 ₽</strong></p>
+    <div id="bought" aria-live="polite">Куплено 0 из 31</div>
+    <div class="actions">
+      <button id="copy" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" class="i copy"><path d="M10 8h9q2 0 2 2v10q0 2-2 2h-9q-2 0-2-2V10q0-2 2-2ZM5 16q-2 0-2-2V4q0-2 2-2h9q2 0 2 2v1"/></svg>Скопировать список</button>
+      <button id="edit" class="secondary" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" class="i edit"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5"/></svg>Править цены</button>
+    </div>
+  </div>
+  <h2>Мясо</h2>
+  <div class="goods group">
+    <label><input type="checkbox"><span>Говядина на фарш</span><span>530 г</span><b>530 ₽</b></label>
+    <label><input type="checkbox"><span>Куриное филе</span><span>2 кг</span><b>934 ₽</b></label>
+    <label><input type="checkbox"><span>Филе индейки</span><span>220 г</span><b>264 ₽</b></label>
+  </div>
+  <p id="feedback" role="status"></p>
+</section>
+</main>
+<dialog aria-labelledby="sheet-title">
+  <div class="sheet">
+    <div class="handle"></div>
+    <h2 id="sheet-title">Вернуть все цены к исходным?</h2>
+    <div id="preview"></div>
+    <button class="primary wide" id="confirm">Вернуть</button>
+    <button class="secondary wide" id="cancel" autofocus>Отмена</button>
+  </div>
+</dialog>
+<script>
+const $ = selector => document.querySelector(selector)
+const all = selector => [...document.querySelectorAll(selector)]
+const root = document.documentElement
+const screenNames = ['today','swap','settings','shopping']
+const days = ["среда","четверг","пятница","суббота","воскресенье","понедельник","вторник"]
+const theme = matchMedia('(prefers-color-scheme: dark)')
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+
+function select(group, index) {
+  group.style.setProperty('--at', index)
+  group.querySelectorAll('button').forEach((button, n) => button.setAttribute('aria-pressed', n === index))
+}
+function paint(dark) {
+  root.dataset.theme = dark ? 'dark' : 'light'
+  $('#theme').setAttribute('aria-pressed', dark)
+  select($('#appearance'), Number(dark))
+}
+paint(theme.matches)
+theme.onchange = event => paint(event.matches)
+$('#theme').onclick = () => paint(root.dataset.theme !== 'dark')
+
+const switcher = $('#switch')
+function showScreens(open) {
+  $('#screens').hidden = !open
+  switcher.setAttribute('aria-expanded', open)
+}
+switcher.onclick = () => showScreens($('#screens').hidden)
+document.addEventListener('click', event => {
+  if (!event.target.closest('.switcher')) showScreens(false)
+})
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('.switcher')) showScreens(false)
+})
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('#screens').hidden) {
+    showScreens(false)
+    switcher.focus()
+  }
+})
+function navigate(id, focus = true) {
+  showScreens(false)
+  if (!screenNames.includes(id)) id = 'today'
+  all('main section').forEach(section => section.hidden = section.id !== id)
+  all('[data-go]').forEach(button => {
+    if (button.dataset.go === id) button.setAttribute('aria-current','page')
+    else button.removeAttribute('aria-current')
+  })
+  if (focus) {
+    $('#' + id + ' h1').focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
+}
+all('[data-go]').forEach(button => button.onclick = () => navigate(button.dataset.go))
+navigate(location.hash.slice(1), false)
+window.onhashchange = () => navigate(location.hash.slice(1))
+
+function showMessage(text) {
+  $('#message').textContent = text
+  $('#notice').hidden = false
+}
+$('#hide').onclick = () => { $('#notice').hidden = true }
+$('#rebuild').onclick = () => {
+  showMessage('Меню собрано.')
+  $('#hide').focus()
+}
+function adjustTarget(index) {
+  $('#target').hidden = index === 1
+  $('#weight').placeholder = index === 2 ? 'Например, 80' : 'Например, 70'
+}
+function validate() {
+  const value = Number($('#weight').value.trim().replace(',', '.'))
+  const valid = value > 0 && Number.isFinite(value)
+  $('#weight').setAttribute('aria-invalid', !valid)
+  $('#error').hidden = valid
+  const invalid = all('#profile input').find(input => !input.closest('[hidden]') &&
+    (!input.validity.valid || input.getAttribute('aria-invalid') === 'true'))
+  $('#save').disabled = !!invalid
+  return invalid
+}
+all('[role=group]').forEach(group => {
+  group.querySelectorAll('button').forEach((button,index) => {
+    button.onclick = () => {
+      select(group,index)
+      switch (group.id) {
+        case 'week':
+          $('#day-title').textContent = index ? (23 + index) + ' декабря, ' + days[index] : 'Сегодня, среда'
+          break
+        case 'tabs':
+          $('#profile').hidden = index !== 0
+          $('#preferences').hidden = index === 0
+          break
+        case 'appearance': paint(index === 1); break
+        case 'source':
+          $('#auto').hidden = index !== 0
+          $('#manual').hidden = index === 0
+          break
+        case 'goal': adjustTarget(index); break
+      }
+      if (!$('#settings').hidden) validate()
+    }
+  })
+})
+$('#profile').oninput = validate
+$('#next').onclick = () => {
+  const invalid = validate()
+  if (invalid) invalid.focus()
+  else $('#tabs button:last-child').click()
+}
+$('#done').onclick = $('#save').onclick = () => {
+  navigate('today')
+  showMessage('Настройки сохранены.')
+}
+
+const items = all('.goods input')
+items.forEach(input => input.onchange = () => {
+  const count = items.filter(item => item.checked).length
+  $('#bought').textContent = 'Куплено ' + count + ' из 31'
+  $('#badge').textContent = 31 - count
+})
+$('#copy').onclick = async () => {
+  const list = all('.goods label').map(label =>
+    [...label.querySelectorAll('span,b')].map(part => part.textContent).join(' — ')
+  ).join('\n')
+  try {
+    await navigator.clipboard.writeText(list)
+    $('#feedback').textContent = 'Список скопирован.'
+  } catch {
+    $('.goods').classList.add('copyable')
+    const range = document.createRange()
+    range.selectNodeContents($('.goods'))
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    $('#feedback').textContent = 'Скопируйте выделенные продукты вручную.'
+  }
+}
+
+const dialog = $('dialog')
+const preview = $('#preview')
+let drag, animation, offset = 0, afterClose
+function position(y) {
+  offset = y
+  dialog.style.transform = 'translateY(' + y + 'px)'
+}
+function settle(closing, speed = 0) {
+  cancelAnimationFrame(animation)
+  const target = closing ? dialog.offsetHeight : 0
+  const start = performance.now()
+  const delta = offset - target
+  function frame(now) {
+    const t = Math.max(0, now - start)
+    const k = .028
+    const y = target + (delta + (speed + k * delta) * t) * Math.exp(-k * t)
+    if (!motion.matches && Math.abs(y - target) > .5 && t < 460 && (y - target) * delta > 0) {
+      position(y)
+      animation = requestAnimationFrame(frame)
+      return
+    }
+    position(target)
+    if (closing) {
+      dialog.close()
+      afterClose?.()
+    }
+  }
+  frame(start)
+}
+function sheet(title, action, callback, content = []) {
+  $('#sheet-title').textContent = title
+  preview.replaceChildren(...content)
+  $('#confirm').hidden = !action
+  $('#confirm').textContent = action
+  $('#cancel').textContent = action ? 'Отмена' : 'Закрыть'
+  afterClose = null
+  dialog.showModal()
+  position(dialog.offsetHeight)
+  settle(false)
+  $('#confirm').onclick = () => closeSheet(callback)
+}
+function closeSheet(callback) {
+  afterClose = callback
+  drag = null
+  settle(true)
+}
+$('#cancel').onclick = () => closeSheet()
+dialog.oncancel = event => { event.preventDefault(); closeSheet() }
+dialog.onclick = event => {
+  if (event.target === dialog && event.clientY < dialog.getBoundingClientRect().top) closeSheet()
+}
+dialog.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0 || !event.target.closest('.handle,#sheet-title')) return
+  cancelAnimationFrame(animation)
+  afterClose = null
+  dialog.setPointerCapture(event.pointerId)
+  drag = {id:event.pointerId, origin:event.clientY - offset, y:event.clientY, time:event.timeStamp, speed:0}
+}
+dialog.onpointermove = event => {
+  if (!drag || drag.id !== event.pointerId) return
+  const dt = event.timeStamp - drag.time
+  if (dt > 0) drag.speed = (event.clientY - drag.y) / dt
+  drag.time = event.timeStamp
+  drag.y = event.clientY
+  position(Math.max(0, event.clientY - drag.origin))
+}
+dialog.onpointerup = dialog.onpointercancel = event => {
+  if (!drag || drag.id !== event.pointerId) return
+  const speed = event.timeStamp - drag.time < 90 ? drag.speed : 0
+  const close = event.type === 'pointerup' && offset + speed * 150 > dialog.offsetHeight * .36
+  drag = null
+  settle(close, speed)
+}
+$('#edit').onclick = () => sheet('Вернуть все цены к исходным?', 'Вернуть', () => {
+  $('#feedback').textContent = 'Исходные цены восстановлены.'
+})
+
+function dish(index) {
+  const meal = $('#meal' + index)
+  const caption = meal.querySelector('h2').textContent
+  const details = document.createElement('p')
+  details.textContent = [...meal.querySelectorAll('.meta span,.warning')].map(item => item.textContent).join(' · ')
+  sheet(caption, index === 0 ? 'Чем заменить' : '', () => navigate('swap'),
+    [meal.querySelector('img').cloneNode(), details])
+}
+all('[data-meal]').forEach((button,index) => button.onclick = () => dish(index))
+$('#back').onclick = () => { navigate('today'); dish(0) }
+all('[data-preview]').forEach(button => button.onclick = () => {
+  const rows = all('.meal').map((meal,index) => {
+    const row = document.createElement('button')
+    const time = meal.querySelector('.meta span:last-child').textContent
+    const label = meal.querySelector('h2').textContent
+    row.append(meal.querySelector('img').cloneNode(), button.dataset.preview === 'cook' ? time + ' · ' + label : label)
+    row.onclick = () => closeSheet(() => dish(index))
+    return row
+  })
+  sheet(button.textContent,'',null,rows)
+})
+all('[data-choose]').forEach((button,index) => button.onclick = () => {
+  const option = button.closest('.option')
+  const name = option.querySelector('h2').textContent
+  $('#meal0 img').src = option.querySelector('img').src
+  $('#meal0 h2 button').firstChild.textContent = name
+  $('#current').textContent = name
+  $('#meal0 .meta').replaceChildren(option.querySelector('.facts div:last-child span:last-child').cloneNode(true))
+  $('#meal0 .warning')?.remove()
+  $('#totals').textContent = '2 130 ккал, белка ' + (index === 2 ? 154 : 134) + ' г'
+  navigate('today')
+  showMessage('Завтрак заменён.')
+})
+</script>
+</body>
+</html>

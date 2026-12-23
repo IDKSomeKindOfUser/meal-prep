@@ -14,7 +14,7 @@ import { Checks, Choice, Disclose, Field, options, ProductChecks } from './field
 import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
 import { ACTIVITY, ALLERGEN, DIET, COOK, GOAL, LACTOSE, missingLines, money, num } from './labels'
 import type { Own } from './own'
-import { applyTheme, currentTheme, type Theme } from './theme'
+import { applyTheme, currentTheme, syncThemeColor, type Theme } from './theme'
 import { currentTodayView, saveTodayView, type TodayView } from './todayView'
 import { swap, themeCircle, transition } from './transition'
 import { Num, Phrase } from './Num'
@@ -199,7 +199,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         {cloudReady && <Group title={t('Облако')}><AccountForm cloud={cloud} unsent={unsent} /></Group>}
         <Group title={t('Нейросеть')}><ModelSettings /></Group>
         <Group title={t('Вид')}>
-          <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => themeCircle(() => { setTheme(next); applyTheme(next) }, document.querySelector('input[name="theme"]:checked')?.closest('.chip'))}
+          <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => themeCircle(() => { setTheme(next); applyTheme(next); syncThemeColor() }, document.querySelector('input[name="theme"]:checked')?.closest('.chip'))}
             options={[['system', t('Как в системе')], ['light', t('Светлая')], ['dark', t('Тёмная')]]} />
           <Choice name="today-view" legend={t('Блюда на экране «Сегодня»')} value={todayView} onChange={(next) => { setTodayView(next); saveTodayView(next) }}
             options={[['plates', t('Тарелки')], ['spotlight', t('Главное блюдо')]]} />
