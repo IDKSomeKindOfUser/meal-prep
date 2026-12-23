@@ -1,6 +1,7 @@
 import { LOCALE, t } from './i18n'
 import { BackLink } from './parts'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { askConfirm } from './confirm'
 import { getIngredient, ingredients, prices } from '../data'
 import { defaultCatalog } from '../planner'
 import { num } from './labels'
@@ -63,6 +64,11 @@ export function PricesScreen({ overrides, onChange }: Props) {
   /** Rows keep what is typed; a reset of everything starts them over. */
   const [resets, setRound] = useState(0)
   const [query, setQuery] = useState('')
+  const live = useRef(true)
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
   const q = query.trim().toLowerCase()
   const shown = q ? products.filter((p) => t(p.name).toLowerCase().includes(q)) : products
   return (
@@ -72,8 +78,11 @@ export function PricesScreen({ overrides, onChange }: Props) {
         <h1 tabIndex={-1}>{t('Цены и пачки')}</h1>
         <p className="sub">{t('Исправьте цену или вес пачки, меню и чек пересчитаются. Новое меню подберётся уже по вашим ценам.')}</p>
         {count > 0 && (
-          <button type="button" className="textbtn" onClick={() => {
-            if (confirm(t('Вернуть все цены к исходным?'))) { onChange({}); setRound((n) => n + 1) }
+          <button type="button" className="textbtn" onClick={async () => {
+            if (!await askConfirm({ text: t('Вернуть все цены к исходным?'), yes: t('Вернуть цены') })) return
+            if (!live.current) return
+            onChange({})
+            setRound((n) => n + 1)
           }}>{t('Вернуть все цены ({n})', { n: count })}</button>
         )}
       </header>

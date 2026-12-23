@@ -54,6 +54,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
         const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
         if (e.target === e.currentTarget && outside) e.currentTarget.close()
       }}>
+      <div className="grab" aria-hidden="true" />
       <form noValidate onSubmit={(e) => {
         e.preventDefault()
         setSubmitted(true)

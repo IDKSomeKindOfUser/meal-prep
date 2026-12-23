@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from './i18n'
 import { useModal } from './modal'
+import { askConfirm } from './confirm'
 import { ALLERGENS } from '../data/types'
 import { Checks, Choice, Field } from './fields'
 import { ALLERGEN } from './labels'
@@ -22,6 +23,12 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
   const [draft, setDraft] = useState<ProductDraft>(start)
   const [submitted, setSubmitted] = useState(false)
   const close = useModal(ref, onClose)
+  const live = useRef(true)
+  const asking = useRef(false)
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
 
   const read = readProduct(draft, product?.id ?? '')
   const errors = submitted && !read.ok ? read.errors : {}
@@ -30,11 +37,35 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
     value: draft[key], error: errors[key], inputMode: (key === 'name' ? 'text' : 'decimal') as 'text' | 'decimal',
     onChange: (e: { target: { value: string } }) => set(key)(e.target.value),
   })
-  const mayLeave = () => JSON.stringify(draft) === JSON.stringify(start) || confirm(t('Закрыть без сохранения? Введённое пропадёт.'))
+  const dirty = () => JSON.stringify(draft) !== JSON.stringify(start)
+  const mayLeave = async () => {
+    if (!dirty()) {
+      ref.current?.close()
+      return
+    }
+    if (asking.current) return
+    asking.current = true
+    const ok = await askConfirm({ text: t('Закрыть без сохранения? Введённое пропадёт.'), yes: t('Не сохранять'), danger: true })
+    asking.current = false
+    if (!ok || !live.current) return
+    const dialog = ref.current
+    if (dialog?.isConnected && dialog.open) dialog.close()
+  }
 
   return (
     <dialog ref={ref} className="product" aria-labelledby="product-title" onClose={close}
-      onCancel={(e) => { if (!mayLeave()) e.preventDefault() }}>
+      onCancel={(e) => {
+        if (!dirty()) return
+        e.preventDefault()
+        void mayLeave()
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !dirty()) return
+        e.preventDefault()
+        e.stopPropagation()
+        void mayLeave()
+      }}>
+      <div className="grab" aria-hidden="true" />
       <form noValidate onSubmit={(e) => {
         e.preventDefault()
         setSubmitted(true)
@@ -73,8 +104,10 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
           options={[['plant', t('Растительный')], ['animal', t('Молоко, яйца или мёд')], ['meat', t('Мясо или рыба')]]}
           hint={t('Нужно для вегетарианского и веганского питания. Пока не отмечено, продукт в такое меню не попадёт.')} />
         {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
-        <button type="submit" className="go">{t('Сохранить продукт')}</button>
-        <button type="button" className="textbtn" onClick={() => { if (mayLeave()) ref.current?.close() }}>{t('Отмена')}</button>
+        <div className="actions">
+          <button type="submit" className="go">{t('Сохранить продукт')}</button>
+          <button type="button" className="textbtn" onClick={() => { void mayLeave() }}>{t('Отмена')}</button>
+        </div>
       </form>
     </dialog>
   )

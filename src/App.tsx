@@ -7,6 +7,7 @@ import { blocks } from './planner/schedule'
 import { readForm, type Form } from './app/form'
 import { answersFrom, applyToForm, applyToSettings, canDropMilk } from './app/questions'
 import { RebuildDialog } from './app/RebuildDialog'
+import { ConfirmDialog } from './app/ConfirmDialog'
 import { wishForm, wishSettings } from './app/wishes'
 import { HomeDialog } from './app/HomeDialog'
 import { leftovers } from './app/leftovers'
@@ -433,6 +434,7 @@ export function App() {
             : null}
         </div>
       </main>
+      <ConfirmDialog />
     </>
   )
 }

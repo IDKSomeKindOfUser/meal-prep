@@ -12,6 +12,7 @@ import {
   type Own, type OwnProduct, type OwnRecipe, type RecipeDraft,
 } from './own'
 import { ProductDialog } from './ProductDialog'
+import { askConfirm } from './confirm'
 import { clearText } from './recipeText'
 
 const RecipeFromText = lazy(() => import('./RecipeFromText'))
@@ -63,7 +64,14 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
   const [added, setAdded] = useState<number | null>(null)
   const [filled, setFilled] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
+  const live = useRef(true)
+  const latest = useRef({ saved, onDelete, id })
+  latest.current = { saved, onDelete, id }
   const changed = JSON.stringify(draft) !== JSON.stringify(saved)
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
   useEffect(() => {
     try {
       if (!changed) return sessionStorage.removeItem(draftKey(id))
@@ -204,17 +212,20 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
           {changed && <p className="hint enter">{t('Изменения не сохранены.')}</p>}
           <button type="submit" className="go" disabled={busy}>{t('Сохранить рецепт')}</button>
           {changed && (
-            <button type="button" className="textbtn" onClick={() => {
-              if (!confirm(t('Отменить изменения? Введённое пропадёт.'))) return
-              setDraft(saved)
-              if (id === 'new') clearText()
+            <button type="button" className="textbtn" onClick={async () => {
+              if (!await askConfirm({ text: t('Отменить изменения? Введённое пропадёт.'), yes: t('Отменить изменения'), no: t('Продолжить правку'), danger: true })) return
+              if (!live.current) return
+              setDraft(latest.current.saved)
+              if (latest.current.id === 'new') clearText()
               setSubmitted(false)
             }}>{t('Отменить изменения')}</button>
           )}
           {exists && (inMenu
             ? <p className="hint">{t('Блюдо есть в текущем меню. Чтобы удалить рецепт, сначала замените блюдо.')}</p>
-            : <button type="button" className="textbtn" disabled={busy} onClick={() => {
-              if (confirm(t('Удалить рецепт? Вернуть его будет нельзя.'))) onDelete()
+            : <button type="button" className="textbtn" disabled={busy} onClick={async () => {
+              if (!await askConfirm({ text: t('Удалить рецепт? Вернуть его будет нельзя.'), yes: t('Удалить'), danger: true })) return
+              if (!live.current) return
+              latest.current.onDelete()
             }}>{t('Удалить рецепт')}</button>)}
         </div>
       </form>

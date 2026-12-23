@@ -1,6 +1,7 @@
 import { t } from './i18n'
 import { BackLink } from './parts'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { askConfirm } from './confirm'
 import { ALLERGEN, MEAL, money, num } from './labels'
 import type { Own, OwnProduct } from './own'
 import { ProductDialog } from './ProductDialog'
@@ -17,6 +18,11 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
   /** `null`: the dialog is closed. */
   const [edited, setEdited] = useState<OwnProduct | 'new' | null>(null)
   const addRef = useRef<HTMLButtonElement>(null)
+  const live = useRef(true)
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
   return (
     <>
       <div className="top"><BackLink href="#settings">{t('Назад к настройкам')}</BackLink></div>
@@ -67,8 +73,9 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
                 <span className="acts">
                   <button type="button" className="textbtn" disabled={busy} aria-label={t('Изменить: {name}', { name: p.name })} onClick={() => setEdited(p)}>{t('Изменить')}</button>
                   {recipes.length === 0 && (
-                    <button type="button" className="textbtn" disabled={busy} aria-label={t('Удалить: {name}', { name: p.name })} onClick={() => {
-                      if (!confirm(t('Удалить продукт «{name}»?', { name: p.name }))) return
+                    <button type="button" className="textbtn" disabled={busy} aria-label={t('Удалить: {name}', { name: p.name })} onClick={async () => {
+                      if (!await askConfirm({ text: t('Удалить продукт «{name}»?', { name: p.name }), yes: t('Удалить'), danger: true })) return
+                      if (!live.current) return
                       onDeleteProduct(p.id)
                       addRef.current?.focus()
                     }}>{t('Удалить')}</button>

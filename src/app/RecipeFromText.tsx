@@ -9,6 +9,7 @@ import { draftFromText, recipeTask } from './fromText'
 import type { RecipeDraft } from './own'
 import { loadText, saveText } from './recipeText'
 import { useMorph } from './morph'
+import { askConfirm } from './confirm'
 import { Thinking } from './Thinking'
 
 interface Props {
@@ -38,7 +39,12 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
   const [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
   const button = useRef<HTMLButtonElement>(null)
+  const live = useRef(true)
   useMorph(button, stage === null)
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
   useEffect(() => {
     let gone = false
     Promise.all([isDownloaded(), isSupported()])
@@ -48,7 +54,8 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
   }, [])
 
   async function read() {
-    if (changed && !confirm(t('Заполнить форму заново? Введённое пропадёт.'))) return
+    if (changed && !await askConfirm({ text: t('Заполнить форму заново? Введённое пропадёт.'), yes: t('Заполнить заново'), danger: true })) return
+    if (!live.current) return
     const { signal } = abort.current = new AbortController()
     setSource(null)
     setError('')

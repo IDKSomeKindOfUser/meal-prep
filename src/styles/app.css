@@ -619,8 +619,66 @@ textarea { min-height: 144px; padding-block: var(--space-3); resize: vertical; }
 .product form > * + * { margin-top: var(--space-5); }
 /* Кнопки пересборки всегда видны: на телефоне форма длиннее экрана. */
 .product .actions { position: sticky; bottom: calc(-1 * var(--space-5)); padding-block: var(--space-3) var(--space-5); margin-bottom: calc(-1 * var(--space-5)); background: var(--ground); border-top: 1px solid var(--line); }
+.product .grab { display: none; }
+.product.dragging { transition: none; }
 html:has(dialog[open]) { overflow: hidden; }
-@media (max-width: 639px) { .product { height: 100dvh; border: 0; border-radius: 0; } }
+/* Телефон: тот же диалог становится шторкой снизу и тянется за полоску или заголовок. */
+@media (max-width: 639px) {
+  .product {
+    position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: auto; max-height: 92dvh; margin: 0;
+    padding: 0 var(--space-5); border: 0; border-radius: 20px 20px 0 0; background: var(--ground);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .product .grab {
+    display: block; position: sticky; inset-block-start: 0; z-index: 3;
+    margin: 0 calc(-1 * var(--space-5)); padding: 10px 0 8px; background: var(--ground);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .product .grab::before { content: ''; display: block; width: 36px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--control); }
+  .product h2 { touch-action: none; user-select: none; -webkit-user-select: none; }
+  .product .actions {
+    bottom: 0; margin: var(--space-4) calc(-1 * var(--space-5)) 0;
+    padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .product { translate: 0 100%; }
+    .product[open] { translate: none; }
+    @starting-style { .product[open] { translate: 0 100%; } }
+  }
+}
+/* Подтверждение действия: маленькое окно по центру, поверх открытого диалога. */
+.confirm {
+  width: min(360px, calc(100% - 2 * var(--space-5))); max-width: none; max-height: calc(100dvh - 2 * var(--space-5)); margin: auto;
+  padding: var(--space-5); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink);
+  overscroll-behavior: contain;
+}
+.confirm, .confirm::backdrop {
+  transition: opacity .2s var(--ease), scale .2s var(--ease), background-color .2s var(--ease), display .2s, overlay .2s;
+  transition-behavior: allow-discrete;
+}
+.confirm { opacity: 0; }
+.confirm[open] { opacity: 1; }
+@starting-style { .confirm[open] { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .confirm { scale: .94; }
+  .confirm[open] { scale: 1; }
+  @starting-style { .confirm[open] { scale: .94; } }
+}
+.confirm::backdrop { background: rgb(0 0 0 / 0); }
+.confirm[open]::backdrop { background: rgb(0 0 0 / 0.55); }
+@starting-style { .confirm[open]::backdrop { background: rgb(0 0 0 / 0); } }
+.confirm h2 { margin: 0; font-size: var(--text-l); line-height: 1.2; overflow-wrap: anywhere; }
+.confirm p { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-s); }
+.confirm-acts { display: grid; gap: var(--space-2); margin-top: var(--space-5); }
+.confirm button { min-height: 48px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-button); font-weight: 600; }
+.confirm .confirm-yes { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.confirm .confirm-yes[data-danger] { background: var(--danger); color: var(--ground); }
+.confirm .confirm-no { background: var(--soft); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .confirm .confirm-yes:hover { background: color-mix(in oklab, var(--accent), var(--ink) 18%); }
+  .confirm .confirm-yes[data-danger]:hover { background: color-mix(in oklab, var(--danger), var(--ink) 14%); }
+  .confirm .confirm-no:hover { background: color-mix(in oklab, var(--soft), var(--ink) 8%); }
+}
 .unfit { padding: var(--space-3) var(--space-5); background: var(--surface); border-bottom: 2px solid var(--danger); }
 .status .unfit p { padding: 0; border: 0; color: var(--danger); font-weight: 600; }
 .unfit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
@@ -1341,6 +1399,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .clear { margin-top: var(--space-3); }
 
 /* Поиск по продуктам на экране цен. */
+header > .textbtn { margin-top: var(--space-3); }
 .price-find { display: block; inline-size: 100%; max-inline-size: 720px; min-height: 48px; margin-bottom: var(--space-3); padding-inline: var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-s); background: var(--surface); color: inherit; font: inherit; }
 
 /* Смена языка: страница гаснет перед перезагрузкой и проявляется после неё. */
