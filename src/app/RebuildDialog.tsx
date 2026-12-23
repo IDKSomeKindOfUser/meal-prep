@@ -130,18 +130,18 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
                   <span className="thumb"><DishPicture recipe={recipe} /></span>
                   <div>
                     <h4>{t(recipe.name)}</h4>
-                    <p className="facts">
-                      <span>{num(kcal)} {t('ккал')} <b>{signed(kcal - now.day.kcal)}</b></span>
-                      <span>{t('белок {n} г', { n: num(protein) })} <b>{signed(protein - now.day.protein)}</b></span>
-                      <span>{t('чек')} <b>{signedMoney(costChange)}</b></span>
-                      <span>{t('{n} мин', { n: recipe.minutes })}</span>
-                    </p>
+                    <p className="time">{t('{n} мин', { n: recipe.minutes })}</p>
                   </div>
                   <button type="button" aria-label={t('Выбрать: {name}', { name: t(recipe.name) })} onClick={() => {
                     onSwap(swap.block, swap.slot, recipe.id)
                     clearText(WISH_TEXT)
                     ref.current?.close()
                   }}>{t('Выбрать')}</button>
+                  <p className="facts">
+                    <span>{num(kcal)} {t('ккал')} <b>{signed(kcal - now.day.kcal)}</b></span>
+                    <span>{t('белок {n} г', { n: num(protein) })} <b>{signed(protein - now.day.protein)}</b></span>
+                    <span>{t('чек')} <b>{signedMoney(costChange)}</b></span>
+                  </p>
                 </li>
               ))}
             </ul>

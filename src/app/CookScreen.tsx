@@ -47,7 +47,7 @@ export function CookScreen({ plan, report, day }: Props) {
   return (
     <article className="recipe">
       <div className="top"><BackLink href="#today">{t('Назад к меню дня')}</BackLink></div>
-      <header>
+      <header className="cook-head">
         <h1 tabIndex={-1}>{t('Готовка: {day}, {date}', { day: weekday(date), date: dayMonth(date) })}</h1>
         <p className="sub">{t('Примерно {n} минут', { n: order.minutes })}{tools.length > 1 && t(', если {list} и {last} работают одновременно', { list: tools.slice(0, -1).map((x) => t(x)).join(', '), last: t(tools.at(-1)!) })}.</p>
         {week.length > 1 && (

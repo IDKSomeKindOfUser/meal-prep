@@ -1,4 +1,5 @@
 import { LOCALE, t } from './i18n'
+import { ChevronDown } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { Catalog } from '../planner/types'
@@ -226,19 +227,19 @@ export function TodaySide({ plan, report, catalog, day, onDay }: { plan: SavedPl
         <BoughtRing plan={plan} report={report} week={week} catalog={catalog} />
         <a className="tonal" href="#shopping">{t('К списку')}<GoIcon /></a>
       </section>
-      <section className="widget">
-        <h2>{t('Неделя')}</h2>
-        <DayChart start={start} firstDay={week * 7} goal={settings.kcal} day={day} onDay={onDay}
-          days={report.days.slice(week * 7, week * 7 + 7).map((d) => d.kcal)} />
-      </section>
-      <section className="widget">
-        <div className="sum">
-          <h2>{month ? t('Чек недели {n}', { n: week + 1 }) : t('Чек недели')}</h2>
-          <b><Num text={money(shopping.marketCost + shopping.storeCost)} /></b>
+      <details className="widget week-summary">
+        <summary><h2>{t('Итоги недели')}</h2><ChevronDown aria-hidden="true" /></summary>
+        <div className="week-summary-body">
+          <DayChart start={start} firstDay={week * 7} goal={settings.kcal} day={day} onDay={onDay}
+            days={report.days.slice(week * 7, week * 7 + 7).map((d) => d.kcal)} />
+          <div className="sum">
+            <h2>{month ? t('Чек недели {n}', { n: week + 1 }) : t('Чек недели')}</h2>
+            <b><Num text={money(shopping.marketCost + shopping.storeCost)} /></b>
+          </div>
+          <Split marketCost={shopping.marketCost} storeCost={shopping.storeCost} />
+          {month && <p className="hint">{t('За 4 недели {sum}', { sum: money(report.shopping.total) })}</p>}
         </div>
-        <Split marketCost={shopping.marketCost} storeCost={shopping.storeCost} />
-        {month && <p className="hint">{t('За 4 недели {sum}', { sum: money(report.shopping.total) })}</p>}
-      </section>
+      </details>
     </aside>
   )
 }

@@ -65,6 +65,7 @@ nav {
   border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
 nav a { position: relative; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: inherit; font-size: var(--text-s); font-weight: 600; }
+@media (max-width: 359px) { nav a { font-size: 12px; } }
 nav svg { width: 56px; height: 30px; padding: 3px 16px; border-radius: 999px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: background-color 0.2s var(--ease); }
 nav a:focus-visible { outline-offset: -5px; border-radius: var(--radius-m); }
 @media (hover: hover) and (pointer: fine) { nav a:not([aria-current]):hover svg { background: color-mix(in oklab, transparent, var(--ink) 8%); } }
@@ -141,6 +142,10 @@ section > .meals { padding-inline: 0; }
 .dish:not(.hero) a:focus-visible::after { outline: 3px solid currentColor; outline-offset: -6px; }
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--text-s); font-weight: 600; }
 .facts li { display: inline-flex; align-items: center; gap: 4px; min-block-size: 28px; margin: 0; padding: 3px 10px; line-height: 1.2; border-radius: var(--radius-s); background: color-mix(in srgb, currentColor 12%, transparent); }
+/* В карточках блюд числа — обычный текст; заливку сохраняют метка приёма, «Новое», «Приготовлено» и аллергены. */
+.meals .facts { gap: 12px; }
+.meals .facts > li:not(:first-child, .new, .cooked, .warnchip, .warn) { min-block-size: 0; padding: 0; background: none; color: var(--muted); font-weight: 600; font-size: 14px; }
+.meals .facts > li:not(:first-child, .new, .cooked, .warnchip, .warn) svg { display: none; }
 .dish .from { margin-top: var(--space-2); font-size: var(--text-s); }
 /* Карточки нейтральные, приём пищи виден по полоске слева и первому чипу. */
 [data-slot='breakfast'] { --mark: var(--breakfast); --on-mark: var(--on-breakfast); }
@@ -193,8 +198,7 @@ section > .meals { padding-inline: 0; }
 .macros div:first-child { padding-inline-start: 0; }
 .macros div:last-child { padding-inline-end: 0; }
 .macros div + div { border-inline-start: 1px solid var(--line); }
-.macros dd { margin: 0; font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
-.macros div:first-child dd { color: var(--accent); }
+.macros dd { margin: 0; color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .macros dt { color: var(--muted); font-size: var(--text-s); font-weight: 600; }
 .about { display: grid; gap: var(--space-2); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .about div { display: grid; grid-template-columns: 6.25em minmax(0, 1fr); gap: var(--space-3); }
@@ -205,6 +209,10 @@ section > .meals { padding-inline: 0; }
 .recipe section { max-width: 720px; }
 .recipe h2:has(+ p) { margin-bottom: var(--space-1); }
 .recipe h2 + p { margin: 0 0 var(--space-3); color: var(--muted); }
+/* На телефоне заголовок готовки в одну строку, чтобы до первого блюда было меньше строк. */
+@media (max-width: 899px) {
+  .cook-head h1 { font-size: clamp(20px, 6.4vw, 26px); }
+}
 .amounts { padding: 0; }
 .amounts li { border-bottom: 1px solid var(--line); transition: opacity 0.2s var(--ease); }
 .amounts li:last-child { border-bottom: 0; }
@@ -225,10 +233,10 @@ section > .meals { padding-inline: 0; }
 .cols[data-slot-mark='dinner'] { --mark: var(--dinner); --on-mark: var(--on-dinner); }
 .cols[data-slot-mark^='snack'] { --mark: var(--snack); --on-mark: var(--on-snack); }
 /* Чипы в шапке блюда: время, хранение, аллергены. */
-.chips-info { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.chips-info li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--ink) 8%, var(--surface)); font-size: var(--text-s); font-weight: 600; }
-.chips-info svg { flex: none; width: 16px; height: 16px; }
-.chips-info .warnchip { background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
+.chips-info { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.chips-info li { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: var(--text-s); font-weight: 600; }
+.chips-info svg { flex: none; width: 16px; height: 16px; color: currentColor; }
+.chips-info .warnchip { min-height: 32px; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
 .chips-info .maybe { background: none; border: 1px dashed var(--danger); }
 /* Счётчик шагов с тонкой полосой. */
 .progress { margin-bottom: var(--space-2); }
@@ -243,28 +251,30 @@ section > .meals { padding-inline: 0; }
 .step-box { grid-column: 1; grid-row: 1; display: grid; place-items: center; inline-size: 28px; block-size: 28px; margin-top: -2px; border-radius: 50%; background: var(--mark, var(--accent)); color: var(--on-mark, var(--on-accent)); font-size: var(--text-s); font-weight: 800; font-variant-numeric: tabular-nums; overflow: hidden; pointer-events: none; transition: background-color .18s var(--ease), color .18s var(--ease); }
 .step-num { grid-area: 1 / 1; transition: transform .2s var(--ease), opacity .15s linear; }
 .recipe a:not(.go, .back, .dish a) { color: var(--accent); }
-.options { max-width: 760px; padding: 0 var(--space-5); }
-.options li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+.options { max-width: 760px; margin: 0 var(--space-5); padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.options li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+.options li:last-child { border-bottom: 0; }
 .options h2 { margin: 0 0 var(--space-1); font-size: var(--text-m); overflow-wrap: break-word; }
 .options div { min-width: 0; }
-.product .options { padding: 0; }
+.product .options, .panel .options { margin: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; }
 .options h4 { margin: 0 0 var(--space-1); font-size: var(--text-m); overflow-wrap: break-word; }
 .options p { color: var(--muted); font-size: var(--text-s); }
+.options .time { margin: 0; color: var(--muted); font-size: var(--text-s); }
 .options .warn { margin: 0; color: var(--danger); }
-.options li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
-.options .thumb .art { border-radius: var(--radius-thumb); }
-.options .wished { margin-block-end: var(--space-2); padding-inline: var(--space-3); border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line)); border-inline-start-width: 4px; border-inline-start-color: var(--accent); border-radius: var(--radius-thumb); background: color-mix(in oklab, var(--accent) 8%, var(--surface)); }
+.options li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
+.options .thumb .art { border-radius: var(--radius-thumb); inline-size: 64px; block-size: 64px; }
 .options .wishtag { margin: 0 0 var(--space-1); color: var(--accent); font-weight: 700; }
-.options-head { display: flex; justify-content: flex-end; max-width: 760px; margin: 0 0 var(--space-2); }
-.options-rest { max-width: 760px; margin: var(--space-5) 0 0; padding: 0 var(--space-5); color: var(--muted); font-size: var(--text-s); font-weight: 700; }
+.options-head { display: flex; justify-content: flex-end; max-width: 760px; margin: 0 var(--space-5) var(--space-2); }
+.options-rest { max-width: 760px; margin: var(--space-5) 0 var(--space-2); padding: 0 var(--space-5); color: var(--muted); font-size: var(--text-s); font-weight: 700; }
 .facts { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
-/* Факты замены идут одной строкой текста через точку, без рамок; лучше и хуже видно по цвету и знаку. */
-p.facts { column-gap: 0; }
+/* Факты замены без точек-разделителей: лучше и хуже видно по цвету разницы и знаку. */
+.options p.facts { grid-column: 1 / -1; margin-top: 0; column-gap: 12px; row-gap: 2px; }
+p.facts { column-gap: 12px; row-gap: 2px; }
 p.facts > span { color: var(--ink); }
-p.facts > span:not(:last-child)::after { content: '·' / ''; margin-inline: var(--space-2); color: var(--muted); font-weight: 400; }
+p.facts > span:last-child { flex-basis: 100%; }
 .facts b { font-weight: 700; }
-.facts .up { color: var(--selected); }
-.facts .down { color: var(--danger); }
+.facts .up b, .facts .up::before { color: var(--selected); }
+.facts .down b, .facts .down::before { color: var(--danger); }
 .facts .up::before { content: '✓ ' / 'лучше: '; }
 .facts .down::before { content: '! ' / 'хуже: '; }
 .options .used { display: inline-block; margin-top: var(--space-2); padding: 2px var(--space-2); border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -300,9 +310,14 @@ p.facts > span:not(:last-child)::after { content: '·' / ''; margin-inline: var(
 
 /* Настройки */
 /* Секции внутри формы со своими полями: содержимое шириной 720px, как в других разделах. */
-.settings { max-width: calc(720px + 2 * var(--space-5)); }
+.settings { max-width: calc(720px + 2 * var(--space-5)); padding: 24px var(--space-5) 0; }
 .group > * + *, .group > form > * + * { margin-top: var(--space-5); }
 .group > h2 + * { margin-top: 0; }
+/* Группы «Настроек», анкеты и «Нового рецепта» — карточки на поверхности. */
+.settings > .group { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.settings > .group + .group { margin-top: 24px; }
+.settings > .group > * + * { margin-top: var(--space-4); }
+.settings > .group > h2 + * { margin-top: 0; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend, .field label { padding: 0; font-weight: 600; margin-bottom: var(--space-2); }
 .field label { display: block; }
@@ -327,7 +342,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 .chip :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .chip:hover span { background: color-mix(in oklab, var(--soft), var(--ink) 7%); }
-  .chip:hover :checked + span { background: color-mix(in oklab, var(--accent) 24%, var(--surface)); }
+  .chip:hover :checked + span { background: color-mix(in oklab, var(--accent) 18%, var(--surface)); }
 }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
 .fields.three { grid-template-columns: repeat(3, 1fr); }
@@ -393,7 +408,7 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 }
 .exclude fieldset { margin-top: var(--space-4); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal[data-open], .exclude .disclose svg { transition: none; } }
-.build { padding: var(--space-5) var(--space-5) 0; }
+.build { padding: var(--space-5) 0 0; }
 @keyframes step-pop { from { opacity: 0; translate: 0 .45em; scale: .9; } }
 @media (prefers-reduced-motion: no-preference) { .step-n { display: inline-block; animation: step-pop .42s var(--spring) backwards; } }
 .group h2 .count { display: block; margin-bottom: var(--space-1); color: var(--muted); font-size: var(--text-s); font-weight: 600; }
@@ -434,7 +449,10 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 /* Покупки и готовка */
 .total { margin-top: var(--space-3); max-width: 720px; }
 .total b { font-size: var(--text-l); }
+.buy { padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .buy li { border-bottom: 1px solid var(--line); }
+.buy li:last-child { border-bottom: 0; }
+.demo-card .buy { padding-inline: 0; background: none; border-radius: 0; box-shadow: none; }
 .buy label { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 0; cursor: pointer; }
 /* Галочка чуть проседает под пальцем: короткий отклик на нажатие. */
 .buy input, .steps input, .amounts input {
@@ -459,18 +477,20 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
 @media (prefers-reduced-motion: reduce) { .buy input, .steps input, .amounts input, .buy input::after, .steps input::after, .amounts input::after { transition: none; } }
 .buy .what { flex: 1; min-width: 0; }
 .buy .name, .buy .hint { display: block; overflow-wrap: break-word; }
-.buy b { flex: none; min-width: 4.5ch; text-align: right; font-weight: 600; color: var(--muted); }
+.buy b { flex: none; min-width: 4.5ch; margin-inline-start: var(--space-1); text-align: right; font-weight: 600; color: var(--muted); }
 .buy .qty { flex: none; font-size: var(--text-m); font-weight: 700; }
-.aisle { margin: var(--space-4) 0 0; font-size: var(--text-s); font-weight: 700; color: var(--muted); }
+.aisle { margin: 24px 0 8px; font-family: var(--font); font-size: var(--text-m); font-weight: 700; color: var(--ink); }
+.shop-note { margin: var(--space-5) var(--space-5) 0; }
 .buy .name, .buy .qty { transition: color .3s var(--ease); }
 .buy :checked ~ .what .name, .buy :checked ~ .qty { color: var(--muted); }
 section:has(> .buy) { max-width: 720px; }
 .thumb .art { width: 72px; height: 72px; }
 
 /* Цены */
-.priced { max-width: 720px; }
+.priced { max-width: 720px; padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 /* Без content-visibility: он обрезал рамку фокуса полей по бокам, а строк всего около сотни. */
 .priced li { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.priced li:last-child { border-bottom: 0; }
 .priced .what { flex: 1 1 100%; }
 .priced .name { display: block; font-weight: 600; }
 .priced label { display: block; flex: 1 1 110px; }
@@ -487,10 +507,10 @@ section:has(> .buy) { max-width: 720px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Вторичные кнопки: плоские, без рамки и тени, мягкая нейтральная заливка. */
 :is(.textbtn, .tonal, button.link, .priced button, .options button, .reroll) {
-  --btn-fill: var(--soft);
-  border: 0; border-radius: var(--radius-button); box-shadow: none; background: var(--soft); color: var(--ink); font-weight: 600;
+  --btn-fill: var(--track);
+  border: 0; border-radius: var(--radius-button); box-shadow: none; background: var(--track); color: var(--ink); font-weight: 600;
 }
-:is(.textbtn, button.link, .priced button, .options button, .reroll, .from-text .tonal) { --btn-fill: var(--track); background: var(--track); }
+:is(.panel, .recipe, .empty, .options, .priced, .widget, .settings .group) :is(.textbtn, .tonal, button.link, .priced button, .options button, .reroll) { --btn-fill: var(--soft); background: var(--soft); }
 .priced button, .textbtn, button.link, .tonal {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3);
   font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
@@ -502,6 +522,10 @@ section:has(> .buy) { max-width: 720px; }
   }
 }
 .actions-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+@media (max-width: 430px) {
+  .actions-row { gap: 6px; }
+  .actions-row :is(.textbtn, button.link, .tonal) { gap: var(--space-1); padding-inline: var(--space-2); }
+}
 /* Кнопка «Скопировать»: галочка выезжает пружиной, подпись меняется местами. */
 .copy-icons { display: grid; grid-template: 1fr / 1fr; place-items: center; flex: none; }
 .copy-icons svg { grid-area: 1 / 1; transition: opacity .2s var(--ease), scale .35s var(--spring), rotate .35s var(--spring), filter .2s var(--ease); }
@@ -803,6 +827,11 @@ html:has(dialog[open]) { overflow: hidden; }
   .page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); align-items: start; }
   /* Без боковой панели (экран блюда и другие) колонка под неё не нужна. */
   .page:not(:has(> .side)) { grid-template-columns: minmax(0, 1fr); }
+  /* «Новый рецепт»: текст рецепта и ручная форма рядом, если хватает ширины. */
+  .page > div:has(> .reveal > div > .from-text) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  .page > div:has(> .reveal > div > .from-text) > :is(.top, header) { grid-column: 1 / -1; }
+  .page > div:has(> .reveal > div > .from-text) > .reveal { grid-column: 1; }
+  .page > div:has(> .reveal > div > .from-text) > form.settings:not(.from-text) { grid-column: 2; }
   .side { position: sticky; top: var(--space-5); margin: var(--space-5) var(--space-5) 0 0; }
 }
 
@@ -831,6 +860,13 @@ html:has(dialog[open]) { overflow: hidden; }
 .widget > .tonal { justify-self: start; margin-top: var(--space-1); }
 .widget h2 { margin: 0; font-size: var(--text-m); }
 .widget .sum b { font-size: var(--text-m); }
+/* «Итоги недели» на «Сегодня»: две сводки в одной карточке, раскрываются по нажатию. */
+.week-summary summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: 44px; cursor: pointer; list-style: none; }
+.week-summary summary::-webkit-details-marker { display: none; }
+.week-summary summary h2 { margin: 0; }
+.week-summary summary svg { flex: none; inline-size: 20px; block-size: 20px; color: var(--muted); transition: rotate .25s var(--ease); }
+.week-summary[open] summary svg { rotate: 180deg; }
+.week-summary-body { display: grid; gap: var(--space-4); margin-top: var(--space-2); }
 .ring-row { display: flex; align-items: center; gap: var(--space-3); }
 .ring { inline-size: 48px; block-size: 48px; rotate: -90deg; flex: none; }
 .ring circle { fill: none; stroke-width: 6; }
@@ -1139,6 +1175,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   nav svg, nav svg > *, .chip :checked + span::before, .timer[data-on][data-ending] { animation: none !important; }
   .bar i, .daychart i { scale: none; }
+  .week-summary summary svg { transition: none; }
   .subtle > span, .subtle.pop .subtle-new { transition: none; }
   .subtle-old { display: none; }
   .timer-ring { transition: none !important; }
@@ -1172,7 +1209,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .find svg { inline-size: 20px; block-size: 20px; }
 .find-icon { position: absolute; inset-inline-start: 14px; color: var(--muted); pointer-events: none; }
 .find input {
-  inline-size: min(17rem, 58vw); block-size: 44px; padding: 0 44px 0 42px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit;
+  inline-size: min(17rem, 58vw); block-size: 44px; padding: 0 44px 0 42px; border: 1px solid var(--control); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit;
   transition: inline-size .3s var(--ease), opacity .2s var(--ease), outline-color .35s var(--ease), outline-offset .35s var(--ease);
 }
 .find input::-webkit-search-cancel-button { display: none; }
@@ -1232,12 +1269,12 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .facts .ico svg { flex: none; inline-size: 15px; block-size: 15px; }
 /* Часы, ножка, снежинка и треугольник заполняют весь квадрат, узкие пламя и пакет нет: уравниваем на глаз. */
 .facts :is(.mins, .protein, .cold, .warn) svg { scale: .85; }
-:is(.facts, .chips-info) .kcal svg { color: var(--i-kcal); }
-:is(.facts, .chips-info) .protein svg { color: var(--i-protein); }
-:is(.facts, .chips-info) .mins svg { color: var(--i-time); }
-:is(.facts, .chips-info) .keep svg { color: var(--i-keep); }
-:is(.facts, .chips-info) .cold svg { color: var(--i-cold); }
-:is(.facts, .chips-info) .dairy svg { color: var(--i-dairy); }
+.facts .kcal svg { color: var(--i-kcal); }
+.facts .protein svg { color: var(--i-protein); }
+.facts .mins svg { color: var(--i-time); }
+.facts .keep svg { color: var(--i-keep); }
+.facts .cold svg { color: var(--i-cold); }
+.facts .dairy svg { color: var(--i-dairy); }
 .facts .warn { background: color-mix(in oklab, var(--danger) 14%, transparent); color: var(--danger); }
 .facts .warn.maybe { background: none; outline: 1px dashed var(--danger); outline-offset: -1px; }
 
@@ -1304,7 +1341,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .clear { margin-top: var(--space-3); }
 
 /* Поиск по продуктам на экране цен. */
-.price-find { display: block; inline-size: 100%; max-inline-size: 720px; min-height: 48px; margin-bottom: var(--space-3); padding-inline: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); color: inherit; font: inherit; }
+.price-find { display: block; inline-size: 100%; max-inline-size: 720px; min-height: 48px; margin-bottom: var(--space-3); padding-inline: var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-s); background: var(--surface); color: inherit; font: inherit; }
 
 /* Смена языка: страница гаснет перед перезагрузкой и проявляется после неё. */
 @media (prefers-reduced-motion: no-preference) {
@@ -1353,26 +1390,33 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: none; align-items: center;
   min-block-size: 250px; padding: 26px 0 24px 26px; border-radius: 26px; overflow: visible;
 }
-.meals[data-view='plates'] .dish > div { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px 10px; padding: 0 var(--space-2) 0 0; align-self: center; }
+.meals[data-view='plates'] .dish > div { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px 10px; padding: 0 48px 0 0; align-self: center; }
 .meals[data-view='plates'] .dish h2 { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: 1.5rem; line-height: 1.15; }
-.meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 8px; }
-.meals[data-view='plates'] .facts li { min-block-size: 32px; padding-inline: 12px; font-size: .9rem; }
+.meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 12px; }
+.meals[data-view='plates'] .facts li:is(:first-child, .new, .cooked, .warnchip, .warn) { min-block-size: 32px; padding-inline: 12px; font-size: .9rem; }
 .meals[data-view='plates'] .protein { display: inline-flex; }
 .meals .facts .warnchip { background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
 .meals .facts .warnchip.maybe { background: none; border: 1px dashed var(--danger); }
 .meals[data-view='plates'] :is(.cooked, .from) { grid-column: 1 / -1; justify-self: start; margin: 0; }
 .meals[data-view='plates'] .dish > .art {
   order: 0; justify-self: end; inline-size: 256px; block-size: auto; aspect-ratio: 1; border-radius: 50%; margin: -40px 10px 0 0;
-  box-shadow: 0 0 0 8px var(--surface), 0 20px 36px rgb(42 31 26 / .3);
+  box-shadow: 0 0 0 4px var(--surface), 0 8px 20px rgb(42 31 26 / 14%);
+}
+@media (min-width: 900px) {
+  .meals[data-view='plates'] .dish > .art { box-shadow: 0 0 0 4px var(--surface), 0 12px 28px rgb(42 31 26 / 16%); }
 }
 @container (width < 520px) {
-  .meals[data-view='plates'] .dish { grid-template-columns: minmax(0, 1fr) 124px; grid-template-rows: auto auto auto; gap: 12px 10px; min-block-size: 0; padding: 20px 18px 18px 20px; }
+  .meals[data-view='plates'] .dish { grid-template-columns: minmax(0, 1fr) 124px; grid-template-rows: auto auto auto; gap: 12px 16px; min-block-size: 0; padding: 20px 18px 18px 20px; }
   .meals[data-view='plates'] .dish > div { display: contents; }
   .meals[data-view='plates'] .dish h2 { grid-column: 1; grid-row: 1; align-self: center; font-size: 1.25rem; }
-  .meals[data-view='plates'] .dish > .art { grid-column: 2; grid-row: 1; inline-size: 124px; margin: -34px 10px 0 0; }
-  .meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
-  .meals[data-view='plates'] .facts li { min-block-size: 30px; padding-inline: 10px; font-size: .85rem; }
+  .meals[data-view='plates'] .dish > .art { grid-column: 2; grid-row: 1; inline-size: 124px; margin: -34px 0 0; }
+  .meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 12px; }
+  .meals[data-view='plates'] .facts li:is(:first-child, .new, .cooked, .warnchip, .warn) { min-block-size: 30px; padding-inline: 10px; font-size: .85rem; }
   .meals[data-view='plates'] :is(.cooked, .from) { grid-row: 3; }
+}
+@container (width < 360px) {
+  /* На 320px заголовок меньше, чтобы слово не рвалось посреди: до тарелки те же 16px. */
+  .meals[data-view='plates'] .dish h2 { font-size: 1.05rem; }
 }
 
 /* «Главное блюдо»: обед крупно, фото слева, остальные блюда рядом под ним. */

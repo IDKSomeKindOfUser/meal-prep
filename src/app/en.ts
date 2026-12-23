@@ -264,6 +264,7 @@ export const EN: Record<string, string> = {
   'К списку': 'To the list',
   'Чек недели {n}': 'Week {n} bill',
   'Чек недели': 'Week’s bill',
+  'Итоги недели': 'Week summary',
   'За 4 недели {sum}': '{sum} over 4 weeks',
   'Сводка покупок': 'Shopping summary',
   'Бюджет': 'Budget',

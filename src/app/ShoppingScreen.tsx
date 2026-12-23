@@ -144,11 +144,11 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
           <span className={copied === null ? 'warn' : 'sr-only'} role="status">{copied === null ? t('Не удалось скопировать') : copied ? t('Список скопирован') : ''}</span>
           <a className="tonal" href="#prices"><Pencil aria-hidden="true" />{t('Править цены')}</a>
         </div>
-        <p className="hint">{t('Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.')}</p>
       </header>
       <Bought n={all.length} show={all.length > 0 && done === all.length} />
       <Group title={t('Рынок')} cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
       <Group title={t('Магазин')} cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
+      <p className="hint shop-note">{t('Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.')}</p>
     </>
   )
 }
