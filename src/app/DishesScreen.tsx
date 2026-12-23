@@ -8,6 +8,7 @@ import { Ingredients } from './DishScreen'
 import { DishPicture } from './DishPicture'
 import { findDishes, isNew, type DishFilter } from './dishes'
 import { ALLERGEN, amount, daysCount, MEAL, num } from './labels'
+import { EmptyArt } from './EmptyArt'
 import { BackLink, GoIcon, MacroFacts, tintProps, WeightChip, WeightNote } from './parts'
 import { cardHash, recipeHash } from './route'
 import { Steps } from './Steps'
@@ -86,6 +87,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
       </header>
       {found.length === 0 ? (
         <div className="empty dishes-empty">
+          <EmptyArt name="beet" />
           <b>{t('Ничего не нашлось')}</b>
           <p>{filter === 'all' ? t('Нет блюд со словами «{query}». Проверьте написание или поищите по одному слову.', { query: query.trim() }) : t('Нет блюд со словами «{query}» среди выбранного типа. Проверьте написание или поищите по одному слову.', { query: query.trim() })}</p>
           {filter !== 'all' && <button type="button" className="textbtn" onClick={() => onFilter('all')}>{t('Искать среди всех блюд')}</button>}

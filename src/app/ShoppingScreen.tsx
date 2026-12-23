@@ -13,6 +13,10 @@ import { curve, useMorph } from './morph'
 import { still } from './Toast'
 import type { SavedPlan } from './storage'
 import { Num } from './Num'
+import { EmptyArt } from './EmptyArt'
+import { budgetLine, ORDER, checkKey, receipt } from './receipt'
+
+export { ORDER, checkKey }
 
 interface Props {
   plan: SavedPlan
@@ -23,11 +27,8 @@ interface Props {
   onCheck: (key: string, bought: boolean) => void
 }
 
-export const checkKey = (week: number, id: string) => `${week}:${id}`
-
 /** Liquids are bought by volume: grams per millilitre. */
 const DENSITY: Record<string, number> = { milk: 1.03, kefir: 1.03, oil: 0.92, sesoil: 0.92, soy: 1.15, vinegar: 1 }
-export const ORDER = ['Овощи', 'Фрукты', 'Мясо', 'Рыба и креветки', 'Яйца и молочное', 'Крупы и хлеб', 'Консервы', 'Бакалея и соусы']
 
 const trim = (n: number) => num(Math.round(n * 10) / 10)
 const weight = (g: number) => (g >= 1000 ? `${trim(g / 1000)} ${t('кг')}` : `${num(g)} ${t('г')}`)
@@ -102,6 +103,64 @@ function Group({ title, cost, items, week, checked, catalog, onCheck }: {
   )
 }
 
+/** A weekly receipt: totals by aisle, then the whole-term budget. */
+function Receipt({ items, checked, week, weeks, budget, termTotal, catalog }: {
+  items: readonly ShoppingItem[]; checked: ReadonlySet<string>; week: number; weeks: number; budget: number | null; termTotal: number; catalog: Catalog
+}) {
+  const { rows, total, bought, left } = receipt(items, checked, week, (id) => catalog.ingredient(id).category)
+  const line = budgetLine(termTotal, budget)
+  return (
+    <section className="receipt-sec" aria-labelledby="receipt-title">
+      <div className="receipt">
+        <h2 id="receipt-title">{t('Чек за неделю')}</h2>
+        <ul className="receipt-rows">
+          {rows.map((row) => (
+            <li key={row.category} className="receipt-row">
+              <span className="receipt-name">{t(row.category)}</span>
+              <span className="receipt-leader" aria-hidden="true" />
+              <b><Num text={money(row.cost)} /></b>
+            </li>
+          ))}
+        </ul>
+        <ul className="receipt-rows receipt-totals">
+          <li className="receipt-row receipt-grand">
+            <span className="receipt-name">{t('Итого')}</span>
+            <b><Num text={money(total)} /></b>
+          </li>
+          <li className="receipt-row">
+            <span className="receipt-name">{t('Куплено')}</span>
+            <b><Num text={money(bought)} /></b>
+          </li>
+          <li className="receipt-row">
+            <span className="receipt-name">{t('Осталось купить')}</span>
+            <b><Num text={money(left)} /></b>
+          </li>
+        </ul>
+        {line && budget !== null && (
+          <div className="receipt-budget">
+            <ul className="receipt-rows">
+              {weeks !== 1 && (
+                <li className="receipt-row">
+                  <span className="receipt-name">{t('За 4 недели')}</span>
+                  <b><Num text={money(termTotal)} /></b>
+                </li>
+              )}
+              <li className="receipt-row">
+                <span className="receipt-name">{t(weeks === 1 ? 'Бюджет' : 'Бюджет на весь срок')}</span>
+                <b><Num text={money(budget)} /></b>
+              </li>
+            </ul>
+            <p className={line.short ? 'receipt-diff short' : 'receipt-diff'}>
+              <span>{t(line.short ? 'Не хватает' : 'В запасе')}</span>{' '}
+              <b><Num text={`${line.short ? '−' : '+'}${money(line.amount)}`} /></b>
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 /** Plain text of what is still to buy, for a messenger or notes. */
 export function listText(items: ShoppingItem[], catalog: Catalog): string {
   return items
@@ -113,6 +172,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
   const list = report.shopping.weeks[week]!
   const checked = new Set(plan.checked ?? [])
   const all = [...list.market, ...list.store]
+  const nothing = all.length === 0
   const done = all.filter((i) => checked.has(checkKey(week, i.id))).length
   const first = addDays(plan.start, week * 7)
   const [copied, setCopied] = useState<boolean | null>(false)
@@ -140,14 +200,29 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
         </div>
         <p className="hint" role="status">{t('Куплено {done} из {all}', { done, all: all.length })}</p>
         <div className="actions-row">
-          <button ref={copyButton} type="button" className={`link copy-btn${copied === true ? ' is-copied' : ''}`} onClick={copy}><CopyContent copied={copied === true} /></button>
-          <span className={copied === null ? 'warn' : 'sr-only'} role="status">{copied === null ? t('Не удалось скопировать') : copied ? t('Список скопирован') : ''}</span>
+          {!nothing && (
+            <>
+              <button ref={copyButton} type="button" className={`link copy-btn${copied === true ? ' is-copied' : ''}`} onClick={copy}><CopyContent copied={copied === true} /></button>
+              <span className={copied === null ? 'warn' : 'sr-only'} role="status">{copied === null ? t('Не удалось скопировать') : copied ? t('Список скопирован') : ''}</span>
+            </>
+          )}
           <a className="tonal" href="#prices"><Pencil aria-hidden="true" />{t('Править цены')}</a>
         </div>
       </header>
-      <Bought n={all.length} show={all.length > 0 && done === all.length} />
-      <Group title={t('Рынок')} cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
-      <Group title={t('Магазин')} cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
+      {nothing ? (
+        <div className="empty shop-empty">
+          <EmptyArt name="bag" />
+          <b>{t('Покупать ничего не нужно')}</b>
+          <p>{t('Всё для этой недели уже есть дома.')}</p>
+        </div>
+      ) : (
+        <>
+          <Bought n={all.length} show={done === all.length} />
+          <Group title={t('Рынок')} cost={list.marketCost} items={list.market} week={week} checked={checked} catalog={catalog} onCheck={check} />
+          <Group title={t('Магазин')} cost={list.storeCost} items={list.store} week={week} checked={checked} catalog={catalog} onCheck={check} />
+          <Receipt items={all} checked={checked} week={week} weeks={plan.settings.weeks} budget={plan.settings.budget} termTotal={report.shopping.total} catalog={catalog} />
+        </>
+      )}
       <p className="hint shop-note">{t('Соль и специи считаются имеющимися дома. Остаток пачки идёт в следующую неделю.')}</p>
     </>
   )
