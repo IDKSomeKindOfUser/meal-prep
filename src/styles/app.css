@@ -806,9 +806,17 @@ html:has(dialog[open]) { overflow: hidden; }
 /* В6. Касанием карточку блюда тянут влево, за ней кнопка замены. Мышь карточку не тянет. */
 /* Правый край режется по тени карточки: кнопка шире карточки и не выглядывает из-за закрытой. */
 .meals:has(> .swipe) { overflow-x: clip; clip-path: inset(0 calc(var(--space-5) - 6px) 0 0); }
-.meals .dish.swipe { touch-action: pan-y; transition: transform .35s var(--spring), scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); }
+.meals .dish.swipe .swipe-action::before {
+  content: ''; position: absolute; inset-block: 0; z-index: -1; pointer-events: none;
+  inset-inline-start: calc(100% - min(var(--overpull, 0px), var(--radius-card)));
+  inset-inline-end: calc(-1 * var(--overpull, 0px));
+  border-radius: 0 var(--radius-card) var(--radius-card) 0; background: var(--accent);
+  transition: inset-inline-start var(--settle, 350ms) var(--settle-ease, var(--ease)), inset-inline-end var(--settle, 350ms) var(--settle-ease, var(--ease));
+}
+.meals .dish.swipe { touch-action: pan-y; transition: transform .35s var(--spring), scale .2s var(--ease), translate .2s var(--ease), box-shadow .2s var(--ease); transition-duration: var(--settle, 350ms), .2s, .2s, .2s; transition-timing-function: var(--settle-ease, var(--ease)), var(--ease), var(--ease), var(--ease); }
 .meals .dish.swipe.open { transform: translateX(-112px); }
 .meals .dish.swipe.dragging { transition: none; }
+.meals .dish.swipe.dragging .swipe-action::before { transition: none; }
 .meals .dish .swipe-action {
   position: absolute; inset-block: 0; inset-inline-start: calc(100% + var(--space-2)); inline-size: calc(112px - var(--space-2));
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -818,6 +826,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .meals .dish.open .swipe-action, .meals .dish.dragging .swipe-action { visibility: visible; transition: none; }
 @media (prefers-reduced-motion: reduce) { .meals .dish.swipe { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .meals .dish.swipe .swipe-action::before { transition: none; } }
 
 /* В7. На компьютере карточка в «Блюдах» чуть наклоняется за курсором, по ней скользит блик. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
