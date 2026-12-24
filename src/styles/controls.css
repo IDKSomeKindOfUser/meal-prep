@@ -1,0 +1,159 @@
+/* Поля, списки, поиск, чекбоксы, чипы выбора, дни и меню в характере выбранных кнопок (buttons.css). Включаются тем же data-buttons.
+   Поля: .field input, textarea, .rows input, select, поиск. Отметки: чекбоксы покупок, шагов и состава. Стрелки: значок раскрытия у секций.
+   --fill и --edge — заливка и край: состояние меняет только их, форму задаёт вид кнопок. */
+[data-buttons^='k'] {
+  :is(.field input, textarea, .rows input, select, .find input, .narrow, .price-find, .priced input) {
+    --fill: var(--surface); --edge: var(--ink); background: var(--fill); border: 1px solid var(--edge);
+    &[aria-invalid] { --edge: var(--danger); }
+    &:disabled { --fill: var(--track); --edge: var(--control); }
+  }
+  .find input { padding-inline-start: 48px; }
+  /* Крестик лежит внутри поля: своя рамка рядом с рамкой поля двоила край. */
+  .find .find-clear { border: 0; background: none; box-shadow: none; }
+  :is(.buy, .steps, .amounts) input { --fill: var(--surface); --edge: var(--ink); background: var(--fill); border: 2px solid var(--edge); }
+  :is(.buy, .steps, .amounts) input:checked { --fill: var(--accent); --edge: var(--accent); }
+  :is(.chip > span, .active-filters button) { --fill: var(--soft); --edge: transparent; background: var(--fill); }
+  :is(.chip :checked + span, .active-filters button) { --fill: color-mix(in oklab, var(--accent) 16%, var(--surface)); --edge: var(--accent); }
+  .days.days button { --fill: transparent; --edge: transparent; background: var(--fill); }
+  .days.days [aria-pressed='true'] { --fill: var(--accent); --edge: var(--accent); color: var(--on-accent); }
+  :is(.disclose, .week-summary > summary) > svg { box-sizing: border-box; inline-size: 30px; block-size: 30px; padding: 5px; background: var(--soft); color: var(--ink); }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-buttons^='k'] {
+    .chip:hover > span { --fill: color-mix(in oklab, var(--soft), var(--ink) 7%); }
+    :is(.chip:hover :checked + span, .active-filters button:hover) { --fill: color-mix(in oklab, var(--accent) 20%, var(--surface)); }
+    .days.days button:not([aria-pressed='true']):hover { --fill: var(--track); }
+    .days.days [aria-pressed='true']:hover { --fill: color-mix(in oklab, var(--accent), var(--ink) 12%); }
+  }
+}
+@supports (appearance: base-select) {
+  [data-buttons^='k'] {
+    ::picker(select) { border: 1px solid var(--ink); }
+    ::picker(select) { max-inline-size: calc(100vw - 16px); }
+    option { min-block-size: 40px; align-items: center; white-space: normal; }
+    option:checked { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); }
+  }
+}
+
+/* К1 «Пломба»: линия отрыва отделяет значок от поля, отметка и выбранный чип прошиты пунктиром. */
+[data-buttons='k1'] {
+  :is(.field input, textarea, .rows input, select, .find input, .narrow, .price-find, .priced input) { border-radius: 13px; }
+  .find input { background: repeating-linear-gradient(var(--edge) 0 4px, #0000 4px 8px) 41px 0 / 1.5px 100% no-repeat, var(--fill); }
+  :is(.buy, .steps, .amounts) input { border-radius: 7px; border-style: dashed; }
+  :is(.buy, .steps, .amounts) input:checked { border-style: solid; }
+  :is(.chip, .chip input, .chip > span, .active-filters button) { border-radius: 13px; }
+  :is(.chip > span, .active-filters button) { border: 1.5px dashed var(--edge); }
+  .days.days button { border: 1.5px dashed transparent; border-radius: 13px; }
+  .days.days [aria-pressed='true'] { border-color: var(--on-accent); outline-offset: 2px; }
+  :is(.disclose, .week-summary > summary) > svg { border: 1px dashed var(--ink); border-radius: 9px; }
+  nav .nav-pick.nav-pick::before { border-radius: 11px; border: 1.5px dashed var(--on-pick); }
+}
+
+/* К2 «Эмаль»: поле утоплено в корпус, чип и отметка — клавиши на основании, выбранная нажата. */
+[data-buttons='k2'] {
+  :is(.field input, textarea, .rows input, select, .find input, .narrow, .price-find, .priced input) { border-radius: 19px; padding-inline: 18px; box-shadow: inset 0 3px 0 color-mix(in srgb, var(--fill), var(--ink) 12%); }
+  textarea { padding-block: 14px; }
+  .find input { padding-inline: 46px 44px; }
+  :is(.rows, .priced) input { padding-inline: 12px; }
+  :is(.buy, .steps, .amounts) input { border-width: 1px; border-radius: 8px; box-shadow: 0 2px 0 color-mix(in srgb, var(--fill), var(--ink) 48%); }
+  :is(.buy, .steps, .amounts) input:checked { translate: 0 2px; box-shadow: none; }
+  :is(.chip, .chip input, .chip > span, .active-filters button) { border-radius: 19px; }
+  :is(.chip > span, .active-filters button) { box-shadow: 0 3px 0 color-mix(in srgb, var(--fill), var(--ink) 48%); }
+  :is(.chip :checked + span, .active-filters button) { translate: 0 2px; box-shadow: 0 1px 0 color-mix(in srgb, var(--fill), var(--ink) 48%), inset 0 0 0 1px var(--edge); }
+  .days.days button { border-radius: 19px; }
+  .days.days [aria-pressed='true'] { box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), 0 3px 0 color-mix(in srgb, var(--fill), var(--ink) 48%); }
+  :is(.disclose, .week-summary > summary) > svg { border-radius: 50%; box-shadow: 0 2px 0 color-mix(in srgb, var(--soft), var(--ink) 48%); }
+  nav .nav-pick.nav-pick::before { border-radius: 19px; box-shadow: 0 2px 0 color-mix(in srgb, var(--pick), var(--ink) 40%); }
+}
+
+/* К3 «Лента»: косой срез по бокам. Он нарисован фоном, а не clip-path: тот отрезал бы рамку фокуса. !important нужен против прежних фонов при наведении: они стирали бы срез. */
+[data-buttons='k3'] {
+  :is(.field input, textarea, .rows input, select, .find input, .narrow, .price-find, .priced input, .chip > span, .active-filters button, :is(.buy, .steps, .amounts) input, .days button) {
+    --cut: 11px; --line: 1px; border: 0; border-radius: 3px;
+    background:
+      linear-gradient(var(--edge) 0 0) 100% 0 / calc(100% - var(--cut)) var(--line) no-repeat,
+      linear-gradient(var(--edge) 0 0) 0 100% / calc(100% - var(--cut)) var(--line) no-repeat,
+      linear-gradient(to bottom right, #0000 calc(50% - var(--line)), var(--edge) calc(50% - var(--line) + .5px) 50%, var(--fill) calc(50% + .5px)) 0 0 / var(--cut) 100% no-repeat,
+      linear-gradient(to bottom right, var(--fill) calc(50% - .5px), var(--edge) 50% calc(50% + var(--line) - .5px), #0000 calc(50% + var(--line))) 100% 0 / var(--cut) 100% no-repeat,
+      linear-gradient(var(--fill) 0 0) 50% 0 / calc(100% - 2 * var(--cut) + 1px) 100% no-repeat !important;
+  }
+  :is(.field input, textarea, select, .narrow, .price-find) { padding-inline: 22px; }
+  :is(.rows, .priced) input { padding-inline: 16px; }
+  .find input { padding-inline: 48px; }
+  .find .find-icon { inset-inline-start: 19px; }
+  .find .find-clear { inset-inline-end: 8px; }
+  :is(.field input, textarea, .rows input, select, .priced input)[aria-invalid] { --line: 2px; }
+  .days.days button { --cut: 8px; border-radius: 3px; }
+  :is(.buy, .steps, .amounts) input { --cut: 5px; --line: 2px; inline-size: 28px; }
+  :is(.chip, .chip input) { border-radius: 3px; }
+  :is(.chip > span, .active-filters button) { padding-inline: 20px; }
+  :is(.disclose, .week-summary > summary) > svg { inline-size: 36px; padding-inline: 8px; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+  nav .nav-pick.nav-pick::before { border-radius: 0; clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+}
+
+/* К4 «Штамп»: толстый край и жёсткая тень. Поля для ввода без тени: они не нажимаются. */
+[data-buttons='k4'] {
+  :is(.field input, textarea, .rows input, select, .find input, .narrow, .price-find, .priced input) { border-width: 2px; border-radius: 5px; }
+  :is(select, .find input) { box-shadow: 3px 3px 0 var(--ink); }
+  :is(.buy, .steps, .amounts) input { --edge: var(--ink) !important; border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); }
+  :is(.chip, .chip input, .chip > span, .active-filters button) { border-radius: 5px; }
+  :is(.chip > span, .active-filters button) { --edge: var(--ink) !important; border: 2px solid var(--edge); }
+  :is(.chip :checked + span, .active-filters button) { box-shadow: 3px 3px 0 var(--ink); }
+  .days.days button { border: 2px solid transparent; border-radius: 5px; }
+  .days.days [aria-pressed='true'] { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  :is(.disclose, .week-summary > summary) > svg { padding: 4px; border: 2px solid var(--ink); border-radius: 5px; }
+  nav .nav-pick.nav-pick::before { border: 2px solid var(--ink); border-radius: 5px; }
+}
+
+/* К5 «Защёлка»: скругление с одной стороны, выбранное защёлкивается в другую. Значок поля сидит в диске. */
+[data-buttons='k5'] {
+  :is(.field input, textarea, .rows input, .narrow, .price-find, .priced input) { border-radius: 24px 10px 10px 24px; padding-inline-start: 20px; }
+  select { border-radius: 10px 24px 24px 10px; }
+  .find input { padding-inline-start: 50px; border-radius: 24px 10px 10px 24px; }
+  .find .find-icon { box-sizing: border-box; inset-inline-start: 4px; inline-size: 36px; block-size: 36px; padding: 8px; border-radius: 50%; background: var(--ink); color: var(--surface); }
+  :is(.buy, .steps, .amounts) input { border-radius: 50%; }
+  :is(.chip, .chip input, .chip > span, .active-filters button) { border-radius: 22px 10px 10px 22px; }
+  .chip > span { transition: background-color .2s var(--ease), color .2s var(--ease), scale .1s var(--ease), border-radius .25s var(--ease); }
+  :is(.chip :checked + span, .active-filters button) { border-radius: 10px 22px 22px 10px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .days.days button { border-radius: 22px 10px 10px 22px; }
+  .days.days [aria-pressed='true'] { border-radius: 10px 22px 22px 10px; }
+  :is(.disclose, .week-summary > summary) > svg { border-radius: 50%; background: var(--ink); color: var(--surface); }
+  nav .nav-pick.nav-pick::before { border-radius: 10px 22px 22px 10px; }
+}
+
+/* Открытый список и значок в поле выбора: только там, где браузер даёт их оформить. В Firefox и Safari список системный. */
+@supports (appearance: base-select) {
+  [data-buttons='k1'] {
+    :is(.field, .rows) select { gap: 30px; background: repeating-linear-gradient(var(--edge) 0 4px, #0000 4px 8px) calc(100% - 38px) 0 / 1.5px 100% no-repeat, var(--fill); }
+    ::picker(select) { border-radius: 13px; }
+    option { border-radius: 0; }
+    option + option { border-block-start: 1px dashed var(--control); }
+  }
+  [data-buttons='k2'] { ::picker(select) { border-radius: 19px; } option { border-radius: 13px; } }
+  [data-buttons='k3'] { ::picker(select) { border-radius: 3px; border-inline-start: 6px double var(--ink); } option { border-radius: 0; } option:checked { clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); } option { padding-inline: 18px; } }
+  [data-buttons='k4'] { ::picker(select) { border: 2px solid var(--ink); border-radius: 5px; box-shadow: 4px 4px 0 var(--ink); } option { border-radius: 2px; } }
+  [data-buttons='k5'] {
+    :is(.field, .rows) select { padding-inline-end: 5px; }
+    select::picker-icon { display: grid; place-items: center; flex: none; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--ink); color: var(--surface); }
+    ::picker(select) { border-radius: 10px 24px 24px 10px; }
+    option { border-radius: 8px 20px 20px 8px; }
+  }
+}
+/* Системная стрелка стоит у самого края и попадала на срез «Ленты»: прозрачная рамка сдвигает её внутрь. */
+@supports not (appearance: base-select) {
+  [data-buttons='k3'] :is(.field, .rows) select { border-inline-end: 14px solid transparent; background-origin: border-box !important; }
+}
+@media (prefers-reduced-motion: reduce) { [data-buttons='k5'] .chip > span { transition: none; } }
+/* Узкий телефон: число найденных уступает место запросу, трёхзначный рост помещается в поле. */
+@media (max-width: 359px) {
+  [data-buttons^='k'] {
+    .find .find-count { display: none; }
+    .find.find input { padding-inline-end: 40px; }
+    .fields.three input { padding-inline: 14px 8px; }
+  }
+}
+/* Высокая контрастность убирает фоны и тени: край держит обычная рамка. */
+@media (forced-colors: active) {
+  [data-buttons^='k'] :is(.field input, textarea, .rows input, select, .find input, .narrow, .price-find, .priced input, .chip > span, .active-filters button, :is(.buy, .steps, .amounts) input) { border: 1px solid ButtonText; }
+  [data-buttons^='k'] :is(.chip :checked + span, .days [aria-pressed='true'], :is(.buy, .steps, .amounts) input:checked) { border: 3px solid Highlight; }
+}

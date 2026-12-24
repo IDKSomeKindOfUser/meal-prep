@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { askConfirm } from './confirm'
 import { getIngredient, ingredients, prices } from '../data'
 import { defaultCatalog } from '../planner'
-import { RotateCcw } from 'lucide-react'
+import { ResetButton } from './ResetButton'
 import { num } from './labels'
 import { validOverride, type PriceOverrides } from './catalog'
 
@@ -34,7 +34,7 @@ function Row({ id, own, onChange }: { id: string; own: PriceOverrides[string] | 
   return (
     <li>
       <div className="what">
-        <span className="name">{name}</span>
+        <span className="name" tabIndex={-1}>{name}</span>
         {own ? <span className="hint">{t('Ваша цена')}</span> : estimated && <span className="hint">{t('Цена примерная')}</span>}
       </div>
       <label>
@@ -50,12 +50,11 @@ function Row({ id, own, onChange }: { id: string; own: PriceOverrides[string] | 
         </label>
       )}
       {wrong && <p className="warn" id={errId}>{t('Введите число больше нуля')}</p>}
-      {own && (
-        <button type="button" onClick={() => {
-          onChange(null)
-          setPrice(round(packed ? base.pack!.price : base.perKg)); setGrams(String(Math.round(packed ? base.pack!.grams : 1000)))
-        }}><RotateCcw className="bi" aria-hidden="true" />{t('Вернуть {n} ₽', { n: num(Math.round(packed ? base.pack!.price : base.perKg)) })}</button>
-      )}
+      <ResetButton row="" shown={Boolean(own)} label={t('Вернуть {n} ₽', { n: num(Math.round(packed ? base.pack!.price : base.perKg)) })} onReset={(e) => {
+        e.currentTarget.closest('li')?.querySelector<HTMLElement>('.name')?.focus({ preventScroll: true })
+        onChange(null)
+        setPrice(round(packed ? base.pack!.price : base.perKg)); setGrams(String(Math.round(packed ? base.pack!.grams : 1000)))
+      }} />
     </li>
   )
 }
@@ -65,6 +64,7 @@ export function PricesScreen({ overrides, onChange }: Props) {
   /** Rows keep what is typed; a reset of everything starts them over. */
   const [resets, setRound] = useState(0)
   const [query, setQuery] = useState('')
+  const title = useRef<HTMLHeadingElement>(null)
   const live = useRef(true)
   useEffect(() => {
     live.current = true
@@ -76,16 +76,16 @@ export function PricesScreen({ overrides, onChange }: Props) {
     <>
       <div className="top"><BackLink href="#shopping">{t('Назад к покупкам')}</BackLink></div>
       <header>
-        <h1 tabIndex={-1}>{t('Цены и пачки')}</h1>
+        <h1 ref={title} tabIndex={-1}>{t('Цены и пачки')}</h1>
         <p className="sub">{t('Исправьте цену или вес пачки, меню и чек пересчитаются. Новое меню подберётся уже по вашим ценам.')}</p>
-        {count > 0 && (
-          <button type="button" className="textbtn" onClick={async () => {
-            if (!await askConfirm({ text: t('Вернуть все цены к исходным?'), yes: t('Вернуть цены') })) return
-            if (!live.current) return
-            onChange({})
-            setRound((n) => n + 1)
-          }}><RotateCcw className="bi" aria-hidden="true" />{t('Вернуть все цены ({n})', { n: count })}</button>
-        )}
+        <ResetButton row="" shown={count > 0} label={t('Вернуть все цены ({n})', { n: count })} onReset={async () => {
+          if (!await askConfirm({ text: t('Вернуть все цены к исходным?'), yes: t('Вернуть цены') })) return
+          if (!live.current) return
+          onChange({})
+          setRound((n) => n + 1)
+          // After the dialog has given the focus back to the button, which is leaving.
+          requestAnimationFrame(() => title.current?.focus({ preventScroll: true }))
+        }} />
       </header>
       <section>
         <input type="search" className="price-find" autoComplete="off" aria-label={t('Поиск по продукту')} placeholder={t('Найти продукт…')} value={query} onChange={(e) => setQuery(e.target.value)} />

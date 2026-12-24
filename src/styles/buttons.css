@@ -119,10 +119,10 @@
   .tabs button::after { content: none; }
 }
 
-/* «Сбросить» уходит в характере своей кнопки, за 900 мс (LEAVE_MS в ResetButton.tsx). Кнопка тает последней. */
+/* «Сбросить» и похожие кнопки (ResetButton) уходят в характере своей кнопки, за 900 мс (LEAVE_MS в ResetButton.tsx). Кнопка тает последней. */
 [data-buttons^='k'] .reset.reset[data-leaving] { opacity: 1; scale: none; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-buttons^='k'] .actions .reset:not([data-leaving]) { animation: reset-in .3s var(--out) backwards; }
+  [data-buttons^='k'] .reset.reset:not([data-leaving]) { animation: reset-in .3s var(--out) backwards; }
   [data-buttons^='k'] .reset.reset[data-leaving] { animation: reset-melt .85s linear both; }
   /* Уход начинается с того положения, до которого кнопку нажали: поза нажатия держится, а отрыв добавляется к ней другими свойствами или переходом. */
   [data-buttons='k1'] .reset.reset.reset[data-leaving] { --turn: -9deg; --shift: -2px; --drop: 1px; }

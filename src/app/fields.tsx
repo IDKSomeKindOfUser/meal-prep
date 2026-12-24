@@ -2,6 +2,7 @@ import { t } from './i18n'
 import { ChevronDown, X } from 'lucide-react'
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import type { Ingredient } from '../data/types'
+import { ResetButton } from './ResetButton'
 
 export type Option<T> = readonly [T, ReactNode]
 export const options = <K extends string>(labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k): Option<K> => [k, labels[k]])
@@ -30,12 +31,12 @@ export function Choice<T extends string | number>({ name, legend, hint, error, o
 }
 
 /** Unchecks everything. It goes away with the last check, so the focus moves to the first checkbox. */
-function ClearAll({ onClick }: { onClick: () => void }) {
+function ClearAll({ shown, onClick }: { shown: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="textbtn clear" onClick={(e) => {
-      e.currentTarget.parentElement?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true })
+    <ResetButton row="clear" shown={shown} label={t('Снять все')} icon={<X className="bi" aria-hidden="true" />} onReset={(e) => {
+      e.currentTarget.closest('.clear')?.parentElement?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true })
       onClick()
-    }}><X className="bi" aria-hidden="true" />{t('Снять все')}</button>
+    }} />
   )
 }
 
@@ -57,7 +58,7 @@ export function Checks<T extends string>({ name, legend, hint, error, options, v
           </label>
         ))}
       </div>
-      {clearable && value.length > 0 && <ClearAll onClick={() => onChange([])} />}
+      {clearable && <ClearAll shown={value.length > 0} onClick={() => onChange([])} />}
       {hint && <p className="hint">{hint}</p>}
       {error && <p className="warn" id={`${name}-error`}>{error}</p>}
     </fieldset>
@@ -95,7 +96,7 @@ export function Disclose({ id, title, children }: { id: string; title: ReactNode
 export function ProductChecks({ products, value, onChange }: { products: Ingredient[]; value: string[]; onChange: (value: string[]) => void }) {
   return (
     <div>
-      {value.length > 0 && <ClearAll onClick={() => onChange([])} />}
+      <ClearAll shown={value.length > 0} onClick={() => onChange([])} />
       {[...new Set(products.map((p) => p.category))].map((category) => (
         <Checks key={category} legend={t(category)} value={value} onChange={onChange}
           options={products.filter((p) => p.category === category).map((p) => [p.id, t(p.name)] as const)} />

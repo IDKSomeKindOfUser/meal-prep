@@ -12,6 +12,7 @@ import {
   type Own, type OwnProduct, type OwnRecipe, type RecipeDraft,
 } from './own'
 import { ProductDialog } from './ProductDialog'
+import { ResetButton } from './ResetButton'
 import { askConfirm } from './confirm'
 import { clearText } from './recipeText'
 
@@ -211,15 +212,17 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
           {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
           {changed && <p className="hint enter">{t('Изменения не сохранены.')}</p>}
           <button type="submit" className="go" disabled={busy}><Check className="bi" aria-hidden="true" />{t('Сохранить рецепт')}</button>
-          {changed && (
-            <button type="button" className="textbtn" onClick={async () => {
-              if (!await askConfirm({ text: t('Отменить изменения? Введённое пропадёт.'), yes: t('Отменить изменения'), no: t('Продолжить правку'), danger: true })) return
-              if (!live.current) return
-              setDraft(latest.current.saved)
-              if (latest.current.id === 'new') clearText()
-              setSubmitted(false)
-            }}><X className="bi" aria-hidden="true" />{t('Отменить изменения')}</button>
-          )}
+          <ResetButton shown={changed} label={t('Отменить изменения')} icon={<X className="bi" aria-hidden="true" />} onReset={async (e) => {
+            // The dialog gives the focus back to this button, not to «Сохранить»: the person may refuse.
+            const button = e.currentTarget
+            button.focus({ preventScroll: true })
+            if (!await askConfirm({ text: t('Отменить изменения? Введённое пропадёт.'), yes: t('Отменить изменения'), no: t('Продолжить правку'), danger: true })) return
+            if (!live.current) return
+            setDraft(latest.current.saved)
+            if (latest.current.id === 'new') clearText()
+            setSubmitted(false)
+            requestAnimationFrame(() => (button.previousElementSibling as HTMLElement | null)?.focus({ preventScroll: true }))
+          }} />
           {exists && (inMenu
             ? <p className="hint">{t('Блюдо есть в текущем меню. Чтобы удалить рецепт, сначала замените блюдо.')}</p>
             : <button type="button" className="textbtn" disabled={busy} onClick={async () => {

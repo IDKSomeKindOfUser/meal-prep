@@ -5,6 +5,7 @@ import { vegPieces } from './labels'
 import { isKnown } from './leftovers'
 import { useModal } from './modal'
 import { amountUnit, number, OWN_CATEGORY, type Own } from './own'
+import { ResetButton } from './ResetButton'
 import { ORDER } from './ShoppingScreen'
 import { ingredients } from '../data'
 import type { Catalog } from '../planner/types'
@@ -95,7 +96,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
             })}
           </ul>
         )}
-        {shown.length > 0 && <button type="button" className="textbtn" onClick={() => { setRows([]); focusLater('home-add') }}><Trash2 className="bi" aria-hidden="true" />{t('Убрать всё')}</button>}
+        <ResetButton row="" shown={shown.length > 0} label={t('Убрать всё')} icon={<Trash2 className="bi" aria-hidden="true" />} onReset={() => { setRows([]); focusLater('home-add') }} />
         <div className="add-home">
           <div className="field">
             <label htmlFor="home-add">{t('Есть ещё продукт')}</label>

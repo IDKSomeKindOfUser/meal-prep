@@ -1,11 +1,12 @@
 import { t } from './i18n'
 import { BackLink } from './parts'
-import { useMemo, type MouseEvent } from 'react'
-import { Check, RotateCcw, Sparkles } from 'lucide-react'
+import { useMemo, useRef, type MouseEvent } from 'react'
+import { Check, Sparkles } from 'lucide-react'
 import { alternatives, type Alternative, type Report } from '../planner'
 import { ALL_SLOTS, type Slot } from '../planner/types'
 import { blockDays } from './DishScreen'
 import { DishPicture } from './DishPicture'
+import { ResetButton } from './ResetButton'
 import { goalTone, num, proteinTone, money, signed, SLOT } from './labels'
 import { dishHash } from './route'
 import type { Catalog } from '../planner/types'
@@ -26,6 +27,7 @@ interface Props {
 
 export function SwapScreen({ plan, report, block: index, slot, catalog, busy, onBack, onChoose, onResetWishes }: Props) {
   const { menu, settings } = plan
+  const title = useRef<HTMLHeadingElement>(null)
   const options = useMemo(() => alternatives(menu, index, slot, settings, catalog), [menu, index, slot, settings, catalog])
   const { block, day } = report.blocks[index]!
   const now = day.dishes[ALL_SLOTS.indexOf(slot)]!.recipe
@@ -67,7 +69,7 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
     <>
       <div className="top"><BackLink href={dishHash(index, slot)} onClick={onBack}>{t('Назад к рецепту')}</BackLink></div>
       <header>
-        <h1 tabIndex={-1}>{t('Чем заменить')}</h1>
+        <h1 ref={title} tabIndex={-1}>{t('Чем заменить')}</h1>
         <p className="sub">{t('Сейчас: {name}. {slot}, {days}.', { name: t(now.name), slot: SLOT[slot], days: blockDays(plan.start, block) })}</p>
         <p className="sub">
           {block.days > 1 && t('Блюдо сменится на все эти дни. ')}
@@ -75,11 +77,10 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
         </p>
       </header>
       {options.length === 0 && <section><p>{t('Других блюд под ваши ограничения нет. Ослабьте их в настройках и соберите меню заново.')}</p></section>}
-      {wished.length > 0 && (
-        <div className="options-head">
-          <button type="button" className="textbtn" disabled={busy} onClick={() => onResetWishes(block.cookDay)}><RotateCcw className="bi" aria-hidden="true" />{t('Сбросить пожелания')}</button>
-        </div>
-      )}
+      <ResetButton row="options-head" shown={wished.length > 0} label={t('Сбросить пожелания')} disabled={busy} onReset={() => {
+        title.current?.focus({ preventScroll: true })
+        onResetWishes(block.cookDay)
+      }} />
       {wished.length > 0 && list(wished, true)}
       {wished.length > 0 && rest.length > 0 && <p className="options-rest">{t('Остальные блюда')}</p>}
       {rest.length > 0 && list(rest)}
