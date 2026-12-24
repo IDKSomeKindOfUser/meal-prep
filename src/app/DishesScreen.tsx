@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { FilterDialog } from './FilterPanel'
+import { activeFilters, applyFilters, NO_FILTERS, type DishFilters } from './dishFilters'
 import { lang, spiceText, stepsOf, t } from './i18n'
-import { ChefHat, Clock, Milk, Pencil, Refrigerator, Scale, Search, ShoppingBasket, Snowflake, TriangleAlert, X } from 'lucide-react'
+import { ChefHat, Clock, Milk, Pencil, Refrigerator, Scale, Search, ShoppingBasket, SlidersHorizontal, Snowflake, TriangleAlert, X } from 'lucide-react'
 import { recipeAllergens, recipeLactose } from '../data'
 import type { Allergen, MealType, Recipe } from '../data/types'
 import type { Catalog, Slot } from '../planner/types'
@@ -9,7 +11,7 @@ import { DishPicture } from './DishPicture'
 import { findDishes, isNew, type DishFilter } from './dishes'
 import { ALLERGEN, amount, daysCount, MEAL, num } from './labels'
 import { EmptyArt } from './EmptyArt'
-import { BackLink, GoIcon, MacroFacts, MealTag, tintProps, WeightChip, WeightNote } from './parts'
+import { BackLink, GoIcon, MacroFacts, MealTag, Measure, tintProps, WeightChip, WeightNote } from './parts'
 import { cardHash, recipeHash } from './route'
 import { Steps } from './Steps'
 import { swap } from './transition'
@@ -37,9 +39,11 @@ interface ListProps {
   onFilter: (filter: DishFilter) => void
   query: string
   onQuery: (query: string) => void
+  filters: DishFilters
+  onFilters: (filters: DishFilters) => void
 }
 
-export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery }: ListProps) {
+export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery, filters, onFilters }: ListProps) {
   const [cascade] = useState(() => !cascaded)
   useEffect(() => { cascaded = true }, [])
   const [searching, setSearching] = useState(query !== '')
@@ -48,7 +52,9 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
   const opener = useRef<HTMLButtonElement>(null)
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
-  const found = findDishes(catalog.recipes, filter, query, today)
+  const [choosing, setChoosing] = useState(false)
+  const active = activeFilters(filters, catalog.ingredient)
+  const found = applyFilters(findDishes(catalog.recipes, filter, query, today), filters, catalog.ingredient)
   const finish = () => { setSearching(false); setClosing(false); requestAnimationFrame(() => opener.current?.focus()) }
   // The field folds back into the round button first, then the button takes its place.
   const close = () => {
@@ -78,19 +84,28 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
           </search>
         </div>
         <p className="sub">{t('Все блюда планировщика: что в них есть и сколько они хранятся.')}</p>
-        <div className="tabs filters" role="group" aria-label={t('Тип блюда')}>
-          {FILTERS.map((f) => (
-            <button key={f.value} type="button" aria-pressed={f.value === filter} onClick={() => swap(() => onFilter(f.value))}>{f.label}</button>
-          ))}
+        <div className="filter-row">
+          <div className="tabs filters" role="group" aria-label={t('Тип блюда')}>
+            {FILTERS.map((f) => (
+              <button key={f.value} type="button" aria-pressed={f.value === filter} onClick={() => swap(() => onFilter(f.value))}>{f.label}</button>
+            ))}
+          </div>
+          <button type="button" className="textbtn filter-open" aria-haspopup="dialog" onClick={() => setChoosing(true)}><SlidersHorizontal className="bi" aria-hidden="true" />{active.length > 0 ? t('Фильтры: {n}', { n: active.length }) : t('Фильтры')}</button>
+          <p className="found" role="status">{query || active.length > 0 ? t('Найдено: {n}', { n: num(found.length) }) : ''}</p>
         </div>
-        <p className="found" role="status">{query ? t('Найдено: {n}', { n: num(found.length) }) : ''}</p>
+        {active.length > 0 && (
+          <ul className="active-filters" aria-label={t('Включённые фильтры')}>
+            {active.map((a) => <li key={a.key}><button type="button" aria-label={t('Снять фильтр «{name}»', { name: a.label })} onClick={() => onFilters(a.without)}>{a.label}<X aria-hidden="true" /></button></li>)}
+          </ul>
+        )}
       </header>
       {found.length === 0 ? (
         <div className="empty dishes-empty">
           <EmptyArt name="beet" />
           <b>{t('Ничего не нашлось')}</b>
-          <p>{filter === 'all' ? t('Нет блюд со словами «{query}». Проверьте написание или поищите по одному слову.', { query: query.trim() }) : t('Нет блюд со словами «{query}» среди выбранного типа. Проверьте написание или поищите по одному слову.', { query: query.trim() })}</p>
-          {filter !== 'all' && <button type="button" className="textbtn" onClick={() => onFilter('all')}><Search className="bi" aria-hidden="true" />{t('Искать среди всех блюд')}</button>}
+          <p>{active.length > 0 ? t('Под все фильтры сразу не подходит ни одно блюдо. Снимите часть из них.') : filter === 'all' ? t('Нет блюд со словами «{query}». Проверьте написание или поищите по одному слову.', { query: query.trim() }) : t('Нет блюд со словами «{query}» среди выбранного типа. Проверьте написание или поищите по одному слову.', { query: query.trim() })}</p>
+          {active.length > 0 && <button type="button" className="textbtn" onClick={() => onFilters(NO_FILTERS)}><X className="bi" aria-hidden="true" />{t('Сбросить фильтры')}</button>}
+          {active.length === 0 && filter !== 'all' && <button type="button" className="textbtn" onClick={() => onFilter('all')}><Search className="bi" aria-hidden="true" />{t('Искать среди всех блюд')}</button>}
         </div>
       ) : (
         <ul className={cascade ? 'meals all-dishes cascade' : 'meals all-dishes'}>
@@ -115,6 +130,7 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
           })}
         </ul>
       )}
+      {choosing && <FilterDialog catalog={catalog} value={filters} onChange={onFilters} found={found.length} onClose={() => setChoosing(false)} />}
     </>
   )
 }
@@ -145,12 +161,12 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
         </dl>
         <DishPicture recipe={recipe} />
         <ul className="chips-info" aria-label={t('Коротко о блюде')}>
-          <li className="mins"><Clock aria-hidden="true" />{t('около {n} мин.', { n: recipe.minutes })}</li>
-          <li className="mins"><Scale aria-hidden="true" />{t('порция ≈ {n} г', { n: num(Math.round(recipe.cookedGrams / 10) * 10) })}</li>
+          <li className="mins"><Clock aria-hidden="true" /><Measure text={t('около {n} мин.', { n: recipe.minutes })} n={String(recipe.minutes)} /></li>
+          <li className="mins"><Scale aria-hidden="true" /><Measure text={t('порция ≈ {n} г', { n: num(Math.round(recipe.cookedGrams / 10) * 10) })} n={num(Math.round(recipe.cookedGrams / 10) * 10)} /></li>
           <WeightChip recipe={recipe} />
-          <li className="keep"><Refrigerator aria-hidden="true" />{t('в холодильнике {days}', { days: daysCount(recipe.keepDays) })}</li>
-          {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />{t('можно заморозить')}</li>}
-          {(lactose !== 'none' || contains.includes('milk')) && <li className="cold"><Milk aria-hidden="true" />{LACTOSE[lactose]}</li>}
+          <li className="keep"><Refrigerator aria-hidden="true" /><Measure text={t('в холодильнике {days}', { days: daysCount(recipe.keepDays) })} n={String(recipe.keepDays)} /></li>
+          {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" /><span>{t('можно заморозить')}</span></li>}
+          {(lactose !== 'none' || contains.includes('milk')) && <li className="cold"><Milk aria-hidden="true" /><span>{LACTOSE[lactose]}</span></li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
           {may.length > 0 && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: names(may) })}</li>}
         </ul>

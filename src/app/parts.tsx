@@ -46,7 +46,7 @@ export function CoverMeal({ slot }: { slot: Slot }) {
 }
 
 /** «552 ккал» with the number apart from its unit, so a chip can set them in two lines. */
-function Measure({ text, n }: { text: string; n: string }) {
+export function Measure({ text, n }: { text: string; n: string }) {
   const at = text.indexOf(n)
   return <span>{text.slice(0, at)}<b>{n}</b>{text.slice(at + n.length)}</span>
 }
@@ -67,7 +67,7 @@ export function MacroFacts({ kcal, protein, minutes, keepDays }: { kcal: number;
 export function WeightChip({ recipe }: { recipe: Recipe }) {
   const weight = weightOf(recipe)
   if (weight === null) return null
-  return weight === 'light' ? <li><Feather aria-hidden="true" />{t('лёгкое')}</li> : <li><Weight aria-hidden="true" />{t('тяжёлое')}</li>
+  return weight === 'light' ? <li className="weight"><Feather aria-hidden="true" /><span>{t('лёгкое')}</span></li> : <li className="weight"><Weight aria-hidden="true" /><span>{t('тяжёлое')}</span></li>
 }
 
 /** Goes with the chip: what it is based on. */

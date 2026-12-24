@@ -119,6 +119,41 @@
   .tabs button::after { content: none; }
 }
 
+/* «Сбросить» уходит в характере своей кнопки, за 900 мс (LEAVE_MS в ResetButton.tsx). Кнопка тает последней. */
+[data-buttons^='k'] .reset.reset[data-leaving] { opacity: 1; scale: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-buttons^='k'] .actions .reset:not([data-leaving]) { animation: reset-in .3s var(--out) backwards; }
+  [data-buttons^='k'] .reset.reset[data-leaving] { animation: reset-melt .85s linear both; }
+  [data-buttons='k1'] .reset[data-leaving]::after, [data-buttons='k1'] .reset[data-leaving] > :is(svg, .copy-icons):first-child:not(.go-icon) { animation: reset-tear .85s both; }
+  [data-buttons='k2'] .reset.reset[data-leaving] { animation: reset-press .85s var(--out) both, reset-melt .85s linear both; }
+  [data-buttons='k2'] .reset[data-leaving] > :is(svg, .copy-icons):first-child:not(.go-icon) { animation: reset-lamp .4s .12s linear both; }
+  [data-buttons='k3'] .reset.reset[data-leaving] { animation: reset-wipe .8s cubic-bezier(.65, 0, .35, 1) both; }
+  [data-buttons='k4'] .reset.reset[data-leaving] { animation: reset-lift .8s both; }
+  [data-buttons='k5'] .reset.reset[data-leaving] { animation: reset-latch .4s var(--out) both, reset-melt .85s linear both; }
+  [data-buttons='k5'] .reset[data-leaving]::after { animation: reset-disc .4s var(--bounce) both; }
+  [data-buttons='k5'] .reset[data-leaving] > :is(svg, .copy-icons):first-child:not(.go-icon) { animation: reset-disc-icon .4s var(--bounce) both; }
+}
+@media (prefers-reduced-motion: reduce) { [data-buttons^='k'] .reset.reset[data-leaving] { opacity: 0; } }
+@keyframes reset-in { from { opacity: 0; } }
+@keyframes reset-melt { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+/* Корешок надрывается сверху, отходит вниз влево и отделяется. */
+@keyframes reset-tear {
+  0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  28% { transform: translate(-2px, 1px) rotate(-10deg); animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  60%, 100% { transform: translate(-10px, 12px) rotate(-20deg); }
+}
+@keyframes reset-press { 25%, 100% { translate: 0 3px; box-shadow: 0 0 0 var(--base); } }
+@keyframes reset-lamp { to { opacity: .2; } }
+@keyframes reset-wipe { from { clip-path: polygon(0 0, 100% 0, 100% 100%, -11px 100%); } to { clip-path: polygon(calc(100% + 11px) 0, calc(100% + 11px) 0, 100% 100%, 100% 100%); } }
+@keyframes reset-lift {
+  0% { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  45% { opacity: 1; translate: -2px -6px; box-shadow: 8px 12px 0 color-mix(in srgb, var(--ink) 25%, transparent); }
+  100% { opacity: 0; translate: -3px -14px; box-shadow: 12px 20px 0 transparent; }
+}
+@keyframes reset-latch { to { padding-inline: 16px 54px; border-radius: 10px 28px 28px 10px; } }
+@keyframes reset-disc { to { inset-inline-start: calc(100% - 43px); } }
+@keyframes reset-disc-icon { to { inset-inline-start: calc(100% - 34px); } }
+
 /* Круглые кнопки с одной иконкой: у ::after там подсказка, поэтому вид задаёт сама кнопка. */
 [data-buttons^='k'] :is(.find-open, .find-clear, .remove) { background: var(--soft); color: var(--ink); border: 1px solid var(--ink); }
 [data-buttons='k1'] :is(.find-open, .find-clear, .remove) { border-radius: 13px; border-style: dashed; }

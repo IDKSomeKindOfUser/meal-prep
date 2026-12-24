@@ -28,6 +28,8 @@ import { RecipeScreen, clearDraft } from './app/RecipeScreen'
 const RecipesScreen = lazy(() => import('./app/RecipesScreen').then((m) => ({ default: m.RecipesScreen })))
 import { CardScreen, DishesScreen } from './app/DishesScreen'
 import type { DishFilter } from './app/dishes'
+import { FilterSide } from './app/FilterPanel'
+import { NO_FILTERS } from './app/dishFilters'
 import { cardHash, cookHash, dishHash, navDirection, parseHash, swapHash, type MainScreen } from './app/route'
 import { NavBadge, leftToBuy } from './app/NavBadge'
 const SettingsScreen = lazy(() => import('./app/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
@@ -98,6 +100,7 @@ export function App() {
   const [shopWeek, setShopWeek] = useState(0)
   const [dishFilter, setDishFilter] = useState<DishFilter>('all')
   const [dishQuery, setDishQuery] = useState('')
+  const [dishFilters, setDishFilters] = useState(NO_FILTERS)
   const [busy, setBusy] = useState(false)
   const [missing, setMissing] = useState<Missing[]>([])
   /** `previous` is the menu to bring back, `after` the menu it was replaced with. */
@@ -368,7 +371,7 @@ export function App() {
           ) : route.screen === 'credits' ? (
             <Suspense fallback={null}><CreditsScreen /></Suspense>
           ) : route.screen === 'dishes' ? (
-            <DishesScreen catalog={catalog} today={today} filter={dishFilter} onFilter={setDishFilter} query={dishQuery} onQuery={setDishQuery} />
+            <DishesScreen catalog={catalog} today={today} filter={dishFilter} onFilter={setDishFilter} query={dishQuery} onQuery={setDishQuery} filters={dishFilters} onFilters={setDishFilters} />
           ) : route.screen === 'card' ? (
             card ? <CardScreen key={card.id} recipe={card} catalog={catalog} isOwn={state.own.recipes.some((r) => r.id === card.id)} />
               : <><div className="top"><BackLink href="#dishes">{t('Назад к рецептам')}</BackLink></div><header><h1 tabIndex={-1}>{t('Рецепт не найден')}</h1><p className="sub">{t('Возможно, его удалили.')}</p></header></>
@@ -445,7 +448,8 @@ export function App() {
               onBuild={(left) => void build({ ...home.settings, ...(Object.keys(left).length > 0 && { home: left }) }, home.first, home.form)} />
           )}
           </div>
-          {screen === 'settings' ? <SettingsSide plan={plan} />
+          {route.screen === 'dishes' ? <FilterSide catalog={catalog} value={dishFilters} onChange={setDishFilters} />
+            : screen === 'settings' ? <SettingsSide plan={plan} />
             : !plan || !report ? null
             : route.screen === 'swap' ? <SwapSide report={report} block={route.block} slot={route.slot} />
             : route.screen === 'cook' ? <CookSide plan={plan} report={report} catalog={catalog} day={route.day} />

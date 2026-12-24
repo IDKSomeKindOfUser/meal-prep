@@ -117,7 +117,6 @@ export const circleEnd = (x: number, y: number, w: number, h: number) => Math.hy
 /** Theme change: the new theme spreads as a circle from `from`. Without motion it just switches. */
 export function themeCircle(change: () => void, from: Element | null | undefined) {
   const root = document.documentElement
-  if (root.dataset.look === 'new') { fade(change, 250); return }
   if (still() || !from) { change(); return }
   const r = from.getBoundingClientRect()
   const x = r.left + r.width / 2

@@ -1,63 +1,107 @@
-/* Чипы питания из макета этапа 51: Ч1 «Капли», Ч2 «Кассета», Ч3 «Флажки», Ч4 «Чек». Включаются признаком data-chips на <html>.
-   .ico — показатель карточки, .chips-info — то же на экране блюда. Срок хранения (.keep) на карточке есть только у новых чипов. */
+/* Чипы питания: Ч1 «Капли», Ч2 «Кассета», Ч3 «Флажки», Ч4 «Чек». Включаются признаком data-chips на <html>.
+   .ico — показатель карточки, .chips-info — то же на экране блюда. Срок хранения (.keep) на карточке есть только у новых чипов.
+   У всех четырёх видов показатели идут первыми, предупреждения начинаются с новой строки, значок стоит у первой строки текста. */
 ul.facts > .only-new { display: none; }
-ul.facts > .ico b { font-weight: inherit; }
+ul.facts > .ico b, .chips-info b { font-weight: inherit; }
 [data-chips^='ch'] {
   ul.facts > .only-new { display: inline-flex; }
-  ul.facts .ico b, .chips-info b { font-variant-numeric: tabular-nums; }
-  ul.facts > :is(.warnchip, .warn), .chips-info > .warnchip { align-items: center; gap: 6px; min-block-size: 0; line-height: 1.2; font-weight: 700; color: var(--danger); }
-  ul.facts > .warn { scale: none; outline: 0; font-size: .875rem; text-align: start; }
-  ul.facts > :is(.warnchip, .warn) svg { flex: none; inline-size: 17px; block-size: 17px; }
-  ul.facts > :is(.warnchip, .warn).maybe, .chips-info > .warnchip.maybe { color: var(--ink); font-weight: 600; }
+  ul.facts > :is(.ico, .weight, .warnchip), .chips-info > li {
+    align-items: flex-start; gap: 6px; min-block-size: 0; max-inline-size: 100%; margin: 0; border: 0; outline: 0; scale: none;
+    font-size: .875rem; font-weight: 600; line-height: 1.25; text-align: start; color: var(--ink);
+  }
+  ul.facts > :is(.ico, .weight, .warnchip) svg, .chips-info > li svg { flex: none; inline-size: 17px; block-size: 17px; scale: none; }
+  ul.facts .ico b, .chips-info b { font-variant-numeric: tabular-nums; font-weight: 800; }
+  ul.facts > :is(.ico:not(.warn), .weight) > span { white-space: nowrap; }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn) { font-weight: 700; color: var(--danger); overflow-wrap: break-word; text-wrap: pretty; }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn).maybe { border: 0; font-weight: 600; color: var(--ink); }
 }
 
-/* Ч1: мягкие капли на фоне страницы. */
+/* Ч1 и Ч3 стоят в строку. Пустой ::before переносит предупреждения на новую строку. */
+:is([data-chips='ch1'], [data-chips='ch3']) {
+  ul.facts, .chips-info { gap: 6px; }
+  :is(ul.facts, .chips-info):has(> :is(.warnchip, .warn))::before { content: ''; order: 1; flex: 0 0 100%; }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn, .cooked) { order: 2; }
+}
+
+:is([data-chips='ch2'], [data-chips='ch4']) .meals ul.facts:has(> .ico) > .cooked { grid-row: auto; order: 3; }
+
+/* Сетка чипов не распирает карточку «Главного блюда», а её ширину видит @container ниже. */
+:is([data-chips='ch2'], [data-chips='ch4']) .meals[data-view='spotlight'] .dish > div { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
+
+/* Ч1: мягкие капли на фоне страницы. Скругление в половину строки: в две строки капля остаётся каплей, текст не упирается в дугу. */
 [data-chips='ch1'] {
-  ul.facts > .ico:not(.warn), .chips-info > li { background: var(--ground); border: 0; border-radius: 30px; padding: 7px 10px; }
-  ul.facts > :is(.warnchip, .warn), .chips-info > .warnchip { background: var(--risk); border: 0; border-radius: 30px; padding: 7px 10px; }
-  ul.facts > :is(.warnchip, .warn).maybe, .chips-info > .warnchip.maybe { background: var(--surface); border: 1px dashed var(--control); }
+  ul.facts > :is(.ico, .weight, .warnchip), .chips-info > li { padding: 7px 13px 7px 10px; border-radius: 16px; background: var(--ground); }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn) { background: var(--risk); }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn).maybe { background: none; box-shadow: inset 0 0 0 1px var(--line); }
 }
 
-/* Ч2: показатели стоят в одной кассете, предупреждения строками под ней. */
+/* Ч2: показатели и предупреждения — ряды одной кассеты, скруглены только её внешние углы. */
 [data-chips='ch2'] {
-  ul.facts:has(> .ico) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 0; align-items: stretch; }
-  ul.facts:has(> .ico) > li:not(.ico:not(.warn)) { grid-column: 1 / -1; justify-self: start; }
+  --r: 14px;
+  ul.facts:has(> .ico) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+  ul.facts:has(> .ico) > li:not(.ico:not(.warn)) { grid-column: 1 / -1; }
+  ul.facts:has(> .ico) > :is(.new, .cooked, li:first-child) { justify-self: start; }
+  ul.facts:has(> .ico) > :is(.new, li:first-child) { margin-block-end: 8px; }
+  ul.facts:has(> .ico) > .cooked { margin-block-start: 8px; }
   ul.facts:has(> .ico):not(:has(> .protein)) > .kcal { grid-column: span 2; }
-  ul.facts > .ico:not(.warn) { display: block; padding: 9px 3px; background: var(--ground); border: 0; border-radius: 0; text-align: center; color: var(--muted); font-size: .8125rem; font-weight: 650; line-height: 1.15; }
+  ul.facts > .ico:not(.warn) { display: block; padding: 9px 3px; background: var(--ground); border-radius: 0; text-align: center; color: var(--muted); font-size: .8125rem; line-height: 1.2; }
   ul.facts > .ico:not(.warn) + .ico:not(.warn) { border-inline-start: 1px solid var(--line); }
-  ul.facts > .ico:not(.warn).kcal { border-start-start-radius: 13px; border-end-start-radius: 13px; }
-  ul.facts > .ico:not(.warn).keep { border-start-end-radius: 13px; border-end-end-radius: 13px; }
-  ul.facts > .ico:not(.warn) svg { display: inline-block; inline-size: 17px; block-size: 17px; margin-inline-end: 3px; vertical-align: -3px; stroke-width: 2.2; scale: none; }
+  ul.facts > .ico:not(.warn) svg { display: inline-block; inline-size: 16px; block-size: 16px; margin-inline-end: 4px; vertical-align: -2px; stroke-width: 2.2; }
+  ul.facts > .ico:not(.warn) > span { white-space: normal; }
   ul.facts > .ico:not(.warn) b { color: var(--ink); font-size: 1.125rem; font-weight: 860; }
   ul.facts > .ico:not(.warn) b::after { content: '\A'; white-space: pre; }
-  @media (max-width: 359px) { ul.facts > .ico:not(.warn) { padding-inline: 0; font-size: .75rem; b { font-size: 1rem; } svg { inline-size: 14px; block-size: 14px; margin-inline-end: 2px; vertical-align: -2px; } } }
-  .chips-info { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 0; }
-  .chips-info > li:not(.warnchip) { justify-content: flex-start; gap: 7px; min-height: 48px; padding: 8px 12px; background: var(--ground); border-radius: 0; line-height: 1.15; }
-  .chips-info > li:nth-child(odd of :not(.warnchip)) { border-start-start-radius: 13px; border-end-start-radius: 13px; }
-  .chips-info > li:nth-child(even of :not(.warnchip)) { border-inline-start: 1px solid var(--line); border-start-end-radius: 13px; border-end-end-radius: 13px; }
-  .chips-info > li:nth-child(odd of :not(.warnchip)):nth-last-child(1 of :not(.warnchip)) { grid-column: 1 / -1; border-radius: 13px; }
-  ul.facts > :is(.warnchip, .warn), .chips-info > .warnchip { grid-column: 1 / -1; min-height: 24px; padding: 0 0 0 8px; background: none; border: 0; border-inline-start: 3px solid currentColor; border-radius: 0; }
-  ul.facts > :is(.warnchip, .warn).maybe, .chips-info > .warnchip.maybe { background: none; border: 0; border-inline-start: 3px dotted var(--control); }
+  @media (max-width: 359px) { ul.facts > .ico:not(.warn) { padding-inline: 0; font-size: .75rem; b { font-size: 1rem; } svg { inline-size: 14px; block-size: 14px; margin-inline-end: 3px; } } }
+  /* Маленькая карточка рядом с «Главным блюдом»: значок встаёт над числом во всех ячейках сразу. */
+  @container (max-width: 220px) { ul.facts > .ico:not(.warn) svg { display: block; margin: 0 auto 2px; } }
+  .chips-info { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .chips-info > li:not(.warnchip) { align-items: center; padding: 9px 8px 9px 11px; background: var(--ground); border-radius: 0; text-wrap: balance; }
+  @media (max-width: 359px) { .chips-info > li:not(.warnchip) { gap: 5px; padding-inline: 8px 4px; font-size: .8125rem; } }
+  .chips-info > li:nth-child(even of :not(.warnchip)) { border-inline-start: 1px solid var(--line); }
+  .chips-info > li:nth-child(n + 3 of :not(.warnchip)) { border-block-start: 1px solid var(--line); }
+  .chips-info > li:nth-child(odd of :not(.warnchip)):nth-last-child(1 of :not(.warnchip)) { grid-column: 1 / -1; }
+  ul.facts > :is(.weight, .warnchip, .warn), .chips-info > .warnchip { display: flex; grid-column: 1 / -1; padding: 8px 12px 8px 11px; border-block-start: 1px solid var(--line); border-radius: 0; background: var(--ground); }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn):not(.maybe) { background: var(--risk); }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn).maybe { border-block-start: 1px solid var(--line); background: var(--ground); }
+  ul.facts > .kcal.ico:not(.warn), .chips-info > li:first-child { border-start-start-radius: var(--r); }
+  ul.facts > .keep.ico:not(.warn), .chips-info > li:nth-child(2) { border-start-end-radius: var(--r); }
+  ul.facts:not(:has(> :is(.weight, .warnchip, .warn))) > .kcal, .chips-info:not(:has(> .warnchip)) > li:nth-last-child(2):nth-child(odd) { border-end-start-radius: var(--r); }
+  ul.facts:not(:has(> :is(.weight, .warnchip, .warn))) > .keep, .chips-info > li:last-child { border-end-end-radius: var(--r); }
+  ul.facts > :nth-last-child(1 of :is(.weight, .warnchip, .warn)), .chips-info > :is(.warnchip, :nth-child(odd)):last-child { border-end-start-radius: var(--r); border-end-end-radius: var(--r); }
+  /* Совсем узкая карточка: четыре ячейки встают два на два. */
+  @container (max-width: 150px) {
+    ul.facts:has(> .ico) { grid-template-columns: 1fr 1fr; }
+    ul.facts > .ico:not(.warn) svg { display: inline-block; margin: 0 4px 0 0; }
+    ul.facts > .protein.ico:not(.warn) { border-start-end-radius: var(--r); }
+    ul.facts > .mins.ico:not(.warn) { border-inline-start: 0; }
+    ul.facts > :is(.mins, .keep).ico:not(.warn) { border-block-start: 1px solid var(--line); }
+    ul.facts > .keep.ico:not(.warn) { border-start-end-radius: 0; }
+    ul.facts:not(:has(> :is(.weight, .warnchip, .warn))) > .kcal.ico:not(.warn) { border-end-start-radius: 0; }
+    ul.facts:not(:has(> :is(.weight, .warnchip, .warn))) > .mins.ico:not(.warn) { border-end-start-radius: var(--r); }
+  }
 }
 
-/* Ч3: цветные флажки с вырезом снизу. Ширина по числу, поэтому «552» не переносится. */
+/* Ч3: цветные флажки с вырезом на свободном крае. Запас справа больше на глубину выреза. */
 [data-chips='ch3'] {
-  ul.facts { gap: 7px 6px; }
-  ul.facts > .ico:not(.warn), .chips-info > li:not(.warnchip) { background: var(--tint, var(--soft)); border: 0; border-radius: 6px 6px 0 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 5px), 0 100%); padding: 7px 9px 12px; }
-  ul.facts > .ico:not(.warn) { white-space: nowrap; }
-  ul.facts > .ico:not(.warn) b { font-size: 1rem; font-weight: 820; }
+  ul.facts > :is(.ico, .weight, .warnchip), .chips-info > li {
+    padding: 7px 15px 7px 9px; border-radius: 5px 0 0 5px; background: var(--tint, var(--ground));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  }
   .kcal { --tint: var(--tint-kcal); } .protein { --tint: var(--tint-protein); } .mins { --tint: var(--tint-time); } :is(.keep, .cold) { --tint: var(--tint-keep); }
-  ul.facts > :is(.warnchip, .warn), .chips-info > .warnchip { background: none; border: 1px solid currentColor; border-radius: 6px; padding: 5px 9px; }
-  ul.facts > :is(.warnchip, .warn).maybe, .chips-info > .warnchip.maybe { border: 1px dotted var(--control); }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn) { --tint: var(--risk); }
+  :is(ul.facts, .chips-info) > :is(.warnchip, .warn).maybe { background: var(--ground); }
 }
 
-/* Ч4: строки чека с отточием. */
+/* Ч4: строки чека. Слева значок, справа число с подписью, между ними отточие. Предупреждения под чертой. */
 [data-chips='ch4'] {
-  ul.facts:has(> .ico), .chips-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
-  ul.facts:has(> .ico) > li:not(.ico:not(.warn)), .chips-info > .warnchip { grid-column: 1 / -1; justify-self: start; }
-  ul.facts > .ico:not(.warn), .chips-info > li:not(.warnchip) { gap: 6px; padding: 4px 0; background: none; border: 0; border-bottom: 1px dotted var(--control); border-radius: 0; }
-  ul.facts > .ico:not(.warn) > span { flex: 1; display: flex; justify-content: space-between; gap: 6px; }
-  ul.facts > .ico:not(.warn) b { order: 2; font-size: 1rem; font-weight: 820; }
-  ul.facts > :is(.warnchip, .warn), .chips-info > .warnchip { padding: 0; background: none; border: 0; border-radius: 0; font-size: .9375rem; }
-  ul.facts > .warn svg, :is(ul.facts, .chips-info) > .warnchip svg { inline-size: 26px; block-size: 26px; padding: 4px; border-radius: 6px; background: var(--risk); }
+  --col: 102px;
+  &:lang(en) { --col: 116px; }
+  ul.facts:has(> .ico), .chips-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--col), 40%)), 1fr)); gap: 7px 14px; max-inline-size: 480px; }
+  .chips-info { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, 40%)), 1fr)); max-inline-size: none; }
+  ul.facts:has(> .ico) > li:not(.ico:not(.warn)), .chips-info > .warnchip { grid-column: 1 / -1; }
+  ul.facts:has(> .ico) > :is(.new, .cooked, li:first-child) { justify-self: start; }
+  ul.facts:has(> .ico):not(:has(> .protein)) > .kcal { grid-column: 1 / -1; }
+  ul.facts > :is(.ico, .weight, .warnchip), .chips-info > li { display: flex; padding: 0; background: none; border-radius: 0; }
+  :is(ul.facts > :is(.ico:not(.warn), .weight), .chips-info > li:not(.warnchip))::after { content: ''; order: 1; flex: 1; min-inline-size: 4px; block-size: 14px; border-block-end: 2px dotted var(--control); opacity: .6; }
+  :is(ul.facts > :is(.ico:not(.warn), .weight), .chips-info > li:not(.warnchip)) > span { order: 2; white-space: normal; text-align: end; }
+  :is(ul.facts, .chips-info) > :nth-child(1 of :is(.warnchip, .warn)) { padding-block-start: 8px; border-block-start: 1px dashed var(--control); }
 }

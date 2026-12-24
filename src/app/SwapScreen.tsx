@@ -1,7 +1,7 @@
 import { t } from './i18n'
 import { BackLink } from './parts'
 import { useMemo, type MouseEvent } from 'react'
-import { Check, RotateCcw } from 'lucide-react'
+import { Check, RotateCcw, Sparkles } from 'lucide-react'
 import { alternatives, type Alternative, type Report } from '../planner'
 import { ALL_SLOTS, type Slot } from '../planner/types'
 import { blockDays } from './DishScreen'
@@ -37,16 +37,16 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
   }
   const wished = options.filter((o) => o.wished)
   const rest = options.filter((o) => !o.wished)
-  const list = (items: Alternative[]) => (
-    <ul className="options">
+  const list = (items: Alternative[], wishes = false) => (
+    <ul className={wishes ? 'options wishes' : 'options'}>
       {items.map(({ recipe, kcal, protein, costChange, wished: match }) => {
         const used = usedIn(recipe.id)
         const over = settings.budget === null ? 0 : total + costChange - settings.budget
         return (
-          <li key={recipe.id}>
+          <li key={recipe.id} className={match ? 'wish-hit' : undefined}>
             <span className="thumb"><DishPicture recipe={recipe} /></span>
             <div>
-              {match && <p className="wishtag">{t('По вашим пожеланиям')}</p>}
+              {match && <p className="wishtag"><Sparkles aria-hidden="true" />{t('По вашим пожеланиям')}</p>}
               <h2>{t(recipe.name)}</h2>
               <p className="time">{t('{n} мин', { n: recipe.minutes })}</p>
               {used && <p className="used">{used}</p>}
@@ -80,7 +80,7 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
           <button type="button" className="textbtn" disabled={busy} onClick={() => onResetWishes(block.cookDay)}><RotateCcw className="bi" aria-hidden="true" />{t('Сбросить пожелания')}</button>
         </div>
       )}
-      {wished.length > 0 && list(wished)}
+      {wished.length > 0 && list(wished, true)}
       {wished.length > 0 && rest.length > 0 && <p className="options-rest">{t('Остальные блюда')}</p>}
       {rest.length > 0 && list(rest)}
     </>

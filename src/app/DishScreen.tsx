@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { Struck } from './Drawn'
 import { spiceText, stepsOf, t } from './i18n'
-import { BackLink, CoverMeal, tintProps, WeightChip, WeightNote } from './parts'
+import { BackLink, CoverMeal, Measure, tintProps, WeightChip, WeightNote } from './parts'
 import { dishTints } from './tints'
 import { ArrowLeftRight, Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
 import { recipeAllergens } from '../data'
@@ -100,11 +100,11 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
         <DishPicture recipe={recipe} />
         <CoverMeal slot={slot} />
         <ul className="chips-info" aria-label={t('Коротко о блюде')}>
-          <li className="mins"><Clock aria-hidden="true" />{t('около {n} мин.', { n: recipe.minutes })}</li>
-          <li className="mins"><Scale aria-hidden="true" />{t('порция ≈ {n} г', { n: num(portion) })}</li>
+          <li className="mins"><Clock aria-hidden="true" /><Measure text={t('около {n} мин.', { n: recipe.minutes })} n={String(recipe.minutes)} /></li>
+          <li className="mins"><Scale aria-hidden="true" /><Measure text={t('порция ≈ {n} г', { n: num(portion) })} n={num(portion)} /></li>
           <WeightChip recipe={recipe} />
-          <li className="keep"><Refrigerator aria-hidden="true" />{t('в холодильнике {days}', { days: daysCount(recipe.keepDays) })}</li>
-          {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" />{t('можно заморозить')}</li>}
+          <li className="keep"><Refrigerator aria-hidden="true" /><Measure text={t('в холодильнике {days}', { days: daysCount(recipe.keepDays) })} n={String(recipe.keepDays)} /></li>
+          {recipe.freezable && <li className="cold"><Snowflake aria-hidden="true" /><span>{t('можно заморозить')}</span></li>}
           {contains.length > 0 && <li className="warnchip"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
           {may.length > 0 && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: names(may) })}</li>}
         </ul>

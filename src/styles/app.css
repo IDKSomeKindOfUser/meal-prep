@@ -1,7 +1,7 @@
 /* Значения и правила описаны в DESIGN.md. */
 *, ::before, ::after { box-sizing: border-box; }
 * { margin: 0; }
-html { scrollbar-gutter: stable; scroll-padding-bottom: 96px; accent-color: var(--accent); scrollbar-color: var(--control) var(--ground); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-bottom: 96px; accent-color: var(--accent); scrollbar-color: var(--control) var(--ground); }
 body { overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent;
   background: var(--ground); color: var(--ink); caret-color: var(--accent);
   font: 400 var(--text-m) / 1.35 var(--font); font-variant-numeric: tabular-nums;
@@ -19,8 +19,10 @@ body { overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent;
   :where(input:not([type=checkbox], [type=radio], [type=range]), textarea, select):focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 }
 h1:focus { outline: none; }
+/* В установленном приложении страница не тянется за край и не перезагружается свайпом вниз. */
+@media (display-mode: standalone) { html { overscroll-behavior-y: none; } }
 a, button, summary, label, select { touch-action: manipulation; }
-button, .back, .chip, nav a, .tabs, .days { user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, .back, .chip, nav a, .tabs, .days { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .skip { position: fixed; inset-block-start: var(--space-2); inset-inline: 0; inline-size: fit-content; margin-inline: auto; z-index: 10; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-button); background: var(--accent); color: var(--on-accent); font-weight: 700; transform: translateY(-200%); }
 .skip:focus-visible { transform: none; }
 h1 { font-size: var(--text-xl); font-weight: 800; line-height: 1.1; text-wrap: balance; }
@@ -59,10 +61,12 @@ body::after {
 
 /* Навигация: снизу на телефоне, панель слева на компьютере. Активный пункт — таблетка. */
 nav {
-  position: fixed; z-index: 3; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  /* Запас снизу постоянный, а сама панель сдвигается: так её фон доходит до края экрана и под системной полосой Android. */
+  --chin: env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px));
+  position: fixed; z-index: 3; inset: auto 0 calc(env(safe-area-inset-bottom, 0px) - var(--chin)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: color-mix(in oklab, var(--surface) 78%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
-  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line); padding-bottom: var(--chin);
 }
 nav a { position: relative; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: inherit; font-size: var(--text-s); font-weight: 600; }
 @media (max-width: 359px) { nav a { font-size: 12px; } }
@@ -238,6 +242,14 @@ section > .meals { padding-inline: 0; }
 /* Счётчик шагов с тонкой полосой. */
 .progress { margin-bottom: var(--space-2); }
 .progress p { margin: 0 0 var(--space-1); color: var(--muted); font-size: var(--text-s); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Нейросеть: в настройках и в форме рецепта. Полоса загрузки здесь стоит на своём месте, а не липнет к верху экрана. */
+.model-loader { display: grid; gap: var(--space-3); justify-items: start; }
+.model-loader > .progress { position: static; inline-size: 100%; margin: 0; padding: 0; background: none; }
+.model-loader > .warn:empty { display: none; }
+.about-model { display: grid; gap: var(--space-3); margin: 0; }
+.about-model dt { font-weight: 700; }
+.about-model dd { margin: 2px 0 0; color: var(--muted); }
+@media (min-width: 640px) { .about-model > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-4); } .about-model dd { margin: 0; } }
 .progress .track { block-size: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 /* Полоса растёт плавно и чуть дольше, чем рисуется галочка. */
 .progress .track i { display: block; block-size: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transition: scale .7s var(--ease-in-out); }
@@ -260,7 +272,12 @@ section > .meals { padding-inline: 0; }
 .options .warn { margin: 0; color: var(--danger); }
 .options li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
 .options .thumb .art { border-radius: var(--radius-thumb); inline-size: 64px; block-size: 64px; }
-.options .wishtag { margin: 0 0 var(--space-1); color: var(--accent); font-weight: 700; }
+/* Блюда по пожеланиям: своя карточка в цвет главного с рамкой, метка залита целиком. */
+.options.wishes { background: color-mix(in oklab, var(--accent) 7%, var(--surface)); box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-card); }
+.options.wishes li { border-color: color-mix(in oklab, var(--accent) 30%, var(--line)); }
+.options.wishes :is(.time, p.facts) { color: var(--ink); }
+.options .wishtag { display: flex; align-items: center; gap: 5px; inline-size: fit-content; margin: 0 0 6px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; line-height: 1.25; }
+.options .wishtag svg { flex: none; inline-size: 15px; block-size: 15px; }
 .options-head { display: flex; justify-content: flex-end; max-width: 760px; margin: 0 var(--space-5) var(--space-2); }
 .options-rest { max-width: 760px; margin: var(--space-5) 0 var(--space-2); padding: 0 var(--space-5); color: var(--muted); font-size: var(--text-s); font-weight: 700; }
 .facts { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
@@ -983,6 +1000,8 @@ html:has(dialog[open]) { overflow: hidden; }
   main { max-width: 1440px; margin-inline: auto; }
   .page { grid-template-columns: minmax(0, 1fr) 340px; }
 }
+/* Большой монитор: содержимое занимает место рядом с меню, а не висит узкой колонкой. */
+@media (min-width: 1800px) { main { max-width: 1680px; } }
 
 /* Приготовлено: метка в карточке дня. */
 .facts .cooked { color: var(--accent); font-weight: 600; }
@@ -1325,26 +1344,45 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .find-open { transition: background-color .2s var(--ease), scale .3s var(--spring), opacity .2s var(--ease); }
 @starting-style { .find-open { scale: .6; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .find input, .find-open, .find-clear { transition: none; } }
-.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); max-width: none; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); inline-size: fit-content; max-inline-size: 100%; }
 .filters button { flex: 1 1 auto; padding-inline: var(--space-2); }
 @media (min-width: 480px) { .filters button { flex: 0 1 auto; padding-inline: var(--space-4); } }
 .found:empty { display: none; }
 .found { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-s); }
 .find-count { display: none; }
-/* На телефоне фильтры занимают всю ширину, и места под строку «Найдено: N» нет: число стоит прямо в поле, полная строка остаётся для скринридера.
+/* На телефоне число найденных стоит прямо в поле поиска, а строка «Найдено: N» остаётся для скринридера. Её видно, только когда включены фильтры.
    Поле занимает место рядом с заголовком, а заголовок не сжимается и не рвётся посреди слова. */
 @media (max-width: 479px) {
-  .dishes-head .found { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+  .dishes-head:not(:has(.active-filters)) .found { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
   .title-row h1 { flex: none; }
   .find[data-open] { flex: 1 1 0; min-inline-size: 0; justify-content: flex-end; }
   .find[data-open] input { inline-size: 100%; }
   .find-count { display: block; position: absolute; inset-inline-end: 44px; color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; pointer-events: none; }
   .find:has(.find-count) input { padding-inline-end: 84px; }
 }
-/* Шире фильтры не тянутся, и счётчик встаёт справа в их строке, не сдвигая карточки ни при открытии поиска, ни на первой букве. */
-@media (min-width: 480px) {
-  .dishes-head { position: relative; }
-  .dishes-head .found { position: absolute; inset-inline-end: var(--space-5); inset-block-end: var(--space-3); block-size: 48px; display: flex; align-items: center; margin: 0; }
+/* Типы блюд, кнопка «Фильтры» и счётчик. Место под счётчик есть всегда, поэтому карточки не сдвигаются ни при открытии поиска, ни на первой букве. */
+.dishes-head { container-type: inline-size; }
+.filter-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.dishes-head .filter-row { margin-block-start: var(--space-3); }
+.dishes-head .filter-row > * { margin-block: 0; }
+.filter-row > .filters { flex: 0 1 auto; }
+.dishes-head .filter-row > .found { margin: 0 0 0 auto; }
+@container (width < 720px) { .filter-row > .filters { flex: 0 0 auto; } .filter-row::before { content: ''; order: 1; flex: 1 0 100%; block-size: 0; margin-block-start: calc(-1 * var(--space-2)); } .filter-row > .filter-open, .filter-row > .found { order: 2; } }
+@media (max-width: 479px) { .filter-row > .filters { inline-size: 100%; } }
+/* Включённые фильтры: каждый снимается нажатием. */
+.active-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.active-filters button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-button); background: color-mix(in oklab, var(--accent) 16%, var(--surface)); color: var(--accent); font: inherit; font-weight: 600; text-align: start; cursor: pointer; transition: background-color .2s var(--ease), scale .1s var(--ease); }
+.active-filters button:active { scale: .97; }
+.active-filters svg { flex: none; inline-size: 16px; block-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .active-filters button:hover { background: color-mix(in oklab, var(--accent) 20%, var(--surface)); } }
+/* Панель фильтров: от 1180px колонка справа, уже — окно по кнопке. */
+.filter-side { gap: var(--space-5); }
+.filter-side > .actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 52px; margin: 0; }
+.narrow { inline-size: 100%; min-block-size: 48px; margin-block-start: var(--space-3); padding-inline: var(--space-3); border: 1px solid var(--control); border-radius: var(--radius-s); background: var(--surface); color: var(--ink); font: inherit; }
+@media (max-width: 1179px) { .filter-side { display: none; } }
+@media (min-width: 1180px) {
+  .filter-open.filter-open.filter-open { display: none; }
+  .side.filter-side { max-block-size: calc(100dvh - 2 * var(--space-5)); overflow-y: auto; overscroll-behavior: contain; }
 }
 .dishes-empty, .shop-empty { margin: var(--space-6) var(--space-5) 0; }
 
@@ -1394,6 +1432,9 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
   /* Четыре карточки в ряд, если хватает ширины, иначе две: ряд из трёх и одной смотрится оборванным. */
   .meals { grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 3 * var(--gap)) / 4, (960px - 100%) * 999, (100% - var(--gap)) / 2), 1fr)); }
   .meals .dish > .art, .meals .dish:has(> div) > .art { aspect-ratio: 3 / 2; }
+  /* Готовка: шагов мало, фото крупнее. */
+  .meals.cook-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meals.cook-list .dish > .art, .meals.cook-list .dish:has(> div) > .art { aspect-ratio: 2 / 1; }
 }
 /* Карточка демо на приветствии как в демо В7: тип и «ккал · мин» в ряд, название, состав, БЖУ. На «Сегодня» свои виды, они ниже. */
 .dish.rich :is(.sum, .about, .bju) { display: none; }
@@ -1492,7 +1533,7 @@ header > .textbtn { margin-top: var(--space-3); }
 .meals[data-view] .protein { display: none; }
 
 /* «Тарелки»: название и время слева, круглое фото справа выходит за край карточки. */
-.meals[data-view='plates'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); row-gap: calc(var(--gap) + 18px); padding-block-start: 18px; }
+.meals[data-view='plates'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(440px, (100% - var(--gap)) / 2)), 1fr)); row-gap: calc(var(--gap) + 18px); padding-block-start: 18px; }
 .meals[data-view='plates'] .dish {
   grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: none; align-items: center;
   min-block-size: 250px; padding: 26px 0 24px 26px; border-radius: 26px; overflow: visible;
@@ -1600,6 +1641,5 @@ header > .textbtn { margin-top: var(--space-3); }
 /* Нажатая «Приготовлено» залита главным цветом и внутри карточек, где у вторичных кнопок своя заливка. */
 :root:not([data-buttons^='k']) .tonal[data-on] { background: var(--accent); }
 @media (hover: hover) and (pointer: fine) { :root:not([data-buttons^='k']) .tonal[data-on]:hover { background: color-mix(in oklab, var(--accent), var(--ink) 14%); } }
-@media (min-width: 480px) { .dishes-head .found { padding-inline-end: var(--space-4); } }
 /* График и чек занимают всю ширину карточки, а не ширину самой длинной строки. */
 .week-summary::details-content { justify-self: stretch; }

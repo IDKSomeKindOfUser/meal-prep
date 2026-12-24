@@ -3,10 +3,16 @@
   "short_name": "Prepka",
   "description": "Меню на неделю, список покупок и план готовки",
   "lang": "ru",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#221c19",
-  "theme_color": "#221c19",
+  "background_color": "#15110f",
+  "theme_color": "#15110f",
+  "shortcuts": [
+    { "name": "Покупки", "url": "/#shopping" },
+    { "name": "Рецепты", "url": "/#dishes" }
+  ],
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

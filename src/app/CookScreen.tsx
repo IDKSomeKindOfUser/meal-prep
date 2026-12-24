@@ -69,7 +69,7 @@ export function CookScreen({ plan, report, day }: Props) {
         <section>
           <h2>{t('По порядку')}</h2>
           <p>{t('Самое долгое ставьте первым. Следующее блюдо — когда освободится прибор.')}</p>
-          <ol className="meals">
+          <ol className="meals cook-list">
             {order.steps.map((s) => row(s.item, `${t(s.tool)[0]!.toUpperCase()}${t(s.tool).slice(1)}, ${s.start ? t('через {n} мин', { n: s.start }) : t('сразу')}`))}
           </ol>
         </section>
@@ -77,7 +77,7 @@ export function CookScreen({ plan, report, day }: Props) {
       {order.meanwhile.length > 0 && (
         <section>
           <h2>{order.steps.length > 0 ? t('Пока всё готовится') : t('Без готовки')}</h2>
-          <ul className="meals">{order.meanwhile.map((r) => row(r))}</ul>
+          <ul className="meals cook-list">{order.meanwhile.map((r) => row(r))}</ul>
         </section>
       )}
       <section>

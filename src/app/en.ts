@@ -830,4 +830,20 @@ export const EN: Record<string, string> = {
   'Калории по дням рядом с вашей нормой': 'Calories by day next to your target',
   'Собираем пример меню…': 'Making a sample menu…',
   'Пример сейчас не собрался.': 'The sample could not be made right now.',
+  // About the model
+  'Где работает': 'Where it runs', 'В браузере на этом устройстве, текст читает его видеочип. Если он не справится, а вы вошли в аккаунт, текст прочитает сторонний сервис Kilo.': 'In the browser on this device, its graphics chip reads the text. If the chip fails and you are signed in, Kilo, a third-party service, reads the text.',
+  'Если не скачивать': 'Without the download', 'Простые фразы сайт разберёт сам. Остальные после входа в аккаунт читает Kilo.': 'The site handles simple phrases itself. Kilo reads the rest once you are signed in.',
+  'Кто собирает меню': 'Who makes the menu', 'Обычный алгоритм. Он считает калории, белок и бюджет, а нейросеть только читает вашу фразу.': 'A regular algorithm. It counts calories, protein and budget, the AI model only reads your phrase.',
+  'Что скачается': 'What is downloaded', 'Модель Qwen3.5-2B, {size} ГБ. Для работы ей нужно около 2 ГБ видеопамяти. Загрузку можно прервать и продолжить, а модель потом удалить.': 'The Qwen3.5-2B model, {size} GB. It needs about 2 GB of video memory to run. You can stop and resume the download, and delete the model later.',
+  // Recipe filters
+  'Фильтры': 'Filters', 'Фильтры: {n}': 'Filters: {n}', 'Включённые фильтры': 'Active filters', 'Снять фильтр «{name}»': 'Remove the "{name}" filter', 'Сбросить фильтры': 'Reset filters',
+  'Под все фильтры сразу не подходит ни одно блюдо. Снимите часть из них.': 'No dish fits all the filters at once. Remove some of them.',
+  'Есть продукты': 'With ingredients', 'В блюде будет всё, что вы отметите.': 'The dish will have everything you tick.',
+  'Нет продуктов': 'Without ingredients', 'Блюда хотя бы с одним из них не покажем.': 'Dishes with any of these will be hidden.',
+  'Найти продукт': 'Find an ingredient', 'Такого продукта нет ни в одном блюде.': 'No dish has this ingredient.',
+  'Особенности': 'Features', 'Кухня': 'Cuisine', 'Любая из отмеченных': 'Any of the ticked',
+  'Без аллергенов': 'Without allergens', 'Убрать блюда, где есть или возможны': 'Hide dishes that contain or may contain',
+  'Показать {dishes}': 'Show {dishes}', 'Таких блюд нет': 'No such dishes',
+  'до {n} мин': 'up to {n} min', 'до {n} ккал': 'up to {n} kcal', 'от {n} г': 'from {n} g', 'белка от {n} г': 'protein from {n} g', 'без: {name}': 'no {name}',
+  'Лёгкое': 'Light', 'Не острое': 'Not spicy', 'Хранится от 4 дней': 'Keeps for 4+ days',
 }
