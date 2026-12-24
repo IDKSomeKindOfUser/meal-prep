@@ -42,6 +42,7 @@ import { SwapScreen } from './app/SwapScreen'
 import { Today } from './app/Today'
 import { Toast } from './app/Toast'
 import { Welcome } from './app/Welcome'
+import { ResetButton } from './app/ResetButton'
 import { cardPhoto, heroPhoto, transition, turnBack, whenShown } from './app/transition'
 import { describeMenu, replaceDish, type Missing } from './planner'
 import { ALL_SLOTS, type Settings, type Slot } from './planner/types'
@@ -104,7 +105,7 @@ export function App() {
   const [busy, setBusy] = useState(false)
   const [missing, setMissing] = useState<Missing[]>([])
   /** `previous` is the menu to bring back, `after` the menu it was replaced with. */
-  const [message, setMessage] = useState<{ text: string; previous: SavedPlan | null; keepChecked?: boolean; after?: string; form?: Form } | null>(null)
+  const [message, setMessage] = useState<{ text: string; /** The previous menu is back: the toast keeps its width while the undo button leaves. */ returned?: boolean; previous: SavedPlan | null; keepChecked?: boolean; after?: string; form?: Form } | null>(null)
   const [asking, setAsking] = useState(false)
   /** A rebuild that waits for the user to confirm what is left at home. */
   const [home, setHome] = useState<{ left: Record<string, number>; settings: Settings; first: string; form?: Form } | null>(null)
@@ -332,16 +333,16 @@ export function App() {
           <Toast value={message}>{(message) => (
             <>
               <span className="msg">{message.text}</span>
-              <span className="acts">
-              {message.previous && (
-                <button type="button" onClick={() => {
+              <span className="acts" data-wide={message.previous || message.returned ? '' : undefined}>
+              <ResetButton shown={!!message.previous} label={t('Вернуть прошлое')} onReset={(e) => {
+                  (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus({ preventScroll: true })
                   const { previous, keepChecked = false } = message
                   if (!previous) return
                   // Карточки дня или открытое блюдо переворачиваются обратно на прошлые.
                   turnBack(() => setState((s) => ({ ...s, form: message.form ?? s.form, plan: undoPlan(s.plan, previous, keepChecked) })))
-                  setMessage({ text: t('Прошлое меню возвращено.'), previous: null })
-                }}>{t('Вернуть прошлое')}</button>
-              )}
+                  // The page is frozen until the cards start to turn: the farewell of the button would be half over by then.
+                  void whenShown().then(() => setMessage((m) => m?.previous === previous ? { text: t('Прошлое меню возвращено.'), previous: null, returned: true } : m))
+                }} />
               <button type="button" className="quiet" onClick={() => setMessage(null)}>{t('Скрыть')}</button>
               </span>
             </>

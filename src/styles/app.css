@@ -317,6 +317,8 @@ p.facts > span:last-child { flex-basis: 100%; }
 /* Текст слева, кнопки справа одной группой: при переносе уходят на строку целиком. */
 .toasts p { gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); }
 .toasts .msg { flex: 1 1 22ch; }
+/* Уведомление с «Вернуть прошлое» не меняет ширину, когда кнопка уходит: иначе «Скрыть» прыгает. */
+.toasts p:has([data-wide]) { inline-size: 100%; }
 .toasts .acts { display: flex; gap: var(--space-2); margin-inline-start: auto; }
 .toasts button { min-height: 44px; padding: 0 var(--space-4); border: 0; border-radius: 999px; background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; white-space: nowrap; }
 .toasts button.quiet { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); }
@@ -776,6 +778,9 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Уведомление с «Вернуть прошлое» остаётся над летящими карточками. */
 :root:is([data-dir='deal'], [data-dir='undo']) .toasts { view-transition-name: toasts; }
 ::view-transition-group(toasts) { z-index: 5; animation: none; }
+/* Прощание кнопки видно с первого кадра: прежний снимок уведомления не просвечивает. */
+::view-transition-old(toasts) { display: none; }
+::view-transition-new(toasts) { animation: none; }
 /* Кубик на кнопке крутится, пока меню собирается. */
 @keyframes dice-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: no-preference) {
