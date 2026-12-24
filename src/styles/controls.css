@@ -144,6 +144,29 @@
   [data-buttons='k3'] :is(.field, .rows) select { border-inline-end: 14px solid transparent; background-origin: border-box !important; }
 }
 @media (prefers-reduced-motion: reduce) { [data-buttons='k5'] .chip > span { transition: none; } }
+/* Зачёркивание в форме кнопок. Линия лежит под буквами, а текст приглушён цветом, а не прозрачностью: читаются и слова, и линия.
+   Волна от руки остаётся у прежних кнопок. Проявление по словам (clip-path) общее, оно в app.css. */
+[data-buttons^='k'] {
+  .struck .sw { isolation: isolate; }
+  .strike { --cross: color-mix(in oklab, var(--accent) 80%, var(--surface)); z-index: -1; background: no-repeat 0 56% / 100% 2px linear-gradient(var(--cross) 0 0); }
+  .strike path { display: none; }
+  .struck > span:is(:first-child, :last-child) .strike { inset-inline-start: 0; inline-size: calc(100% + .3em); }
+  .struck > span:last-child .strike { inline-size: 100%; }
+  :is(.amounts, .steps) .ticked { opacity: 1; }
+  :is(.amounts, .steps) .ticked .struck { color: var(--muted); }
+}
+/* Пломба: линия отрыва. */
+[data-buttons='k1'] .strike { background: 0 56% / 8px 2px repeat-x linear-gradient(90deg, var(--cross) 5px, transparent 5px); }
+/* Эмаль: широкий мягкий мазок. */
+[data-buttons='k2'] .strike { --cross: color-mix(in oklab, var(--accent) 42%, var(--surface)); background-size: 100% 7px; }
+/* Лента: две тонкие параллельные линии, как полосы на её кнопках. */
+[data-buttons='k3'] .strike { background: 0 56% / 100% 5px no-repeat linear-gradient(var(--cross) 1px, transparent 1px 4px, var(--cross) 4px); }
+/* Штамп: прямая жирная черта. */
+[data-buttons='k4'] .strike { background-size: 100% 3px; }
+/* Защёлка: тонкий засов, его круглая головка стоит перед первой буквой. */
+[data-buttons='k5'] .struck > span:first-child .strike { inset-inline-start: -8px; inline-size: calc(100% + 8px + .3em); }
+[data-buttons='k5'] .struck > span:only-child .strike { inline-size: calc(100% + 8px); }
+[data-buttons='k5'] .struck > span:first-child .strike { background: radial-gradient(circle closest-side, var(--cross) 92%, transparent) 0 56% / 7px 7px no-repeat, linear-gradient(var(--cross) 0 0) 0 56% / 100% 2px no-repeat; }
 /* Узкий телефон: число найденных уступает место запросу, трёхзначный рост помещается в поле. */
 @media (max-width: 359px) {
   [data-buttons^='k'] {

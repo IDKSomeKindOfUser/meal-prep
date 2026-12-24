@@ -63,9 +63,60 @@ function markDeal(root: HTMLElement): string[] {
   const list = document.querySelector('.meals')
   const cards = list ? [...list.children] : []
   if (!list || cards.length === 0) return []
-  const keys = stackTransforms(list.getBoundingClientRect(), cards.map((c) => c.getBoundingClientRect()))
+  // The page is at the top when the cards are dealt. A long list on a phone gathers in its visible part.
+  const { left, top, width, height } = list.getBoundingClientRect()
+  const seen = Math.max(200, innerHeight - (top + scrollY))
+  const keys = stackTransforms({ left, top, width, height: Math.min(height, seen) }, cards.map((c) => c.getBoundingClientRect()))
     .map((v, i) => { root.style.setProperty(`--deal-${i + 1}`, v); return `--deal-${i + 1}` })
   return keys
+}
+
+/** Cards that turn over when the previous menu comes back: the dishes of the day or the open dish. */
+const turnable = () => [...document.querySelectorAll<HTMLElement>('.meals[data-view] > li, .recipe > .hero')]
+const dishNames = (cards: HTMLElement[]) => cards.map((c) => c.querySelector('h1, h2, h3')?.textContent ?? '')
+
+/** When each card starts to turn, in ms, from the last one to the first. `null`: the dish is the same and stays still. */
+export function turnDelays(before: string[], after: string[]): (number | null)[] {
+  let n = 0
+  return before.map((name, i) => i < after.length && name !== after[i]).reverse().map((turns) => turns ? 70 * n++ : null).reverse()
+}
+
+/** The previous menu comes back: every changed card turns over, with the previous dish on its other side. */
+export function turnBack(change: () => void) {
+  if (still()) { change(); return }
+  const root = document.documentElement
+  release(root)
+  root.dataset.dir = 'undo'
+  root.dataset.swap = ''
+  const label = (cards: HTMLElement[]) => cards.forEach((el, i) => { el.style.viewTransitionName = `turn-${i + 1}`; named.add(el) })
+  const old = turnable()
+  const before = dishNames(old)
+  // Cards out of sight would only delay the ones the user sees.
+  const seen = old.map((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight })
+  const depth = Math.round(Math.max(1000, 2.5 * (old[0]?.offsetWidth ?? 0)))
+  label(old)
+  let delays: (number | null)[] = []
+  const run = current = document.startViewTransition(() => {
+    flushSync(change)
+    if (current !== run) return
+    named.forEach((el) => { el.style.viewTransitionName = '' })
+    named.clear()
+    const cards = turnable()
+    label(cards)
+    delays = turnDelays(before, dishNames(cards).map((name, i) => seen[i] ? name : before[i]!))
+  })
+  run.ready.then(() => delays.forEach((delay, i) => {
+    if (delay === null) return
+    const turn = (deg: number) => `perspective(${depth}px) rotateY(${deg}deg)`
+    const play = (side: 'old' | 'new', frames: Keyframe[], options: KeyframeAnimationOptions) =>
+      root.animate(frames, { fill: 'both', ...options, pseudoElement: `::view-transition-${side}(turn-${i + 1})` })
+    // The edge-on card is invisible, so the sides change places there.
+    play('old', [{ transform: turn(0), opacity: 1 }, { transform: turn(90), opacity: 1, offset: 0.999 }, { transform: turn(90), opacity: 0 }],
+      { duration: 210, delay, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' })
+    play('new', [{ transform: turn(-90), opacity: 0 }, { transform: turn(-90), opacity: 1, offset: 0.001, easing: 'cubic-bezier(0.15, 0.6, 0.3, 1)' }, { transform: turn(7), opacity: 1, offset: 0.68, easing: 'ease-in-out' }, { transform: turn(0), opacity: 1 }],
+      { duration: 420, delay: delay + 210 })
+  })).catch(() => {})
+  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root, true) } })
 }
 
 /**
@@ -77,11 +128,9 @@ export function transition(change: () => void, photo?: { before?: Element | null
   if (still()) { change(); return }
   const root = document.documentElement
   release(root)
-  // The new look does not deal cards: a new menu fades in place.
-  if (dir === 'deal' && root.dataset.look === 'new') { dir = null; inPlace = true }
   // Without the old cards on the screen there is nothing to deal from: a plain change.
   const dealt = dir === 'deal' ? markDeal(root) : []
-  if (dir === 'deal' && dealt.length === 0) dir = null
+  if (dir === 'deal' && dealt.length === 0) { dir = null; inPlace = root.dataset.look === 'new' }
   if (dir) root.dataset.dir = dir
   if (inPlace) root.dataset.swap = ''
   const whole = root.dataset.look === 'new'

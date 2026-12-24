@@ -770,6 +770,12 @@ html:has(dialog[open]) { overflow: hidden; }
   12% { transform: var(--deal-to) translateY(-6px) scale(1.06); }
   to { transform: none; }
 }
+/* «Вернуть прошлое»: изменившиеся карточки переворачиваются обратно, оборот считает transition.ts. Стороны не просвечивают друг сквозь друга. */
+:root[data-dir='undo']::view-transition-image-pair(*) { isolation: auto; }
+:root[data-dir='undo']::view-transition-old(*), :root[data-dir='undo']::view-transition-new(*) { mix-blend-mode: normal; }
+/* Уведомление с «Вернуть прошлое» остаётся над летящими карточками. */
+:root:is([data-dir='deal'], [data-dir='undo']) .toasts { view-transition-name: toasts; }
+::view-transition-group(toasts) { z-index: 5; animation: none; }
 /* Кубик на кнопке крутится, пока меню собирается. */
 @keyframes dice-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: no-preference) {

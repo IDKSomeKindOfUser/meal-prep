@@ -42,7 +42,7 @@ import { SwapScreen } from './app/SwapScreen'
 import { Today } from './app/Today'
 import { Toast } from './app/Toast'
 import { Welcome } from './app/Welcome'
-import { cardPhoto, heroPhoto, transition, whenShown } from './app/transition'
+import { cardPhoto, heroPhoto, transition, turnBack, whenShown } from './app/transition'
 import { describeMenu, replaceDish, type Missing } from './planner'
 import { ALL_SLOTS, type Settings, type Slot } from './planner/types'
 /** Разделы в меню. «Готовка» ведёт на ближайшую готовку, отдельного экрана у неё нет. */
@@ -337,8 +337,8 @@ export function App() {
                 <button type="button" onClick={() => {
                   const { previous, keepChecked = false } = message
                   if (!previous) return
-                  // Карточки меняются на прошлые плавным перетеканием, а не скачком.
-                  transition(() => setState((s) => ({ ...s, form: message.form ?? s.form, plan: undoPlan(s.plan, previous, keepChecked) })))
+                  // Карточки дня или открытое блюдо переворачиваются обратно на прошлые.
+                  turnBack(() => setState((s) => ({ ...s, form: message.form ?? s.form, plan: undoPlan(s.plan, previous, keepChecked) })))
                   setMessage({ text: t('Прошлое меню возвращено.'), previous: null })
                 }}>{t('Вернуть прошлое')}</button>
               )}
