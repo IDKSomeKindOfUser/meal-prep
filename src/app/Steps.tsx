@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Struck } from './Drawn'
 import { t } from './i18n'
 import { splitTimes } from './stepTime'
+import { useTicks } from './ticks'
 import { celebrate } from './confetti'
 import { useMorph } from './morph'
 
@@ -81,8 +82,8 @@ function Timer({ text, seconds }: { text: string; seconds: number }) {
 }
 
 /** Steps with a tick for each one and timers; keeps the screen awake while cooking. */
-export function Steps({ steps }: { steps: string[] }) {
-  const [done, setDone] = useState<Set<number>>(new Set())
+export function Steps({ steps, scope }: { steps: string[]; scope?: string }) {
+  const [done, tick] = useTicks<number>(scope, 'steps', (i) => i < steps.length)
   useEffect(() => {
     let lock: WakeLockSentinel | undefined
     const take = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').then((l) => { lock = l }, () => {}) }
@@ -93,7 +94,7 @@ export function Steps({ steps }: { steps: string[] }) {
   const total = steps.length
   const toggle = (i: number) => {
     if (!done.has(i) && done.size + 1 === total) celebrate('dish')
-    setDone((d) => { const n = new Set(d); if (!n.delete(i)) n.add(i); return n })
+    tick(i)
   }
   return (
     <>

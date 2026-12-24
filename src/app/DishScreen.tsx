@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { Struck } from './Drawn'
 import { spiceText, stepsOf, t } from './i18n'
 import { BackLink, CoverMeal, Measure, tintProps, WeightChip, WeightNote } from './parts'
@@ -15,6 +15,7 @@ import { Steps } from './Steps'
 import { recipeHash, swapHash } from './route'
 import { cookedKey, type SavedPlan } from './storage'
 import { celebrate } from './confetti'
+import { tickScope, useTicks } from './ticks'
 
 interface Props {
   plan: SavedPlan
@@ -36,9 +37,8 @@ export function blockDays(start: string, block: Block): string {
 }
 
 /** Список продуктов: нажатие отмечает продукт, он зачёркивается. */
-export function Ingredients({ items }: { items: { id: string; name: string; text: string; group?: { name: string; color: string } }[] }) {
-  const [got, setGot] = useState<Set<string>>(new Set())
-  const toggle = (id: string) => setGot((g) => { const n = new Set(g); if (!n.delete(id)) n.add(id); return n })
+export function Ingredients({ items, scope }: { scope?: string; items: { id: string; name: string; text: string; group?: { name: string; color: string } }[] }) {
+  const [got, toggle] = useTicks<string>(scope, 'products', (id) => items.some((i) => i.id === id))
   // Подряд идущие продукты одного вида — один список с заголовком; без вида — один общий список.
   const parts: { group?: { name: string; color: string }; list: typeof items }[] = []
   for (const i of items) {
@@ -82,6 +82,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
   const cook = addDays(plan.start, block.cookDay)
   const key = cookedKey(index, slot)
   const cooked = plan.cooked?.includes(key) ?? false
+  const scope = tickScope(plan, index, slot, recipe.id)
   // Блюда той же готовки: когда отмечено последнее, праздник больше.
   const session = report.blocks.flatMap((b, i) => (b.block.cookDay === block.cookDay ? slotsOf(plan.menu[i]!).map((s) => cookedKey(i, s)) : []))
   const last = session.every((k) => k === key || plan.cooked?.includes(k))
@@ -124,7 +125,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
       <section className="panel">
         <h2><ShoppingBasket aria-hidden="true" />{t('Продукты')}</h2>
         <p>{t('На {portions}, вес сырых продуктов. Готовое блюдо разделите на {served} {word} по ≈ {n} г. Нажмите на продукт, чтобы отметить его.', { portions: count(served, 'порцию', 'порции', 'порций'), served, word: served === 1 ? t('порцию') : t('равные порции'), n: num(portion) })}</p>
-        <Ingredients key={`${index}${slot}${recipe.id}`} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: t(product.name), text: amount(product, grams) } })} />
+        <Ingredients key={scope} scope={scope} items={dish.batch.map(({ id, grams }) => { const product = catalog.ingredient(id); return { id, name: t(product.name), text: amount(product, grams) } })} />
         {recipe.spices && <p className="note">{t('Специи: {list}.', { list: spiceText(recipe.spices) })}</p>}
         <WeightNote recipe={recipe} />
       </section>
@@ -134,7 +135,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
           <p>{percent > 100 ? t('Шаги написаны для обычной порции. Ваша порция больше на {n}%: граммы в шагах берите на столько же больше.', { n: Math.abs(percent - 100) }) : t('Шаги написаны для обычной порции. Ваша порция меньше на {n}%: граммы в шагах берите на столько же меньше.', { n: Math.abs(percent - 100) })}</p>
         )}
         {recipe.steps.length === 0 && <p>{t('Шаги не записаны.')}</p>}
-        <Steps key={`${index}${slot}${recipe.id}`} steps={stepsOf(recipe)} />
+        <Steps key={scope} scope={scope} steps={stepsOf(recipe)} />
         <p className="note">{t('Всего выйдет ≈ {total} г готового блюда: на {portions} по ≈ {n} г.', { total: num(portion * served), portions: count(served, 'порцию', 'порции', 'порций'), n: num(portion) })}</p>
         {source && <p className="note">{t('Источник:')} <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></p>}
       </section>
