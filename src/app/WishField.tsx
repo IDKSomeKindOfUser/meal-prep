@@ -1,4 +1,5 @@
 import { t } from './i18n'
+import { WandSparkles, X } from 'lucide-react'
 import { inRoubles } from './currency'
 import { useEffect, useRef, useState } from 'react'
 import { ai, AiError, type Source } from '../ai'
@@ -97,8 +98,8 @@ export default function WishField({ context, onReply, onUnread, nudge }: Props) 
         {offDevice && <p className="hint">{t('Нейросети на этом устройстве нет, поэтому непонятные фразы разбирает сторонний сервис Kilo. Не пишите сюда личных данных.')}</p>}
       </div>
       {stage === null
-        ? <button ref={button} type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}>{t('Разобрать')}</button>
-        : <button ref={button} type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}>{t('Остановить')}</button>}
+        ? <button ref={button} type="button" id="wish-read" className={unread ? 'go' : 'tonal'} disabled={text.trim() === ''} onClick={() => void read()}><WandSparkles className="bi" aria-hidden="true" />{t('Разобрать')}</button>
+        : <button ref={button} type="button" id="wish-read" className="textbtn" onClick={() => abort.current?.abort()}><X className="bi" aria-hidden="true" />{t('Остановить')}</button>}
       {nudge && unread && stage === null && <p className="warn enter" role="alert">{t('Пожелание ещё не разобрано. Нажмите «Разобрать», чтобы меню его учло, или сотрите текст.')}</p>}
       <div role="status" className="reveal" data-open={stage !== null || source !== null || undefined}>
         <div className="said">

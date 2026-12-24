@@ -1,9 +1,9 @@
 import { t } from './i18n'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import type { Ingredient } from '../data/types'
 
-export type Option<T> = readonly [T, string]
+export type Option<T> = readonly [T, ReactNode]
 export const options = <K extends string>(labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k): Option<K> => [k, labels[k]])
 
 export function Choice<T extends string | number>({ name, legend, hint, error, options, value, onChange }: {
@@ -33,7 +33,7 @@ function ClearAll({ onClick }: { onClick: () => void }) {
     <button type="button" className="textbtn clear" onClick={(e) => {
       e.currentTarget.parentElement?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true })
       onClick()
-    }}>{t('Снять все')}</button>
+    }}><X className="bi" aria-hidden="true" />{t('Снять все')}</button>
   )
 }
 

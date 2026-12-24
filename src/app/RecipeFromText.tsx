@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { WandSparkles, X } from 'lucide-react'
 import { t } from './i18n'
 import { ai, MAX_TEXT, type Source } from '../ai'
 import type { Progress } from '../ai/ai'
@@ -88,8 +89,8 @@ export default function RecipeFromText({ products, changed, onDraft }: Props) {
           {state !== 'ready' && <p className="hint">{t('Нейросети на этом устройстве нет, поэтому текст рецепта разбирает сторонний сервис Kilo. Не пишите сюда личных данных.')}</p>}
         </div>
         {stage === null
-          ? <button ref={button} type="submit" className="tonal" disabled={text.trim() === ''}>{t('Разобрать')}</button>
-          : <button ref={button} type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>}
+          ? <button ref={button} type="submit" className="tonal" disabled={text.trim() === ''}><WandSparkles className="bi" aria-hidden="true" />{t('Разобрать')}</button>
+          : <button ref={button} type="button" className="textbtn" onClick={() => abort.current?.abort()}><X className="bi" aria-hidden="true" />{t('Отмена')}</button>}
         <div role="status" className="reveal" data-open={stage !== null || source !== null || undefined}>
           <div className="said">
             {stage && <p><Thinking text={stage} /></p>}

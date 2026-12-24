@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { askConfirm } from './confirm'
 import { getIngredient, ingredients, prices } from '../data'
 import { defaultCatalog } from '../planner'
+import { RotateCcw } from 'lucide-react'
 import { num } from './labels'
 import { validOverride, type PriceOverrides } from './catalog'
 
@@ -53,7 +54,7 @@ function Row({ id, own, onChange }: { id: string; own: PriceOverrides[string] | 
         <button type="button" onClick={() => {
           onChange(null)
           setPrice(round(packed ? base.pack!.price : base.perKg)); setGrams(String(Math.round(packed ? base.pack!.grams : 1000)))
-        }}>{t('Вернуть {n} ₽', { n: num(Math.round(packed ? base.pack!.price : base.perKg)) })}</button>
+        }}><RotateCcw className="bi" aria-hidden="true" />{t('Вернуть {n} ₽', { n: num(Math.round(packed ? base.pack!.price : base.perKg)) })}</button>
       )}
     </li>
   )
@@ -83,7 +84,7 @@ export function PricesScreen({ overrides, onChange }: Props) {
             if (!live.current) return
             onChange({})
             setRound((n) => n + 1)
-          }}>{t('Вернуть все цены ({n})', { n: count })}</button>
+          }}><RotateCcw className="bi" aria-hidden="true" />{t('Вернуть все цены ({n})', { n: count })}</button>
         )}
       </header>
       <section>

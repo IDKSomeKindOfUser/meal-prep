@@ -2,6 +2,7 @@ import { lang, LOCALE, t } from './i18n'
 import type { Allergen, Ingredient, Lactose, MealType } from '../data/types'
 import { shown, SIGN } from './currency'
 import type { Profile } from '../planner/norm'
+import type { Look } from './look'
 import type { Missing } from '../planner'
 import { LEMON_WEDGES } from '../planner/portions'
 import type { Kind, Meat } from '../planner/prefer'
@@ -13,6 +14,9 @@ export const ALLERGEN: Record<Allergen, string> = {
   gluten: t('Глютен'), milk: t('Молоко'), eggs: t('Яйца'), fish: t('Рыба'), crustaceans: t('Ракообразные'),
   peanuts: t('Арахис'), nuts: t('Орехи'), soy: t('Соя'), sesame: t('Кунжут'), mustard: t('Горчица'),
 }
+export const BUTTON_LOOK: Record<Look['buttons'], string> = { old: t('Прежние'), k1: t('Пломба'), k2: t('Эмаль'), k3: t('Лента'), k4: t('Штамп'), k5: t('Защёлка') }
+export const CHIP_LOOK: Record<Look['chips'], string> = { old: t('Прежние'), ch1: t('Капли'), ch2: t('Кассета'), ch3: t('Флажки'), ch4: t('Чек') }
+export const SCHEME: Record<Look['scheme'], string> = { market: t('Прежние'), c1: t('Бумага'), c2: t('Море'), c3: t('Хвоя'), c4: t('Терракота'), c5: t('Инжир'), c6: t('Гуава'), c7: t('Васаби'), c8: t('Шафран'), c9: t('Лагуна'), c10: t('Вишня') }
 export const LACTOSE: Record<Lactose, string> = { yes: t('Можно'), low: t('Немного'), none: t('Нельзя') }
 export const DIET: Record<Diet, string> = { any: t('Обычное'), vegetarian: t('Вегетарианское'), vegan: t('Веганское') }
 export const ACTIVITY: Record<Profile['activity'], string> = {

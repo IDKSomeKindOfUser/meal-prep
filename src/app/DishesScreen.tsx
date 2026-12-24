@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { spiceText, stepsOf, t } from './i18n'
+import { lang, spiceText, stepsOf, t } from './i18n'
 import { ChefHat, Clock, Milk, Pencil, Refrigerator, Scale, Search, ShoppingBasket, Snowflake, TriangleAlert, X } from 'lucide-react'
 import { recipeAllergens, recipeLactose } from '../data'
 import type { Allergen, MealType, Recipe } from '../data/types'
@@ -9,7 +9,7 @@ import { DishPicture } from './DishPicture'
 import { findDishes, isNew, type DishFilter } from './dishes'
 import { ALLERGEN, amount, daysCount, MEAL, num } from './labels'
 import { EmptyArt } from './EmptyArt'
-import { BackLink, GoIcon, MacroFacts, tintProps, WeightChip, WeightNote } from './parts'
+import { BackLink, GoIcon, MacroFacts, MealTag, tintProps, WeightChip, WeightNote } from './parts'
 import { cardHash, recipeHash } from './route'
 import { Steps } from './Steps'
 import { swap } from './transition'
@@ -90,10 +90,10 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
           <EmptyArt name="beet" />
           <b>{t('Ничего не нашлось')}</b>
           <p>{filter === 'all' ? t('Нет блюд со словами «{query}». Проверьте написание или поищите по одному слову.', { query: query.trim() }) : t('Нет блюд со словами «{query}» среди выбранного типа. Проверьте написание или поищите по одному слову.', { query: query.trim() })}</p>
-          {filter !== 'all' && <button type="button" className="textbtn" onClick={() => onFilter('all')}>{t('Искать среди всех блюд')}</button>}
+          {filter !== 'all' && <button type="button" className="textbtn" onClick={() => onFilter('all')}><Search className="bi" aria-hidden="true" />{t('Искать среди всех блюд')}</button>}
         </div>
       ) : (
-        <ul className={cascade ? 'meals cascade' : 'meals'}>
+        <ul className={cascade ? 'meals all-dishes cascade' : 'meals all-dishes'}>
           {found.map((r) => {
             const { contains, may } = recipeAllergens(r, catalog.ingredient)
             const fresh = isNew(r, today)
@@ -102,11 +102,11 @@ export function DishesScreen({ catalog, today, filter, onFilter, query, onQuery 
                 <div>
                   <h2><a href={cardHash(r.id)}>{t(r.name)}<GoIcon /></a></h2>
                   <ul className="facts">
-                    <li>{MEAL[r.type]}</li>
+                    <MealTag slot={COLOR[r.type]}>{MEAL[r.type]}</MealTag>
                     {fresh && <li className="new">{t('Новое')}</li>}
-                    <MacroFacts kcal={r.kcal} minutes={r.minutes} />
+                    <MacroFacts kcal={r.kcal} minutes={r.minutes} keepDays={r.keepDays} />
                     {contains.length > 0 && <li className="ico warn"><TriangleAlert aria-hidden="true" />{names(contains)}</li>}
-                    {may.length > 0 && <li className="ico warn maybe">{t('возможно, {list}', { list: names(may) })}</li>}
+                    {may.length > 0 && <li className="ico warn maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: names(may) })}</li>}
                   </ul>
                 </div>
                 <DishPicture recipe={r} />
@@ -136,7 +136,7 @@ export function CardScreen({ recipe, catalog, isOwn }: CardProps) {
       <div className="top"><BackLink href="#dishes">{t('Назад к рецептам')}</BackLink></div>
       <div className="dish hero" data-slot={slot} {...tintProps(dishTints(recipe))}>
         <h1 tabIndex={-1}>{t(recipe.name)}</h1>
-        <p>{MEAL[recipe.type]}, {t('{cuisine} кухня', { cuisine: t(recipe.cuisine).toLowerCase() })}</p>
+        <p>{MEAL[recipe.type]}, {t('{cuisine} кухня', { cuisine: lang === 'en' ? t(recipe.cuisine) : t(recipe.cuisine).toLowerCase() })}</p>
         <dl className="macros" aria-label={t('Одна порция')}>
           <div><dt>{t('ккал')}</dt><dd>{num(recipe.kcal)}</dd></div>
           <div><dt>{t('белки, г')}</dt><dd>{num(recipe.protein)}</dd></div>

@@ -1,0 +1,152 @@
+/* Кнопки из макета этапа 51: К1 «Пломба», К2 «Эмаль», К3 «Лента», К4 «Штамп», К5 «Защёлка».
+   Включаются признаком data-buttons на <html>. Лицо кнопки рисуют ::before и ::after, поэтому вырез и срез не режут подпись и рамку фокуса.
+   Иконка .bi нужна только этим кнопкам, у прежних её нет. */
+.bi { display: none; }
+[data-buttons^='k'] .bi { display: block; }
+
+[data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) {
+  --face: var(--soft); --fg: var(--ink); --edge: var(--fg); --turn: 0deg; --shift: 0px; --drop: 0px;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: flex-start; gap: 0;
+  min-height: 46px; padding: 6px 14px; border: 0; border-radius: 13px; background: none !important; box-shadow: none; outline-offset: 3px;
+  color: var(--fg); font-size: var(--text-m); font-weight: 750; line-height: 1.12; text-align: start; text-decoration: none;
+  transition: translate .15s var(--out), box-shadow .15s var(--out), color .25s var(--out);
+  --out: cubic-bezier(.22, 1, .36, 1); --bounce: cubic-bezier(.34, 1.36, .64, 1);
+}
+[data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):focus-visible { outline: 3px solid var(--ink); }
+[data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) { scale: none; }
+[data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before, [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::after { position: absolute; z-index: -1; pointer-events: none; box-sizing: border-box; }
+[data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { flex: none; inline-size: 20px; block-size: 20px; color: inherit; scale: none; rotate: none; animation: none; }
+[data-buttons^='k'] :is(.go, .confirm .confirm-yes, .actions > .tonal, .reroll) { min-height: 52px; font-size: 1.0625rem; font-weight: 800; }
+[data-buttons^='k'] :is(.go, .confirm .confirm-yes, .options li.wish-hit button) { --face: var(--accent); --fg: var(--on-accent); --edge: var(--face); }
+[data-buttons^='k'] .confirm .confirm-yes[data-danger] { --face: var(--danger); --fg: var(--on-danger); }
+[data-buttons^='k'] :is(.back, .timer) { --face: var(--surface); }
+[data-buttons^='k'] .timer[data-on] { --face: var(--accent); --fg: var(--on-accent); --edge: var(--face); }
+[data-buttons^='k'] .tonal[data-on] { --face: var(--done); --fg: var(--on-done); --edge: var(--face); }
+[data-buttons^='k'] .reroll b { font-weight: 800; }
+[data-buttons^='k'] .reroll small { margin-top: 3px; color: inherit; opacity: .8; font-weight: 600; }
+[data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):disabled { --face: var(--track); --fg: var(--ink); --edge: var(--control); --line-style: dashed; opacity: 1; font-weight: 650; }
+[data-buttons^='k'] .tabs { gap: 6px; padding: 4px; border-radius: 16px; }
+[data-buttons^='k'] .tabs button { --face: var(--surface); min-height: 44px; min-width: 0; justify-content: center; font-size: .9375rem; text-align: center; }
+[data-buttons^='k'] .tabs [aria-pressed='true'] { --face: var(--pick); --fg: var(--on-pick); --edge: var(--face); }
+[data-buttons^='k'] .copy-icons svg { inline-size: 20px; block-size: 20px; }
+/* Кнопка с иконкой шире прежней: на телефоне «Выбрать» уходит под название, иначе слова в нём рвутся. */
+@media (max-width: 599px) {
+  [data-buttons^='k'] .options li:has(.thumb) { grid-template-columns: auto minmax(0, 1fr); }
+  [data-buttons^='k'] .options li:has(.thumb) p.facts { order: 1; }
+  [data-buttons^='k'] .options li:has(.thumb) button { order: 2; grid-column: 1 / -1; justify-self: start; }
+}
+@keyframes bi-spin { to { rotate: 360deg; } }
+
+/* К1 «Пломба»: ярлык с линией отрыва. Корешок с иконкой поворачивается у линии, у готового блюда линия раскрыта. */
+[data-buttons='k1'] {
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { --seam: 46px; --open: 0px; padding: 6px 14px 6px calc(var(--seam) + 11px); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):not(:has(> :is(svg, .copy-icons):first-child:not(.go-icon)), .tabs button) { --seam: 17px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { margin-inline: calc(-11px - var(--seam) + 13px) 24px; transform-origin: calc(100% + 13px) 50%; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before { content: ''; inset: 0 0 0 var(--seam); border: 1px var(--line-style, solid) var(--edge); border-inline-start: 0; border-radius: 0 13px 13px 0; background: var(--face);
+    mask: radial-gradient(circle at 0 0, #0000 4px, #000 4.7px) intersect, radial-gradient(circle at 0 100%, #0000 4px, #000 4.7px);
+    transform: translateX(calc(var(--open) / 2)); transition: transform .25s var(--bounce), background-color .25s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::after { content: ''; inset: 0 auto 0 0; inline-size: var(--seam); border: 1px var(--line-style, solid) var(--edge); border-inline-end: 1.5px dashed var(--fg); border-radius: 13px 0 0 13px; background: var(--face); transform-origin: 100% 50%;
+    mask: radial-gradient(circle at 100% 0, #0000 4px, #000 4.7px) intersect, radial-gradient(circle at 100% 100%, #0000 4px, #000 4.7px); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::after, :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { transform: translate(calc(var(--shift) - var(--open) / 2), var(--drop)) rotate(var(--turn)); transition: transform .25s var(--bounce), background-color .25s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) { --turn: -9deg; --shift: -2px; --drop: 1px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled)::after, :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) > :is(svg, .copy-icons):first-child:not(.go-icon) { transition-duration: .08s; transition-timing-function: var(--out); }
+  .tonal[data-on] { --open: 3px; }
+  .tabs button { --seam: 13px; padding: 4px 7px 4px calc(var(--seam) + 5px); }
+}
+
+/* К2 «Эмаль»: клавиша кухонной техники опускается на неподвижное основание, огонёк горит у включённой. */
+@property --lamp { syntax: '<number>'; inherits: true; initial-value: .3; }
+[data-buttons='k2'] {
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { --base: color-mix(in srgb, var(--face), var(--ink) 48%); padding: 8px 18px; border-radius: 19px; box-shadow: 0 3px 0 var(--base); transition: translate .15s var(--out), box-shadow .15s var(--out), color .25s var(--out), --lamp .15s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { margin-inline-end: 9px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before { content: ''; inset: 0; border-radius: inherit; border: 1px var(--line-style, solid) color-mix(in srgb, var(--face), var(--ink) 45%);
+    background: linear-gradient(180deg, rgb(255 255 255 / .2), transparent 24%, transparent 78%, rgb(0 0 0 / .1)), var(--face);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), inset 0 0 0 4px var(--face), inset 0 0 0 5px color-mix(in srgb, var(--fg) 25%, transparent);
+    transition: background-color .25s var(--out), border-color .25s var(--out), box-shadow .25s var(--out); }
+  :is(.go, .tonal, .confirm .confirm-yes) { padding-inline-end: 34px; }
+  :is(.go, .tonal, .confirm .confirm-yes)::after { content: ''; inset: calc(50% - 3.5px) 18px auto auto; inline-size: 7px; block-size: 7px; border-radius: 50%; background: currentColor; opacity: var(--lamp); }
+  :is(.go, .confirm .confirm-yes, .tonal[data-on]) { --lamp: 1; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) { translate: 0 3px; box-shadow: 0 0 0 var(--base); transition-duration: .08s; }
+  .tonal[data-on], .tabs [aria-pressed='true'] { translate: 0 2px; box-shadow: 0 1px 0 var(--base); }
+  .tabs { padding-bottom: 7px; border-radius: 21px; }
+  .tabs button { padding: 4px 8px; border-radius: 16px; }
+}
+
+/* К3 «Лента»: косой срез и две полосы, готовое блюдо заливается по диагонали. */
+[data-buttons='k3'] {
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { padding: 6px 22px 6px 26px; border-radius: 3px; font-weight: 850; letter-spacing: -.01em; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { margin-inline-end: 9px; translate: var(--shift) 0; transition: translate .15s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before { content: ''; inset: 0; background: linear-gradient(102deg, var(--done) 49.9%, var(--face) 50%) 100% 0 / 240% 100%; clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%); transition: background-position .25s var(--out); }
+  .tonal[data-on] { --face: var(--soft); }
+  .tonal[data-on]::before { background-position: 0 0; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):not(.tabs button)::after { content: ''; inset: 0 auto 0 12px; inline-size: 7px; border-inline: 2px solid var(--fg); transform: translateX(var(--shift)) skewX(-12deg); transition: transform .15s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) { --shift: 4px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):disabled::before { background: repeating-linear-gradient(102deg, var(--track) 0 9px, color-mix(in srgb, var(--track), var(--control) 22%) 9px 11px); }
+  .tabs { gap: 0; border-radius: 4px; }
+  .tabs button { padding: 4px 12px; }
+}
+
+/* К4 «Штамп»: рельеф оттиска ложится на свою тень. */
+[data-buttons='k4'] {
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { padding: 6px 14px; border-radius: 5px; box-shadow: 3px 3px 0 var(--ink); font-size: .875rem; font-weight: 900; letter-spacing: .035em; text-transform: uppercase; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { margin-inline-end: 9px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before { content: ''; inset: 0; border: 2px var(--line-style, solid) var(--ink); border-radius: inherit; background: var(--face); transition: background-color .15s var(--out); }
+  :is(.go, .confirm .confirm-yes, .actions > .tonal, .reroll) { padding-inline-end: 24px; font-size: .9375rem; }
+  :is(.go, .confirm .confirm-yes, .actions > .tonal, .reroll)::after { content: ''; inset: 5px 5px 5px auto; inline-size: 8px; background: repeating-linear-gradient(135deg, var(--fg) 0 2px, transparent 2px 5px); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); transition-duration: .08s; }
+  .tonal[data-on] > :is(svg, .copy-icons):first-child:not(.go-icon) { animation: stamp-in .15s var(--out); }
+  .reroll small { text-transform: none; letter-spacing: 0; }
+  .tabs { gap: 9px; padding: 4px 7px 7px 4px; border-radius: 7px; }
+  .tabs button { padding: 4px 6px; font-size: .8125rem; letter-spacing: 0; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):disabled { box-shadow: 3px 3px 0 var(--control); }
+}
+@keyframes stamp-in { from { opacity: 0; scale: 1.35; rotate: -6deg; } }
+
+/* К5 «Защёлка»: диск с иконкой переезжает в другое гнездо, когда блюдо готово. */
+[data-buttons='k5'] {
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { padding: 5px 16px 5px 54px; border-radius: 28px 10px 10px 28px; transition: translate .15s var(--out), box-shadow .15s var(--out), color .25s var(--out), padding .25s var(--out), border-radius .25s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):not(:has(> :is(svg, .copy-icons):first-child:not(.go-icon)), .tabs button) { padding-inline-start: 34px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before { content: ''; inset: 0; border: 1px var(--line-style, solid) var(--edge); border-radius: inherit; background: var(--face); transition: background-color .25s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::after { content: ''; inset: calc(50% - 7px) auto auto 11px; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--fg); transition: inset-inline-start .25s var(--bounce), background-color .25s var(--out); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):has(> :is(svg, .copy-icons):first-child:not(.go-icon))::after { inset: calc(50% - 19px) auto auto 5px; inline-size: 38px; block-size: 38px; }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { position: absolute; inset: calc(50% - 10px) auto auto 14px; color: var(--face); transform: rotate(var(--turn)) scale(var(--dip, 1)); transition: inset-inline-start .25s var(--bounce), transform .25s var(--bounce), color .25s var(--out); }
+  .tonal[data-on] { padding-inline: 18px 54px; border-radius: 10px 28px 28px 10px; }
+  .tonal[data-on]:has(> :is(svg, .copy-icons):first-child:not(.go-icon))::after { inset-inline-start: calc(100% - 43px); }
+  .tonal[data-on] > :is(svg, .copy-icons):first-child:not(.go-icon) { inset-inline-start: calc(100% - 34px); }
+  :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):active:not(:disabled) { --turn: 30deg; --dip: .85; }
+  .tabs { border-radius: 28px; }
+  .tabs button { padding: 4px 10px; border-radius: 22px; }
+  .tabs button::after { content: none; }
+}
+
+/* Круглые кнопки с одной иконкой: у ::after там подсказка, поэтому вид задаёт сама кнопка. */
+[data-buttons^='k'] :is(.find-open, .find-clear, .remove) { background: var(--soft); color: var(--ink); border: 1px solid var(--ink); }
+[data-buttons='k1'] :is(.find-open, .find-clear, .remove) { border-radius: 13px; border-style: dashed; }
+[data-buttons='k2'] :is(.find-open, .find-clear, .remove) { border-radius: 50%; box-shadow: 0 2px 0 color-mix(in srgb, var(--soft), var(--ink) 48%); }
+[data-buttons='k3'] :is(.find-open, .find-clear, .remove) { border-radius: 9px 0; }
+[data-buttons='k4'] :is(.find-open, .find-clear, .remove) { border: 2px solid var(--ink); border-radius: 5px; box-shadow: 2px 2px 0 var(--ink); }
+[data-buttons='k5'] :is(.find-open, .find-clear, .remove) { border-radius: 50%; }
+
+@media (hover: hover) and (pointer: fine) {
+  [data-buttons='k1'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):hover:not(:disabled, :active) { --turn: -3deg; }
+  [data-buttons='k2'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):hover:not(:disabled, :active, [data-on], [aria-pressed='true']) { translate: 0 -1px; box-shadow: 0 4px 0 var(--base); }
+  [data-buttons='k3'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):hover:not(:disabled, :active) { --shift: 2px; }
+  [data-buttons='k4'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):hover:not(:disabled, :active) { translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); }
+  [data-buttons='k5'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):hover:not(:disabled, :active) { --turn: 8deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)[aria-busy='true'] > :is(svg, .copy-icons):first-child:not(.go-icon) { animation: bi-spin .5s linear infinite; }
+}
+/* Режим высокой контрастности убирает фоны, поэтому лицо заменяет обычная рамка, выбор — толстая. */
+@media (forced-colors: active) {
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { border: 1px solid ButtonText; }
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::before, [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer)::after { content: none; }
+  [data-buttons='k5'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > :is(svg, .copy-icons):first-child:not(.go-icon) { color: ButtonText; }
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):is([aria-pressed='true'], [data-on]) { border: 3px solid Highlight; }
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):focus-visible { outline-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) { --turn: 0deg !important; --shift: 0px !important; --drop: 0px !important; --dip: 1 !important; animation: none; }
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer):is(:hover, :active) { translate: none; }
+  [data-buttons^='k'] :is(.go, .tonal, .textbtn, .back, button.link, .priced button, .options button, .reroll, .confirm button, .toasts button, .tabs button, .timer) > svg { animation: none !important; }
+}

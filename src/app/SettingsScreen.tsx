@@ -1,5 +1,5 @@
 import { LANG_NAMES, LANGS, lang, saveLang, t } from './i18n'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronRight, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ModelSettings } from '../ai/ModelSettings'
 import { ingredients, recipes } from '../data'
@@ -12,11 +12,12 @@ import { CURRENCIES, setCurrency, SIGN, useCurrency } from './currency'
 import { addDays, dayMonth, isIsoDate, weekday } from './dates'
 import { Checks, Choice, Disclose, Field, options, ProductChecks } from './fields'
 import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
-import { ACTIVITY, ALLERGEN, DIET, COOK, GOAL, LACTOSE, missingLines, money, num } from './labels'
+import { ACTIVITY, ALLERGEN, BUTTON_LOOK, CHIP_LOOK, DIET, COOK, GOAL, LACTOSE, SCHEME, missingLines, money, num } from './labels'
 import type { Own } from './own'
+import { applyLook, currentLook, LOOK_SETS, LOOKS, type Look } from './look'
 import { applyTheme, currentTheme, syncThemeColor, type Theme } from './theme'
 import { currentTodayView, saveTodayView, type TodayView } from './todayView'
-import { swap, themeCircle, transition } from './transition'
+import { fade, swap, themeCircle, transition } from './transition'
 import { Num, Phrase } from './Num'
 
 interface Props {
@@ -52,6 +53,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const [submitted, setSubmitted] = useState(false)
   const [theme, setTheme] = useState<Theme>(currentTheme)
   const [todayView, setTodayView] = useState<TodayView>(currentTodayView)
+  const [look, setLook] = useState<Look>(currentLook)
   const [langStuck, setLangStuck] = useState(false)
   const { currency, rates } = useCurrency()
   const [tab, setTab] = useState<'form' | 'site'>('form')
@@ -78,6 +80,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const bad = (s: Step) => Object.keys(stepErrors(allErrors, s)).length > 0 || (s === 'cook' && !isIsoDate(start))
   const go = (to: number) => { stepped.current = true; setSubmitted(false); transition(() => setStep(to)) }
   const goal = norm(form)
+  /** The new look spreads from the option chosen before, like a change of the theme. */
+  const wear = (next: Look, group: string) => fade(() => { setLook(next); applyLook(next); syncThemeColor() }, group === 'buttons' || group === 'chips-look' ? 150 : 250)
   const set = <K extends keyof Form>(key: K) => (value: Form[K]) => onForm({ ...form, [key]: value })
   const typed = (key: 'age' | 'height' | 'weight' | 'kcal' | 'protein' | 'budget') => ({
     value: form[key], error: errors[key], inputMode: (key === 'age' ? 'numeric' : 'decimal') as 'numeric' | 'decimal',
@@ -157,8 +161,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
           <Field label={t('Первый день')} type="date" value={start} error={startError} hint={!startError && isIsoDate(start) ? `${weekday(start)}, ${dayMonth(start)}` : undefined} onChange={(e) => setStart(e.target.value)} />
           {menuStart && <div className="shift">
             <p>{t('Текущее меню идёт с {date}. Не успели доесть — сдвиньте его, блюда останутся прежними.', { date: dayMonth(menuStart) })}</p>
-            <button type="button" className="textbtn" onClick={() => { onShift(-1); setStart(addDays(menuStart, -1)) }}>{t('На день раньше')}</button>
-            <button type="button" className="textbtn" onClick={() => { onShift(1); setStart(addDays(menuStart, 1)) }}>{t('На день позже')}</button>
+            <button type="button" className="textbtn" onClick={() => { onShift(-1); setStart(addDays(menuStart, -1)) }}><ArrowLeft className="bi" aria-hidden="true" />{t('На день раньше')}</button>
+            <button type="button" className="textbtn" onClick={() => { onShift(1); setStart(addDays(menuStart, 1)) }}><ArrowRight className="bi" aria-hidden="true" />{t('На день позже')}</button>
           </div>}
           <Choice name="people" legend={t('На сколько человек')} value={form.people} onChange={set('people')}
             options={PEOPLE.map((n) => [n, String(n)] as const)} hint={t('Порции у всех одинаковые, по вашей норме. Покупки и бюджет на всех.')} />
@@ -188,16 +192,26 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
           {changed && <p className="hint enter">{t('Настройки изменены, меню пока прежнее.')}</p>}
           <div className="actions">
             {wizard && step > 0 && <button type="button" className="back" onClick={() => go(step - 1)}><ArrowLeft aria-hidden="true" />{t('Назад')}</button>}
-            <button type="submit" className="go" disabled={busy}>{!last ? t('Дальше') : busy ? t('Собираем…') : t('Собрать меню')}</button>
+            <button type="submit" className="go" disabled={busy}>{!last ? <ArrowRight className="bi" aria-hidden="true" /> : <Sparkles className="bi" aria-hidden="true" />}{!last ? t('Дальше') : busy ? t('Собираем…') : t('Собрать меню')}</button>
           </div>
         </div>
       </form> : <div className="settings">
         <Group title={t('Свои рецепты')}>
           <p>{own.recipes.length > 0 ? t('Добавлено: {n}.', { n: own.recipes.length }) : t('Добавьте свои блюда, и они попадут в подбор.')}</p>
-          <a className="back" href="#recipes">{t('Открыть свои рецепты')}<ChevronRight aria-hidden="true" /></a>
+          <a className="back" href="#recipes"><ArrowRight className="bi" aria-hidden="true" />{t('Открыть свои рецепты')}<ChevronRight aria-hidden="true" /></a>
         </Group>
         {cloudReady && <Group title={t('Облако')}><AccountForm cloud={cloud} unsent={unsent} /></Group>}
         <Group title={t('Нейросеть')}><ModelSettings /></Group>
+        <Group title={t('Оформление')}>
+          <Choice name="look" legend={t('Дизайн')} value={look.look} onChange={(next) => wear(LOOK_SETS[next], 'look')}
+            options={[['new', t('Новый')], ['market', t('Прежний')]]} hint={t('Дизайн приносит свои кнопки, чипы и цвета. Ниже их можно сменить по отдельности.')} />
+          <Choice name="buttons" legend={t('Кнопки')} value={look.buttons} onChange={(next) => wear({ ...look, buttons: next }, 'buttons')}
+            options={LOOKS.buttons.map((v) => [v, BUTTON_LOOK[v]] as const)} />
+          <Choice name="chips-look" legend={t('Чипы')} value={look.chips} onChange={(next) => wear({ ...look, chips: next }, 'chips-look')}
+            options={LOOKS.chips.map((v) => [v, CHIP_LOOK[v]] as const)} />
+          <Choice name="scheme" legend={t('Цвета')} value={look.scheme} onChange={(next) => wear({ ...look, scheme: next }, 'scheme')}
+            options={LOOKS.scheme.map((v) => [v, <><i className="swatch" data-scheme={v} aria-hidden="true"><i /><i /><i /></i>{SCHEME[v]}</>] as const)} />
+        </Group>
         <Group title={t('Вид')}>
           <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => themeCircle(() => { setTheme(next); applyTheme(next); syncThemeColor() }, document.querySelector('input[name="theme"]:checked')?.closest('.chip'))}
             options={[['system', t('Как в системе')], ['light', t('Светлая')], ['dark', t('Тёмная')]]} />

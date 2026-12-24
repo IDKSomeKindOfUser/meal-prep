@@ -1,7 +1,7 @@
 import { BackLink } from './parts'
 import { t } from './i18n'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { X } from 'lucide-react'
+import { Check, Plus, Trash2, X } from 'lucide-react'
 import { ingredients, recipeAllergens } from '../data'
 import { ALLERGENS } from '../data/types'
 import { TOOLS, type Catalog } from '../planner/types'
@@ -176,8 +176,8 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
               set('rows')([...draft.rows, { key: nextKey, id: '', amount: '' }])
               setAdded(nextKey)
               focusLater(`row-${nextKey}`)
-            }}>{t('Ещё продукт')}</button>
-          <button type="button" className="textbtn" onClick={() => setAddingProduct(true)}>{t('Нет в списке? Новый продукт')}</button>
+            }}><Plus className="bi" aria-hidden="true" />{t('Ещё продукт')}</button>
+          <button type="button" className="textbtn" onClick={() => setAddingProduct(true)}><Plus className="bi" aria-hidden="true" />{t('Нет в списке? Новый продукт')}</button>
           <div aria-live="polite">
             {perPortion && <p>{t('В порции')} <b>{num(perPortion.kcal)} {t('ккал')}</b>, {t('белки {p} г, жиры {f} г, углеводы {c} г.', { p: num(perPortion.protein), f: num(perPortion.fat), c: num(perPortion.carbs) })}</p>}
             {parts.length > 0 && (
@@ -210,7 +210,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
         <div className="build">
           {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
           {changed && <p className="hint enter">{t('Изменения не сохранены.')}</p>}
-          <button type="submit" className="go" disabled={busy}>{t('Сохранить рецепт')}</button>
+          <button type="submit" className="go" disabled={busy}><Check className="bi" aria-hidden="true" />{t('Сохранить рецепт')}</button>
           {changed && (
             <button type="button" className="textbtn" onClick={async () => {
               if (!await askConfirm({ text: t('Отменить изменения? Введённое пропадёт.'), yes: t('Отменить изменения'), no: t('Продолжить правку'), danger: true })) return
@@ -218,7 +218,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
               setDraft(latest.current.saved)
               if (latest.current.id === 'new') clearText()
               setSubmitted(false)
-            }}>{t('Отменить изменения')}</button>
+            }}><X className="bi" aria-hidden="true" />{t('Отменить изменения')}</button>
           )}
           {exists && (inMenu
             ? <p className="hint">{t('Блюдо есть в текущем меню. Чтобы удалить рецепт, сначала замените блюдо.')}</p>
@@ -226,7 +226,7 @@ export function RecipeScreen({ id, exists, saved, own, catalog, inMenu, busy, on
               if (!await askConfirm({ text: t('Удалить рецепт? Вернуть его будет нельзя.'), yes: t('Удалить'), danger: true })) return
               if (!live.current) return
               latest.current.onDelete()
-            }}>{t('Удалить рецепт')}</button>)}
+            }}><Trash2 className="bi" aria-hidden="true" />{t('Удалить рецепт')}</button>)}
         </div>
       </form>
       {addingProduct && (

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фотографии блюд · Prepka</title>
+<script>
+const requested = new URLSearchParams(location.search).get('t')
+document.documentElement.dataset.theme = ['light','dark'].includes(requested)
+  ? requested : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+</script>
+<style>
+@font-face{
+  font-family:Sofia;font-weight:100 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212;
+}
+@font-face{
+  font-family:Sofia;font-weight:100 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range:U+0400-052F,U+2116;
+}
+@font-face{
+  font-family:Playfair;font-weight:400 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212;
+}
+@font-face{
+  font-family:Playfair;font-weight:400 900;font-display:swap;
+  src:url("../node_modules/@fontsource-variable/playfair-display/files/playfair-display-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range:U+0400-052F,U+2116;
+}
+:root{
+  color-scheme:light;
+  --desk:#ece6dd;--ground:#f7f2ec;--surface:#fffcf8;--ink:#2a1f1a;--muted:#66574e;
+  --track:#e9e4de;--thumb:#fff;--line:#e3d8cd;--control:#8a7468;--soft:#efece8;
+  --accent:#a43412;--on:#fff;--selected:#0f5b3a;--danger:#a8201a;--breakfast:#f2c94c;
+  --shadow:0 2px 6px rgb(42 31 26 / .08);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --desk:#201b18;--ground:#15110f;--surface:#2c2521;--ink:#f3ebe4;--muted:#b0a59c;
+  --track:#302925;--thumb:#443831;--line:#362e2a;--control:#8f8178;--soft:#372f2b;
+  --accent:#ff8a65;--on:#3a1206;--selected:#89d7aa;--danger:#ffb0a6;--breakfast:#f2d36b;
+  --shadow:0 0 0 1px rgb(255 255 255 / .07),0 2px 8px rgb(0 0 0 / .45);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.4 Sofia,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,figure{margin:0}
+h1,h2,h3,h4{font:700 20px/1.16 Playfair,Georgia,serif;text-wrap:pretty}
+button,a,.action{font:650 16px/1.14 Sofia,sans-serif;color:inherit;display:inline-flex;align-items:center;
+  justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:10px 14px;border:0;border-radius:14px;
+  background:var(--soft);text-decoration:none;text-align:center}
+button,a{cursor:pointer}
+button:active,a:active{scale:.97}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+svg{display:block;flex:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(100%,820px);margin:auto;padding:32px 0 64px}
+.intro,.tools,.line,.brand,.switch,.bar,.word{display:flex;align-items:center}
+.intro,.tools,.line{justify-content:space-between;gap:12px}
+.intro,.tools{flex-wrap:wrap}
+.intro{margin-bottom:20px}
+h1{font-size:clamp(30px,5vw,40px);letter-spacing:-.025em}
+.tools{margin-bottom:20px;gap:8px}
+.switch{border-radius:16px;padding:3px;gap:2px;background:var(--ground);max-width:100%}
+.switch>*{background:transparent;font-size:15px;padding-inline:12px}
+.switch [aria-pressed=true]{background:var(--thumb);color:var(--accent);box-shadow:var(--shadow)}
+.jump{display:flex;gap:8px;flex-wrap:wrap}
+.jump a{background:var(--surface);color:var(--accent)}
+.note{color:var(--muted);max-width:68ch;text-wrap:pretty}
+.study+.study{margin-top:48px}
+.study>h2{font-size:26px;margin-bottom:16px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));justify-content:space-between;gap:24px}
+figcaption{font-size:17px;font-weight:700;margin-bottom:10px}
+figure:last-child>figcaption{color:var(--selected)}
+.phone{width:100%;position:relative;isolation:isolate;overflow:hidden;border-radius:32px;
+  background:var(--ground);box-shadow:0 0 0 1px rgb(120 102 87 / .18),0 12px 30px rgb(42 31 26 / .08);
+  display:flex;flex-direction:column;min-height:844px}
+.phone:before,.phone:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.phone:before{width:300px;height:300px;border-radius:50%;background:#df783c;opacity:.06;filter:blur(68px);right:-70px;top:-85px}
+.phone:after{inset:0;opacity:.015;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h140v140H0z'/%3E%3C/svg%3E")}
+.screen{padding:20px 20px 28px;flex:1}
+.brand{font-size:20px;font-weight:800;gap:8px;margin-bottom:26px}
+.brand svg{color:var(--accent);width:28px;height:28px}
+.word{position:relative}
+.word svg{position:absolute;top:100%;left:0;width:100%;height:6px}
+.screen h3{font-size:30px}
+.sub,.hint{color:var(--muted);margin-top:4px}
+.hint{font-size:14px;line-height:1.5;margin-top:8px}
+.bar{background:var(--surface);border-top:1px solid var(--line);padding:4px 0 6px}
+.bar>span{display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:550;flex:1;min-width:0}
+.bar i{display:grid;place-items:center;width:56px;height:30px;position:relative;border-radius:18px}
+.bar .icon{width:24px;height:24px}
+.bar b{position:absolute;right:-5px;top:-3px;background:var(--accent);color:var(--on);border:2px solid var(--surface);
+  min-width:22px;border-radius:15px;padding:1px 5px;font:800 12px/16px Sofia,sans-serif}
+.active{color:var(--accent)}
+.active i,.search{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.search{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--accent)}
+.tabs{margin-top:14px;border-radius:14px;padding:3px;display:flex;align-items:stretch;background:var(--track)}
+.tabs span{flex:auto;min-height:44px;display:grid;place-items:center;line-height:1.1;text-align:center;font-size:14px;font-weight:550;padding:4px}
+.tabs .chosen{background:var(--thumb);box-shadow:var(--shadow);border-radius:11px;font-weight:700}
+@media(max-width:819px){
+  main{padding-top:20px;max-width:390px}
+  .pair{grid-template-columns:100%;gap:24px}
+  .intro,.tools,.note,.study>h2,figcaption{padding-inline:16px}
+  .phone{border-radius:24px}
+}
+@media(max-width:365px){
+  .screen{padding-inline:14px}
+  .bar>span{font-size:12px}
+  .tabs span{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){button:active,a:active{scale:1}}
+.note{margin-bottom:28px}
+.study{scroll-margin:20px}
+#expand{background:var(--surface);color:var(--accent)}
+body:not(.expanded) .phone{height:844px}
+.screen{overflow:auto;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen:focus-visible{outline-offset:-4px}
+#today .tabs{margin:12px -3px 30px}
+#today .tabs span{flex:1}
+.tabs b{font-size:16px}
+#today .chosen{color:var(--accent)}
+.chosen b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.meal{background:var(--surface);box-shadow:var(--shadow);border-radius:16px;margin-top:20px;padding:0 16px 16px}
+.meal h4{margin:16px 0 8px;line-height:1.13}
+.meal h4:after{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);
+  border-top:2px solid var(--accent);border-right:2px solid var(--accent);margin:0 4px 2px 6px}
+#recipes .meal:first-of-type{margin-top:12px}
+.photo{position:relative;display:grid;place-items:center;overflow:hidden;background:#eae4da}
+.window{width:100%;height:100%;overflow:hidden;position:absolute;inset:0;margin:auto}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+#recipes .photo{aspect-ratio:2;margin:0 -16px;border-radius:16px 16px 0 0}
+#today .meal{border-radius:26px;margin-top:38px;position:relative;padding:16px 20px 28px}
+#today .meal:first-of-type{margin-top:30px}
+#today .photo{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;right:20px;top:-20px;
+  box-shadow:0 16px 26px rgb(42 31 26 / .2)}
+#today .now .photo{border:8px solid var(--surface)}
+#today .window{border-radius:50%}
+#today h4{width:53%;min-height:94px;display:block;align-content:center;margin:4px 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tags+.tags{margin-top:4px}
+.tags span{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;gap:5px;font-weight:550;font-size:14px;
+  background:color-mix(in srgb,var(--ink) 11%,var(--surface));border-radius:10px;line-height:1.16}
+#today .tags span{min-height:30px}
+.tags .icon{width:14px;height:14px}
+.kcal-icon{color:#d9601a}.clock-icon{color:#1f6fb8}.protein-icon{color:#c2335d}
+.tags .breakfast{background:var(--breakfast);color:#3a2c00}
+.tags .snack{background:#a3336a;color:white}
+.tags .lunch{background:#ec8a2e;color:#2b1500}
+.tags .dinner{background:#1f7a50;color:white}
+.tags .warn{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger)}
+.tags .possible{color:var(--danger);background:var(--surface);border:1px dashed}
+[data-theme=dark] .kcal-icon{color:#ff9a4d}
+[data-theme=dark] .clock-icon{color:#7bbcf7}
+[data-theme=dark] .protein-icon{color:#ff86a6}
+[data-theme=dark] .tags .snack{background:#f2a3c7;color:#3b0a22}
+[data-theme=dark] .tags .lunch{background:#f4a259;color:#2b1500}
+[data-theme=dark] .tags .dinner{background:#6fcf97;color:#0b2a1a}
+/* The inset is a matte around the original crop. The source stays intact. */
+.idea .window{width:82%;height:82%;border-radius:10px;box-shadow:0 3px 8px rgb(58 45 34 / .12)}
+.idea img{object-position:var(--x) var(--y);transform-origin:var(--x) var(--y);
+  transform:scale(var(--zoom));filter:brightness(var(--light)) saturate(.94) sepia(.075) contrast(.97)}
+#today .idea img{transform:scale(var(--round))}
+@media(max-width:365px){
+  #today .meal{padding-inline:14px}
+  #today .photo{right:12px}
+  #today h4{font-size:18px}
+  #today .tabs span{padding:1px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="intro">
+  <h1>Фотографии блюд</h1>
+  <div class="switch" role="group" aria-label="Тема">
+    <button data-theme="light">Светлая</button><button data-theme="dark">Тёмная</button>
+  </div>
+</header>
+<div class="tools">
+  <nav class="jump" aria-label="Экраны"><a href="#day">Сегодня</a><a href="#dishes">Блюда</a></nav>
+  <button id="expand" aria-expanded="false" aria-controls="today recipes">Показать все фото</button>
+</div>
+<p class="note">CSS выравнивает яркость, теплоту и отступы вокруг кадра. У маффинов и булочек края уже обрезаны. Чтобы показать тарелки целиком с одного ракурса и на одном фоне, нужна пересъёмка.</p>
+<section class="study" id="day">
+  <h2>Сегодня</h2>
+  <div class="pair" id="today"></div>
+</section>
+<section class="study" id="dishes">
+  <h2>Блюда</h2>
+  <div class="pair" id="recipes"></div>
+</section>
+</main>
+<script>
+function select(group, current){
+  for(const button of group) button.setAttribute('aria-pressed',String(button===current))
+}
+const themes=document.querySelectorAll('button[data-theme]')
+select(themes,[...themes].find(b=>b.dataset.theme===document.documentElement.dataset.theme))
+for(const b of themes) b.onclick=()=>{
+  document.documentElement.dataset.theme=b.dataset.theme
+  select(themes,b)
+}
+const icons={
+  today:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  cook:'M4 11h16v7q0 3-3 3H7q-3 0-3-3zM2 11h20M4 6l15-3M10 4l-.3-2 4-.7.4 2',
+  shop:'M2 3h2l3.5 14h12M6 6h16l-3 8H7M10 20a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0M20 20a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  book:'M12 6Q10 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15',
+  settings:'M3 5h9m4 0h5M3 12h3m4 0h11M3 19h11m4 0h3M14 3v4M8 10v4m8 3v4',
+  search:'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+  copy:'M15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1M10 8h10q2 0 2 2v10q0 2-2 2H10q-2 0-2-2V10q0-2 2-2Z',
+  edit:'M3 17 17 3q2-2 4 0t0 4L7 21l-5 1zM15 5l4 4'
+}
+const icon=name=>`<svg class="icon ${name}-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`
+const brand=`<div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M9 7v19M9 13a7.5 7.5 0 1 1 15 0 7.5 7.5 0 1 1-15 0" stroke="currentColor" fill="none" stroke-width="5.6" stroke-linecap="round"/><circle cx="16.5" cy="13" r="2.7" fill="var(--breakfast)"/></svg>
+  <span class="word">Prepka<svg aria-hidden="true" viewBox="0 0 60 7"><path d="M1 4C11 -3 19 10 30 4S47 9 59 3" fill="none" stroke="currentColor" stroke-width="2.3"/></svg></span></div>`
+const sections={today:'Сегодня',cook:'Готовка',shop:'Покупки',book:'Рецепты',settings:'Настройки'}
+function pair(id,tab,content,count=0){
+  document.getElementById(id).innerHTML=['Сейчас','С идеей'].map((label,i)=>`
+    <figure>
+      <figcaption>${label}</figcaption>
+      <div class="phone ${i?'idea':'now'}">
+        <div class="screen">${brand}${content(!!i)}</div>
+        <div class="bar">${Object.entries(sections).map(([key,title])=>`
+          <span class="${key===tab?'active':''}"><i>${icon(key)}${key==='shop'&&count?`<b>${count}</b>`:''}</i>${title}</span>`).join('')}
+        </div>
+      </div>
+    </figure>`).join('')
+}
+function catalog(){
+  return `<div class="line"><h3>Рецепты</h3><span class="search">${icon('search')}</span></div>
+    <p class="sub">Все блюда планировщика: что в них есть и сколько они хранятся.</p>
+    <div class="tabs"><span class="chosen">Все</span><span>Завтраки</span><span>Обеды и ужины</span><span>Перекусы</span></div>`
+}
+Object.assign(icons,{
+  kcal:'M12 2c1 6-7 6-3 12-3-1-3-3-3-4C-1 22 17 27 20 16c2-7-5-8-8-14Z',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  protein:'M8 16C2 8 15-2 21 5s-4 16-11 13l-2 3c-2 3-6 0-4-2-4 0-3-5 1-4l3 1Z',
+  alert:'M10 4q2-4 4 0l8 14q2 3-2 3H4q-4 0-2-3ZM12 9v5m0 3v.1'
+})
+const meals=[
+  {file:'b-e-cottagebun',title:'Творожные булочки с зеленью и сыром',type:'breakfast',
+    kcal:581,protein:41,time:45,warn:'яйца, глютен, молоко',crop:[51,57,1,1,.97]},
+  {file:'s-v-beansalad',title:'Салат из фасоли, кукурузы и перца',type:'snack',
+    kcal:365,protein:17,time:15,crop:[50,49,1.08,1.16,1.02]},
+  {file:'m-vg-soycabbage',title:'Ленивые голубцы с соевым фаршем',type:'lunch',
+    kcal:595,protein:41,time:50,warn:'соя',crop:[49,51,1.035,1.08,.94]},
+  {file:'b-d-buckchick',title:'Утренняя гречка с курицей и грибами',type:'breakfast',
+    kcal:584,protein:42,time:30,possible:'глютен',crop:[54,63,1.09,1.07,1]},
+  {file:'b-eggmuff',title:'Яичные маффины с курицей и шпинатом + хлеб',type:'breakfast',
+    kcal:548,time:40,warn:'яйца, глютен, молоко',possible:'кунжут, соя',crop:[46,42,1,1,1.06]},
+  {file:'b-syrniki',title:'Сырники + ягоды',type:'breakfast',time:30,crop:[51,44,1.02,1.01,1.03]},
+  {file:'b-v-chickpatty',title:'Нутовые оладьи из духовки с горошком и шпинатом',type:'breakfast',
+    time:45,crop:[46,38,1.04,1.02,1.035]},
+  {file:'b-v-beantomato',title:'Фасоль в томате с картофелем и грибами',type:'breakfast',
+    time:35,crop:[50,58,1.01,1,1.08]}
+]
+const types={breakfast:'Завтрак',snack:'Перекус',lunch:'Обед',dinner:'Ужин'}
+function meal(index,today=false){
+  const m=meals[index]
+  const [x,y,zoom,round,light]=m.crop
+  const type=today&&index===3?'lunch':today&&index===2?'dinner':m.type
+  const title=today&&index===3?'Гречка с курицей и грибами':m.title
+  return `<article class="meal">
+    <div class="photo" style="--x:${x}%;--y:${y}%;--zoom:${zoom};--round:${round};--light:${light}">
+      <div class="window"><img src="../public/photos/${m.file}.webp" width="500" height="500" alt="${title}"></div>
+    </div>
+    <h4>${title}</h4>
+    <div class="tags">
+      <span class="${type}">${types[type]}</span>
+      ${m.kcal?`<span>${icon('kcal')}${m.kcal} ккал</span>`:''}
+      ${today?`<span>${icon('protein')}${m.protein} г белка</span>`:''}
+      <span>${icon('clock')}${m.time} мин</span>
+      ${m.warn?`<span class="warn">${icon('alert')}${m.warn}</span>`:''}
+      ${m.possible?`<span class="possible">возможно, ${m.possible}</span>`:''}
+    </div>
+  </article>`
+}
+pair('today','today',()=>`
+  <h3>Сегодня, среда</h3>
+  <p class="sub">2 125 ккал, белка 141 г, готовим в этот день</p>
+  <div class="tabs">${['ср','чт','пт','сб','вс','пн','вт'].map((day,i)=>
+    `<span class="${i?'':'chosen'}">${day}<b>${23+i}</b></span>`).join('')}</div>
+  ${[0,1,3,2].map(i=>meal(i,true)).join('')}`,31)
+pair('recipes','book',()=>catalog()+[4,2,0,1,5,3,6,7].map(i=>meal(i)).join(''),31)
+for(const comparison of document.querySelectorAll('.pair')){
+  const screens=comparison.querySelectorAll('.screen')
+  screens.forEach((screen,i)=>{
+    screen.tabIndex=0
+    screen.setAttribute('role','region')
+    screen.setAttribute('aria-label',i?'С обработкой':'Исходные фото')
+    screen.onscroll=()=>{screens[1-i].scrollTop=screen.scrollTop}
+  })
+}
+const expand=document.getElementById('expand')
+expand.onclick=()=>{
+  const open=document.body.classList.toggle('expanded')
+  expand.setAttribute('aria-expanded',String(open))
+  expand.textContent=open?'Свернуть экраны':'Показать все фото'
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { t } from './i18n'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
-import { ArrowLeft, ArrowLeftRight, Check, ChevronRight, Clock, Copy, Drumstick, Feather, Flame, TriangleAlert, Weight } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Check, ChevronRight, Clock, Cookie, CookingPot, Copy, Drumstick, Feather, Flame, Moon, Refrigerator, Sun, TriangleAlert, Weight, type LucideIcon } from 'lucide-react'
 import type { Recipe } from '../data/types'
 import type { PortionedDish } from '../planner/portions'
 import type { Block } from '../planner/schedule'
@@ -9,7 +9,7 @@ import type { Slot } from '../planner/types'
 import type { Report } from '../planner'
 import { weightOf } from '../planner/weight'
 import { DishPicture } from './DishPicture'
-import { num, SLOT } from './labels'
+import { daysCount, num, SLOT } from './labels'
 import { swap } from './transition'
 import { useSwipe } from './swipe'
 import { tiltProps } from './tilt'
@@ -31,13 +31,34 @@ export function CopyContent({ copied }: { copied: boolean }) {
   )
 }
 
-/** Calories, protein and time as chips of a `.facts` list, each with its own colored icon. */
-export function MacroFacts({ kcal, protein, minutes }: { kcal: number; protein?: number; minutes: number }) {
+const MEAL_ICON: Record<Slot, LucideIcon> = { breakfast: Sun, lunch: CookingPot, dinner: Moon, snack: Cookie, snack2: Cookie }
+
+/** The meal tag of a card. Its icon belongs to the new look and is hidden in the old one. */
+export function MealTag({ slot, children }: { slot: Slot; children: ReactNode }) {
+  const Icon = MEAL_ICON[slot]
+  return <li><Icon className="nl" aria-hidden="true" />{children}</li>
+}
+
+/** The same tag on the cover of the dish screen, only in the new look: the line under the title already names the meal. */
+export function CoverMeal({ slot }: { slot: Slot }) {
+  const Icon = MEAL_ICON[slot]
+  return <span className="hero-meal nl" aria-hidden="true"><Icon />{SLOT[slot]}</span>
+}
+
+/** «552 ккал» with the number apart from its unit, so a chip can set them in two lines. */
+function Measure({ text, n }: { text: string; n: string }) {
+  const at = text.indexOf(n)
+  return <span>{text.slice(0, at)}<b>{n}</b>{text.slice(at + n.length)}</span>
+}
+
+/** Calories, protein, time and shelf life as chips of a `.facts` list, each with its own colored icon. Shelf life shows only with the new chips. */
+export function MacroFacts({ kcal, protein, minutes, keepDays }: { kcal: number; protein?: number; minutes: number; keepDays: number }) {
   return (
     <>
-      <li className="ico kcal"><Flame aria-hidden="true" />{t('{n} ккал', { n: num(kcal) })}</li>
-      {protein !== undefined && <li className="ico protein"><Drumstick aria-hidden="true" />{t('{n} г белка', { n: num(protein) })}</li>}
-      <li className="ico mins"><Clock aria-hidden="true" />{t('{n} мин', { n: minutes })}</li>
+      <li className="ico kcal"><Flame aria-hidden="true" /><Measure text={t('{n} ккал', { n: num(kcal) })} n={num(kcal)} /></li>
+      {protein !== undefined && <li className="ico protein"><Drumstick aria-hidden="true" /><Measure text={t('{n} г белка', { n: num(protein) })} n={num(protein)} /></li>}
+      <li className="ico mins"><Clock aria-hidden="true" /><Measure text={t('{n} мин', { n: minutes })} n={String(minutes)} /></li>
+      <li className="ico keep only-new" title={t('в холодильнике {days}', { days: daysCount(keepDays) })}><Refrigerator aria-hidden="true" /><Measure text={daysCount(keepDays)} n={String(keepDays)} /></li>
     </>
   )
 }
@@ -79,8 +100,8 @@ export function DishField({ slot, dish, href, note, big, cooked, swap, about, al
       <div>
         <h2>{href ? <a href={href}>{t(dish.recipe.name)}<GoIcon /></a> : t(dish.recipe.name)}</h2>
         <ul className="facts">
-          <li>{SLOT[slot]}</li>
-          <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} />
+          <MealTag slot={slot}>{SLOT[slot]}</MealTag>
+          <MacroFacts kcal={dish.kcal} protein={dish.protein} minutes={dish.recipe.minutes} keepDays={dish.recipe.keepDays} />
           {rich && <WeightChip recipe={dish.recipe} />}
           {allergens?.contains && <li className="warnchip"><TriangleAlert aria-hidden="true" />{allergens.contains}</li>}
           {allergens?.may && <li className="warnchip maybe"><TriangleAlert aria-hidden="true" />{t('возможно, {list}', { list: allergens.may })}</li>}

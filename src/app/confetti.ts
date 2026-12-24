@@ -1,3 +1,5 @@
+import type { CreateTypes } from 'canvas-confetti'
+
 /**
  * Празднования по действию пользователя. Библиотека грузится только в этот момент.
  * - 'dish': одно блюдо приготовлено, небольшой залп из кнопки.
@@ -12,9 +14,16 @@ const colors = () => {
   return [accent, '#f6d365', '#7fd49b', '#f7a35c', '#ffffff']
 }
 
+/**
+ * The library draws from a worker made of a blob, and the site's Content-Security-Policy (vercel.json)
+ * allows workers only from its own files: the browser blocks it and nothing is drawn. So it draws on the page.
+ */
+let ready: Promise<CreateTypes> | undefined
+const load = () => ready ??= import('canvas-confetti').then(({ default: lib }) => lib.create(undefined, { resize: true, useWorker: false }))
+
 export function celebrate(kind: Celebration, from?: Element | null): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  void import('canvas-confetti').then(({ default: confetti }) => {
+  void Promise.all([load(), import('canvas-confetti')]).then(([confetti, { default: lib }]) => {
     const palette = colors()
     if (kind === 'dish') {
       const box = from?.getBoundingClientRect()
@@ -24,7 +33,7 @@ export function celebrate(kind: Celebration, from?: Element | null): void {
       confetti({ particleCount: 45, spread: 65, startVelocity: 28, scalar: 0.8, ticks: 120, origin, colors: palette })
     } else if (kind === 'shopping') {
       const scalar = 2
-      const shapes = ['🥕', '🥦', '🍋', '🍅', '🥚'].map((text) => confetti.shapeFromText({ text, scalar }))
+      const shapes = ['🥕', '🥦', '🍋', '🍅', '🥚'].map((text) => lib.shapeFromText({ text, scalar }))
       const end = Date.now() + 900
       const side = () => {
         confetti({ particleCount: 3, angle: 60, spread: 50, startVelocity: 55, origin: { x: 0, y: 0.9 }, shapes, scalar, flat: true })

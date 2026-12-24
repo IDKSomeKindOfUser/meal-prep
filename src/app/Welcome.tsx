@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Settings2 } from 'lucide-react'
 import { t, LOCALE } from './i18n'
 import { recipes } from '../data'
 import { defaultCatalog } from '../planner'
@@ -73,7 +73,7 @@ export function Welcome() {
         <h1 tabIndex={-1}><Words text={t('Что есть на этой неделе')} /></h1>
         <DrawnLine />
         <p className="sub">{t('Укажите норму, ограничения и бюджет. Меню соберётся из блюд, которые можно приготовить заранее.')}</p>
-        <a className="go" href="#settings">{t('Заполнить настройки')}</a>
+        <a className="go" href="#settings"><Settings2 className="bi" aria-hidden="true" />{t('Заполнить настройки')}</a>
         <p className="sub">{t('Так будет выглядеть ваше меню. Откройте любую карточку:')}</p>
       </header>
       <div className="demo">

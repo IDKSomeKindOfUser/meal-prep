@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { answer, current, subscribe } from './confirm'
 import { t } from './i18n'
+import { Check, Trash2, X } from 'lucide-react'
 
 /** The first sentence is the heading, the rest goes under it. */
 function split(text: string): [string, string] {
@@ -71,8 +72,8 @@ export function ConfirmDialog() {
           <h2 id="confirm-title">{title}</h2>
           {rest && <p id="confirm-text">{rest}</p>}
           <div className="confirm-acts">
-            <button type="button" className="confirm-yes" data-danger={view.danger || undefined} onClick={() => answer(true)}>{view.yes}</button>
-            <button ref={cancel} type="button" className="confirm-no" onClick={() => answer(false)}>{view.no ?? t('Отмена')}</button>
+            <button type="button" className="confirm-yes" data-danger={view.danger || undefined} onClick={() => answer(true)}>{view.danger ? <Trash2 className="bi" aria-hidden="true" /> : <Check className="bi" aria-hidden="true" />}{view.yes}</button>
+            <button ref={cancel} type="button" className="confirm-no" onClick={() => answer(false)}><X className="bi" aria-hidden="true" />{view.no ?? t('Отмена')}</button>
           </div>
         </>
       )}

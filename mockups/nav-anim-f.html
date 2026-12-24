@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prepka · Quick motion</title>
+  <style>
+    :root {
+      --paper: #f7f2ec;
+      --ink: #2a1f1a;
+      --muted: #66574e;
+      --line: #e3d8cd;
+      --accent: #b23c17;
+      --speed: 1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.4 "Segoe UI", system-ui, sans-serif;
+    }
+    main { width: min(940px, 100%); margin: auto; padding: 0 32px 32px; }
+    header, .brand, .toolbar, .controls, .caption, .slow, .all, .replay {
+      display: flex;
+      align-items: center;
+    }
+    header, .toolbar, .caption { justify-content: space-between; gap: 12px; }
+    header { padding-block: 24px; border-bottom: 1px solid var(--line); }
+    .brand { gap: 6px; font-size: 21px; font-weight: 750; letter-spacing: -.05em; }
+    .brand svg { color: var(--accent); }
+    .meta { font: 12px/1.5 Consolas, monospace; color: var(--muted); }
+    header .meta { text-transform: uppercase; letter-spacing: .1em; }
+    .toolbar { flex-wrap: wrap; margin-block: clamp(32px, 6vh, 68px) 28px; }
+    h1 { font: 400 clamp(38px, 5vw, 56px)/1.12 Georgia, serif; margin: 0; letter-spacing: -.045em; }
+    h1 i { color: var(--accent); margin-right: .18em; }
+    .controls { gap: 24px; }
+    button, .slow { cursor: pointer; }
+    button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font: 600 14px/1.2 "Segoe UI", system-ui, sans-serif;
+      color: inherit;
+      touch-action: manipulation;
+    }
+    :focus-visible { outline: 3px solid #16604a; outline-offset: 3px; }
+    .slow { gap: 9px; min-height: 44px; font-size: 14px; font-weight: 500; }
+    .slow input {
+      appearance: none;
+      width: 38px;
+      height: 23px;
+      border: 1px solid #806c60;
+      border-radius: 20px;
+      margin: 0;
+      padding: 3px;
+      cursor: pointer;
+    }
+    .slow input::before {
+      content: "";
+      display: block;
+      width: 15px;
+      height: 15px;
+      background: var(--muted);
+      border-radius: 50%;
+    }
+    .slow input:checked { background: var(--accent); border-color: var(--accent); }
+    .slow input:checked::before { margin-left: auto; background: white; }
+    .all, .replay { justify-content: center; gap: 7px; border-radius: 24px; min-height: 44px; }
+    .all { background: var(--accent); color: white; padding: 0 20px; }
+    .replay { width: min(100%, 104px); color: var(--muted); font-size: 13px; }
+    .caption { margin: 0 24px; padding-block: 18px; border-bottom: 1px solid var(--line); }
+    h2 { font-size: 15px; font-weight: 650; margin: 0; }
+    .sheet {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fffcf8;
+      box-shadow: 0 3px 6px #51351b05;
+    }
+    .row, nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .row { padding: 44px 16px 27px; }
+    .sample { display: grid; justify-items: center; gap: 6px; color: var(--accent); }
+    .icon { width: 24px; height: 24px; display: block; }
+    /* Magnify the whole viewport, including non-scaling strokes, for review. */
+    .lens { margin: 12px; transform: scale(2); }
+    .sample .meta { margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .preview { margin-top: 20px; background: transparent; }
+    .preview .caption { border: 0; }
+    .stage {
+      background: radial-gradient(#dacdc0 .8px, transparent 1px) center / 12px 12px;
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--line);
+      border-radius: 0 0 20px 20px;
+    }
+    nav {
+      width: min(375px, 100%);
+      margin: auto;
+      background: white;
+      box-shadow: 0 8px 18px #41251612, 0 0 0 1px var(--line);
+    }
+    nav button {
+      min-height: 60px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 2px;
+      font-size: 12px;
+    }
+    nav button:focus-visible { outline-offset: -3px; }
+    nav span { padding: 3px 16px; border-radius: 16px; }
+    nav [aria-current] { color: var(--accent); font-weight: 750; }
+    nav [aria-current] span { background: #f5ded6; }
+    .notice { display: none; }
+    @media (hover: hover) {
+      .all:hover { background: #8d2d0e; }
+      .replay:hover, nav button:not([aria-current]):hover span { background: #efe7de; color: var(--ink); }
+    }
+    @media (max-width: 760px) {
+      main { padding-inline: 16px; }
+      header { padding-block: 18px; }
+      .toolbar { margin-block: 26px 18px; gap: 20px; flex-direction: column; align-items: flex-start; }
+      .controls { width: 100%; justify-content: space-between; gap: 8px; }
+      .caption { margin-inline: 16px; padding-block: 14px; }
+      .row { padding: 34px 0 16px; }
+      .sample { gap: 2px; }
+      .sample .meta { font-size: 11px; }
+      .replay { font-size: 12px; }
+      .replay svg { display: none; }
+      .stage { padding-block: 28px 36px; }
+    }
+    @media (max-width: 408px) {
+      .row { margin-inline: -12px; }
+      .replay { max-width: calc(100% - 8px); }
+      .preview { margin-inline: -16px; border-inline: 0; border-radius: 0; }
+      nav button { font-size: clamp(10px, 3.2vw, 12px); }
+      .all { padding-inline: 12px; }
+      .slow { font-size: 13px; }
+    }
+    @media (max-width: 370px) {
+      .lens { transform: scale(1.5); }
+      .sample .meta { font-size: 10px; }
+      #large + .meta { display: none; }
+    }
+    @media (forced-colors: active) {
+      .slow input { appearance: auto; }
+      .slow input::before { display: none; }
+      nav [aria-current] { text-decoration: underline; }
+    }
+
+    /* App port: replace .play with the active tab selector. Leave --speed at 1.
+       Extra children follow Lucide's paths. They are invisible at rest. */
+    .icon { overflow: visible; }
+    .cook svg.icon > :nth-child(n+5),
+    .dishes svg.icon > :nth-child(n+3),
+    .settings svg.icon > :nth-child(10) { opacity: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .play.today { --duration: 420ms; }
+      .play.cook { --duration: 550ms; }
+      .play.shopping { --duration: 480ms; }
+      .play.dishes { --duration: 460ms; }
+      .play.settings { --duration: 520ms; }
+      .play svg.icon > * {
+        transform-box: view-box;
+        transform-origin: 12px 12px;
+        animation-duration: calc(var(--speed, 1) * var(--duration));
+        animation-delay: calc(var(--speed, 1) * var(--delay, 0ms));
+        animation-timing-function: ease-in-out;
+      }
+
+      /* Only the eight rays turn. */
+      .play.today svg.icon > :nth-child(n+2) {
+        animation-name: spin-rays;
+      }
+      @keyframes spin-rays {
+        from { transform: rotate(-90deg); }
+        to { transform: rotate(0deg); }
+      }
+
+      /* Both parts of the lid share a pivot. The rim and base stay put. */
+      .play.cook svg.icon > :is(:nth-child(3), :nth-child(4)) {
+        transform-origin: 12px 6px;
+        animation-name: vent-lid;
+      }
+      @keyframes vent-lid {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        33% { transform: translateY(-1.6px) rotate(-4deg); }
+        62% { transform: translateY(.5px) rotate(3deg); }
+        81% { transform: translateY(-.4px) rotate(-1deg); }
+      }
+      .play.cook svg.icon > :nth-child(n+5) {
+        --drift: -1px;
+        animation-name: steam;
+        animation-timing-function: linear;
+        animation-duration: calc(var(--speed, 1) * 505ms);
+      }
+      .play.cook svg.icon > :nth-child(6) { --drift: 1px; --delay: 45ms; }
+      @keyframes steam {
+        5% { transform: translate(0, 0); opacity: 0; }
+        35% { opacity: .85; }
+        91%, 100% { transform: translate(var(--drift), -6.5px); opacity: 0; }
+      }
+
+      /* One circumference of ink plus a gap. As the cart travels right,
+         the gap turns clockwise by the same distance and closes at rest. */
+      .play.shopping svg.icon > circle { stroke-dasharray: 12.57 4; }
+      .play.shopping svg.icon > * {
+        animation-name: roll-cart;
+        animation-timing-function: ease-out;
+      }
+      @keyframes roll-cart {
+        from { transform: translateX(-8px); stroke-dashoffset: 8; }
+        to { transform: translateX(0); stroke-dashoffset: 0; }
+      }
+
+      /* Swap Lucide's combined outline for two halves hinged at x=12.
+         Horizontal foreshortening leaves the spine and stroke weight intact. */
+      .play.dishes svg.icon > :nth-child(2) { opacity: 0; }
+      .play.dishes svg.icon > :nth-child(n+3) {
+        vector-effect: non-scaling-stroke;
+        opacity: 1;
+      }
+      .play.dishes svg.icon > :nth-child(3) { --fold: 16deg; }
+      .play.dishes svg.icon > :nth-child(4) { --fold: -16deg; }
+      .play.dishes svg.icon > :nth-child(n+3) {
+        animation-name: open-book;
+        animation-timing-function: ease-out;
+      }
+      @keyframes open-book {
+        from { transform: scaleX(.18) skewY(var(--fold)); }
+        to { transform: scaleX(1) skewY(0deg); }
+      }
+
+      /* Child 10 bridges the gaps in the stationary rails while knobs move. */
+      .play.settings svg.icon > :nth-child(10) { animation-name: join-rails; }
+      @keyframes join-rails {
+        0%, 100% { opacity: 0; }
+        9%, 91% { opacity: 1; }
+      }
+      .play.settings svg.icon > :is(:nth-child(3), :nth-child(8), :nth-child(4)) {
+        animation-name: slide-knob;
+        animation-duration: calc(var(--speed, 1) * 320ms);
+      }
+      .play.settings svg.icon > :nth-child(3) { --travel: -4px; }
+      .play.settings svg.icon > :nth-child(8) { --travel: 4px; --delay: 100ms; }
+      .play.settings svg.icon > :nth-child(4) { --travel: -4px; --delay: 200ms; }
+      @keyframes slide-knob {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(var(--travel)); }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .controls, .replay, .sample .meta { display: none; }
+      .notice { display: block; margin: 0; color: var(--muted); font-size: 14px; }
+      .row { padding-block: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="4" width="6" height="25" rx="3"/>
+          <path fill-rule="evenodd" d="M17 3.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19zM17 8a5 5 0 1 1 0 10a5 5 0 1 1 0-10z"/>
+          <circle cx="17" cy="13" r="2.4"/>
+        </svg>
+        Prepka
+      </div>
+      <span class="meta">Nav icons / 49.4 · F</span>
+    </header>
+    <div class="toolbar">
+      <h1><i>F.</i> Quick motion</h1>
+      <div class="controls">
+        <label class="slow"><input type="checkbox" role="switch" id="slow"> Slow motion ×4</label>
+        <button class="all" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></svg> Replay all</button>
+      </div>
+      <p class="notice">Reduced motion is on. Tab selection is instant.</p>
+    </div>
+    <section class="sheet" aria-labelledby="large">
+      <div class="caption">
+        <h2 id="large">Icon preview</h2>
+        <span class="meta">48 px</span>
+      </div>
+      <div class="row">
+        <div class="sample today">
+          <span class="lens">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2"/>
+              <path d="M12 20v2"/>
+              <path d="m4.93 4.93 1.41 1.41"/>
+              <path d="m17.66 17.66 1.41 1.41"/>
+              <path d="M2 12h2"/>
+              <path d="M20 12h2"/>
+              <path d="m6.34 17.66-1.41 1.41"/>
+              <path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+          </span>
+          <span class="meta" data-ms="420">420 ms</span>
+          <button type="button" class="replay" aria-label="Replay sun"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></svg> Replay</button>
+        </div>
+        <div class="sample cook">
+          <span class="lens">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12h20"/>
+              <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/>
+              <path d="m4 8 16-4"/>
+              <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>
+              <path d="M4 10c1.8-1.6-1.8-2.4 0-4"/>
+              <path d="M20 10c-1.8-1.6 1.8-2.4 0-4"/>
+            </svg>
+          </span>
+          <span class="meta" data-ms="550">550 ms</span>
+          <button type="button" class="replay" aria-label="Replay cooking pot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></svg> Replay</button>
+        </div>
+        <div class="sample shopping">
+          <span class="lens">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/>
+              <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/>
+              <circle cx="18" cy="20" r="2"/>
+              <circle cx="8" cy="20" r="2"/>
+            </svg>
+          </span>
+          <span class="meta" data-ms="480">480 ms</span>
+          <button type="button" class="replay" aria-label="Replay shopping cart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></svg> Replay</button>
+        </div>
+        <div class="sample dishes">
+          <span class="lens">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v16"/>
+              <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>
+              <path d="M12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2"/>
+              <path d="M12 5A5 5 0 0 1 16 3.002L20.001 3A2 2 0 0 1 22 5V17A2 2 0 0 1 20.001 19H16A5 5 0 0 0 12 21"/>
+            </svg>
+          </span>
+          <span class="meta" data-ms="460">460 ms</span>
+          <button type="button" class="replay" aria-label="Replay book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></svg> Replay</button>
+        </div>
+        <div class="sample settings">
+          <span class="lens">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 5H3"/>
+              <path d="M12 19H3"/>
+              <path d="M14 3v4"/>
+              <path d="M16 17v4"/>
+              <path d="M21 12h-9"/>
+              <path d="M21 19h-5"/>
+              <path d="M21 5h-7"/>
+              <path d="M8 10v4"/>
+              <path d="M8 12H3"/>
+              <path d="M10 5h4M8 12h4M12 19h4"/>
+            </svg>
+          </span>
+          <span class="meta" data-ms="520">520 ms</span>
+          <button type="button" class="replay" aria-label="Replay sliders"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></svg> Replay</button>
+        </div>
+      </div>
+    </section>
+    <section class="sheet preview" aria-labelledby="small">
+      <div class="caption">
+        <h2 id="small">Try the tabs</h2>
+        <span class="meta">24 px · 375 px wide</span>
+      </div>
+      <div class="stage">
+        <nav lang="ru" aria-label="Разделы">
+          <button type="button" class="today" aria-current="page">
+            <span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/>
+                <path d="M12 20v2"/>
+                <path d="m4.93 4.93 1.41 1.41"/>
+                <path d="m17.66 17.66 1.41 1.41"/>
+                <path d="M2 12h2"/>
+                <path d="M20 12h2"/>
+                <path d="m6.34 17.66-1.41 1.41"/>
+                <path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            </span>
+            Сегодня
+          </button>
+          <button type="button" class="cook">
+            <span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12h20"/>
+                <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/>
+                <path d="m4 8 16-4"/>
+                <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>
+                <path d="M4 10c1.8-1.6-1.8-2.4 0-4"/>
+                <path d="M20 10c-1.8-1.6 1.8-2.4 0-4"/>
+              </svg>
+            </span>
+            Готовка
+          </button>
+          <button type="button" class="shopping">
+            <span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/>
+                <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/>
+                <circle cx="18" cy="20" r="2"/>
+                <circle cx="8" cy="20" r="2"/>
+              </svg>
+            </span>
+            Покупки
+          </button>
+          <button type="button" class="dishes">
+            <span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v16"/>
+                <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>
+                <path d="M12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2"/>
+                <path d="M12 5A5 5 0 0 1 16 3.002L20.001 3A2 2 0 0 1 22 5V17A2 2 0 0 1 20.001 19H16A5 5 0 0 0 12 21"/>
+              </svg>
+            </span>
+            Рецепты
+          </button>
+          <button type="button" class="settings">
+            <span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 5H3"/>
+                <path d="M12 19H3"/>
+                <path d="M14 3v4"/>
+                <path d="M16 17v4"/>
+                <path d="M21 12h-9"/>
+                <path d="M21 19h-5"/>
+                <path d="M21 5h-7"/>
+                <path d="M8 10v4"/>
+                <path d="M8 12H3"/>
+                <path d="M10 5h4M8 12h4M12 19h4"/>
+              </svg>
+            </span>
+            Настройки
+          </button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const samples = [...document.querySelectorAll('.sample')]
+    const tabs = [...document.querySelectorAll('nav button')]
+    const slow = document.querySelector('#slow')
+
+    function replay(items) {
+      for (const item of items) item.classList.remove('play')
+      // Flush once per batch so repeated presses restart all selected icons together.
+      void document.body.offsetWidth
+      for (const item of items) item.classList.add('play')
+    }
+
+    for (const sample of samples) {
+      sample.querySelector('button').addEventListener('click', () => replay([sample]))
+    }
+    document.querySelector('.all').addEventListener('click', () => replay([...samples, ...tabs]))
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        for (const other of tabs) {
+          other.removeAttribute('aria-current')
+          other.classList.remove('play')
+        }
+        tab.setAttribute('aria-current', 'page')
+        replay([tab])
+      })
+    }
+
+    function updateSpeed() {
+      const speed = slow.checked ? 4 : 1
+      document.documentElement.style.setProperty('--speed', speed)
+      for (const label of document.querySelectorAll('[data-ms]')) {
+        label.textContent = label.dataset.ms * speed + ' ms'
+      }
+    }
+    updateSpeed()
+    slow.addEventListener('change', () => {
+      updateSpeed()
+      replay([...samples, ...tabs])
+    })
+  </script>
+</body>
+</html>

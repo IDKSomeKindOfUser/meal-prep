@@ -106,11 +106,11 @@ nav:not([data-pick]) .nav-pick { opacity: 0; }
 .days, .tabs { background: var(--track); border-radius: 14px; padding: 3px; }
 .days button, .tabs button { min-height: 44px; border: 0; padding: 0 var(--space-1); background: none; border-radius: 11px; font-size: var(--text-s); color: var(--ink); }
 .days button { min-width: 40px; padding: 0; }
-.shift { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); color: var(--muted); font-size: var(--text-s); }
+.shift { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--muted); font-size: var(--text-s); }
 .days b { display: block; font-size: var(--text-m); }
 .days [aria-current] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .days [aria-pressed='true'], .tabs [aria-pressed='true'] { background: var(--thumb); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgb(42 31 26 / 0.14); }
-.days [aria-pressed='true'] { color: var(--accent); }
+.days [aria-pressed='true'] { color: color-mix(in oklab, var(--accent) 85%, var(--ink)); }
 @media (hover: hover) and (pointer: fine) {
   .days button:not([aria-pressed='true']):hover, .tabs button:not([aria-pressed='true']):hover { background: color-mix(in oklab, var(--thumb) 55%, transparent); }
   .days [aria-pressed='true']:hover, .tabs [aria-pressed='true']:hover { background: color-mix(in oklab, var(--thumb), var(--ink) 7%); }
@@ -143,9 +143,6 @@ section > .meals { padding-inline: 0; }
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--text-s); font-weight: 600; }
 .facts li { display: inline-flex; align-items: center; gap: 4px; min-block-size: 28px; margin: 0; padding: 3px 10px; line-height: 1.2; border-radius: var(--radius-s); background: color-mix(in srgb, currentColor 12%, transparent); }
 /* В карточках блюд числа — обычный текст; заливку сохраняют метка приёма, «Новое», «Приготовлено» и аллергены. */
-.meals .facts { gap: 12px; }
-.meals .facts > li:not(:first-child, .new, .cooked, .warnchip, .warn) { min-block-size: 0; padding: 0; background: none; color: var(--muted); font-weight: 600; font-size: 14px; }
-.meals .facts > li:not(:first-child, .new, .cooked, .warnchip, .warn) svg { display: none; }
 .dish .from { margin-top: var(--space-2); font-size: var(--text-s); }
 /* Карточки нейтральные, приём пищи виден по полоске слева и первому чипу. */
 [data-slot='breakfast'] { --mark: var(--breakfast); --on-mark: var(--on-breakfast); }
@@ -233,10 +230,10 @@ section > .meals { padding-inline: 0; }
 .cols[data-slot-mark='dinner'] { --mark: var(--dinner); --on-mark: var(--on-dinner); }
 .cols[data-slot-mark^='snack'] { --mark: var(--snack); --on-mark: var(--on-snack); }
 /* Чипы в шапке блюда: время, хранение, аллергены. */
-.chips-info { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.chips-info li { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: var(--text-s); font-weight: 600; }
-.chips-info svg { flex: none; width: 16px; height: 16px; color: currentColor; }
-.chips-info .warnchip { min-height: 32px; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
+.chips-info { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.chips-info li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 var(--space-3); border-radius: 999px; background: color-mix(in oklab, var(--ink) 8%, var(--surface)); font-size: var(--text-s); font-weight: 600; }
+.chips-info svg { flex: none; width: 16px; height: 16px; }
+.chips-info .warnchip { background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
 .chips-info .maybe { background: none; border: 1px dashed var(--danger); }
 /* Счётчик шагов с тонкой полосой. */
 .progress { margin-bottom: var(--space-2); }
@@ -934,7 +931,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .steps input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
 .steps .ticked { opacity: 0.65; }
 .steps label span { line-height: 1.5; }
-.timers { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0 36px; }
+.timers { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0 36px; }
 /* На компьютере таймер стоит справа от текста шага, по центру первой строки. */
 @media (min-width: 900px) {
   .steps li { grid-template-columns: 28px minmax(0, 1fr) auto; }
@@ -1191,6 +1188,8 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 /* Выбранная неделя и вкладка переезжают так же, как выбранный день. */
 .tabs:not(.two) [aria-pressed='true'] { view-transition-name: week-pick; }
 .tabs.two [aria-pressed='true'] { view-transition-name: tab-pick; }
+/* Кнопки разной ширины: без высоты снимок «Все» раздувался под «Завтраки» и вылезал вниз. */
+::view-transition-old(week-pick), ::view-transition-new(week-pick), ::view-transition-old(tab-pick), ::view-transition-new(tab-pick) { block-size: 100%; }
 
 /* Галочка в выбранном чипе выскакивает. */
 .chip :checked + span::before { animation: pop .35s var(--spring); }
@@ -1312,7 +1311,7 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .find-open:active, .find-clear:active { scale: .92; }
 @media (hover: hover) and (pointer: fine) { .find-open:hover { background: color-mix(in oklab, var(--accent) 20%, transparent); } .find-clear:hover { color: var(--ink); } }
 .find svg { inline-size: 20px; block-size: 20px; }
-.find-icon { position: absolute; inset-inline-start: 14px; color: var(--muted); pointer-events: none; }
+.find-icon { position: absolute; z-index: 1; inset-inline-start: 14px; color: var(--muted); pointer-events: none; }
 .find input {
   inline-size: min(17rem, 58vw); block-size: 44px; padding: 0 44px 0 42px; border: 1px solid var(--control); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit;
   transition: inline-size .3s var(--ease), opacity .2s var(--ease), outline-color .35s var(--ease), outline-offset .35s var(--ease);
@@ -1374,12 +1373,12 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .facts .ico svg { flex: none; inline-size: 15px; block-size: 15px; }
 /* Часы, ножка, снежинка и треугольник заполняют весь квадрат, узкие пламя и пакет нет: уравниваем на глаз. */
 .facts :is(.mins, .protein, .cold, .warn) svg { scale: .85; }
-.facts .kcal svg { color: var(--i-kcal); }
-.facts .protein svg { color: var(--i-protein); }
-.facts .mins svg { color: var(--i-time); }
-.facts .keep svg { color: var(--i-keep); }
-.facts .cold svg { color: var(--i-cold); }
-.facts .dairy svg { color: var(--i-dairy); }
+:is(.facts, .chips-info) .kcal svg { color: var(--i-kcal); }
+:is(.facts, .chips-info) .protein svg { color: var(--i-protein); }
+:is(.facts, .chips-info) .mins svg { color: var(--i-time); }
+:is(.facts, .chips-info) .keep svg { color: var(--i-keep); }
+:is(.facts, .chips-info) .cold svg { color: var(--i-cold); }
+:is(.facts, .chips-info) .dairy svg { color: var(--i-dairy); }
 .facts .warn { background: color-mix(in oklab, var(--danger) 14%, transparent); color: var(--danger); }
 .facts .warn.maybe { background: none; outline: 1px dashed var(--danger); outline-offset: -1px; }
 
@@ -1433,6 +1432,8 @@ nav [href='#settings'] svg > :nth-child(10) { opacity: 0; }
 .cook-products { interpolate-size: allow-keywords; }
 .cook-products::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--ease), content-visibility .35s allow-discrete; }
 .cook-products[open]::details-content { block-size: auto; }
+/* Отступ первого заголовка остаётся внутри: иначе он торчит из свёрнутого блока и в конце пропадает рывком. */
+.cook-products > div { display: flow-root; }
 @media (prefers-reduced-motion: reduce) { .cook-products::details-content, .cook-products ul { transition: none; } }
 .cook-products summary { cursor: pointer; color: var(--muted); padding-block: var(--space-3); }
 .cook-products ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-s); opacity: 0; translate: 0 -6px; transition: opacity .25s var(--ease), translate .3s var(--ease); }
@@ -1498,8 +1499,8 @@ header > .textbtn { margin-top: var(--space-3); }
 }
 .meals[data-view='plates'] .dish > div { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px 10px; padding: 0 48px 0 0; align-self: center; }
 .meals[data-view='plates'] .dish h2 { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: 1.5rem; line-height: 1.15; }
-.meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 12px; }
-.meals[data-view='plates'] .facts li:is(:first-child, .new, .cooked, .warnchip, .warn) { min-block-size: 32px; padding-inline: 12px; font-size: .9rem; }
+.meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 8px; }
+.meals[data-view='plates'] .facts li { min-block-size: 32px; padding-inline: 12px; font-size: .9rem; }
 .meals[data-view='plates'] .protein { display: inline-flex; }
 .meals .facts .warnchip { background: color-mix(in oklab, var(--danger) 14%, var(--surface)); color: var(--danger); }
 .meals .facts .warnchip.maybe { background: none; border: 1px dashed var(--danger); }
@@ -1516,8 +1517,8 @@ header > .textbtn { margin-top: var(--space-3); }
   .meals[data-view='plates'] .dish > div { display: contents; }
   .meals[data-view='plates'] .dish h2 { grid-column: 1; grid-row: 1; align-self: center; font-size: 1.25rem; }
   .meals[data-view='plates'] .dish > .art { grid-column: 2; grid-row: 1; inline-size: 124px; margin: -34px 0 0; }
-  .meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 12px; }
-  .meals[data-view='plates'] .facts li:is(:first-child, .new, .cooked, .warnchip, .warn) { min-block-size: 30px; padding-inline: 10px; font-size: .85rem; }
+  .meals[data-view='plates'] .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
+  .meals[data-view='plates'] .facts li { min-block-size: 30px; padding-inline: 10px; font-size: .85rem; }
   .meals[data-view='plates'] :is(.cooked, .from) { grid-row: 3; }
 }
 @container (width < 360px) {
@@ -1554,3 +1555,51 @@ header > .textbtn { margin-top: var(--space-3); }
 /* Подпись кнопки «Остановить» не переносится по буквам, а «Разобрать» остаётся во всю ширину. */
 #wish-read { white-space: nowrap; }
 .from-text .textbtn { white-space: nowrap; inline-size: max-content; max-inline-size: 100%; }
+
+/* На самых узких телефонах длинное слово наезжало на вес: в покупках вес и цена уходят под название, в продуктах блюда только при нехватке места. */
+@media (max-width: 359px) {
+  :is(.buy, .amounts) label { flex-wrap: wrap; row-gap: 0; }
+  .buy .what { flex-basis: calc(100% - 24px - var(--space-3)); }
+  .amounts label > span { min-width: min-content; }
+  :is(.buy .qty, .amounts label > b) { margin-inline-start: auto; }
+}
+
+/* В «Рецептах» три сотни карточек: рисуются только близкие к экрану, иначе переход и поиск замирают на четверть секунды. */
+.all-dishes > .dish:nth-child(n+9) { content-visibility: auto; contain-intrinsic-block-size: auto 290px; overflow-clip-margin: 12px; }
+
+/* Пока экраны сменяются, нажатия проходят сквозь снимок: второй быстрый выбор темы или дня не теряется. */
+::view-transition { pointer-events: none; }
+/* Две кнопки под блюдом одной ширины: в ряд или одна под другой. */
+.recipe > .hero .actions > :is(.tonal, .go) { flex: 1 1 240px; }
+/* Свёрнутые «Итоги недели»: у строки свои 44px высоты, поля карточки к ней не прибавляются. */
+.week-summary summary { margin-block: calc(-1 * var(--space-2)); }
+.week-summary-body { margin-top: var(--space-4); }
+.own + .textbtn { margin-top: var(--space-3); }
+/* Подпись в две строки не сдвигает своё поле ниже соседнего. */
+.fields:not(:has(p)) > .field { align-self: end; }
+/* Значок состава в карточке того же размера, что и остальные. */
+.meals .facts .warnchip svg { flex: none; inline-size: 15px; block-size: 15px; }
+.remove svg { display: block; margin: auto; }
+/* На узком экране «Выбрать» уходит под название, иначе слова в нём рвутся. */
+@media (max-width: 359px) {
+  .options li:has(.thumb) { grid-template-columns: auto minmax(0, 1fr); }
+  .options li:has(.thumb) p.facts { order: 1; }
+  .options li:has(.thumb) button { order: 2; grid-column: 1 / -1; justify-self: start; }
+  :root:not([data-look='new']) .meals[data-view='plates'] .dish.dish.dish { grid-template-columns: minmax(0, 1fr) 96px; column-gap: var(--space-2); > .art { inline-size: 96px; block-size: 96px; } h2 { font-size: 1.0625rem; } }
+}
+/* Четыре типа блюд не помещаются в ряд у кнопок с корешком: два ровных ряда по два. */
+@media (max-width: 479px) { [data-buttons^='k'] .filters { display: grid; grid-template-columns: auto auto; } }
+/* На широком экране подпись стоит в одну строку: не хватает места — кнопки встают одна под другой. */
+@media (min-width: 900px) { .recipe > .hero .actions > .tonal { white-space: nowrap; } }
+.go + .sub { margin-top: var(--space-5); }
+.find-clear.tip::after { inset-block: calc(100% + 6px) auto; }
+[data-buttons^='k'] .find input { padding-inline-end: 52px; }
+@media (max-width: 479px) { [data-buttons^='k'] .find { .find-count { inset-inline-end: 50px; } &:has(.find-count) input { padding-inline-end: 88px; } } }
+/* «Отмена» под главной кнопкой окна той же ширины. */
+@media (max-width: 599px) { [data-buttons^='k'] dialog .actions > :is(.go, .textbtn, .tonal, .back) { flex: 1 1 100%; margin-inline: 0; } }
+/* Нажатая «Приготовлено» залита главным цветом и внутри карточек, где у вторичных кнопок своя заливка. */
+:root:not([data-buttons^='k']) .tonal[data-on] { background: var(--accent); }
+@media (hover: hover) and (pointer: fine) { :root:not([data-buttons^='k']) .tonal[data-on]:hover { background: color-mix(in oklab, var(--accent), var(--ink) 14%); } }
+@media (min-width: 480px) { .dishes-head .found { padding-inline-end: var(--space-4); } }
+/* График и чек занимают всю ширину карточки, а не ширину самой длинной строки. */
+.week-summary::details-content { justify-self: stretch; }

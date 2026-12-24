@@ -22,7 +22,8 @@ export function useMorph(ref: RefObject<HTMLElement | null>, key: unknown) {
     if (!from || (from.width === to.width && from.height === to.height)) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     running.current = el.animate(
-      [{ width: `${from.width}px`, height: `${from.height}px` }, { width: `${to.width}px`, height: `${to.height}px` }],
+      // One line stays one line: in a box that is still narrow the last letters would wrap.
+      [from, to].map(({ width, height }) => ({ width: `${width}px`, height: `${height}px`, ...(from.height === to.height && { whiteSpace: 'nowrap' }) })),
       { duration: 420, easing: curve('--ease') },
     )
   })

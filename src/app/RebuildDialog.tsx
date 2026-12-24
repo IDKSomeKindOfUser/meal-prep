@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Check, RotateCcw, Sparkles, X } from 'lucide-react'
 import { t } from './i18n'
 import { useModal } from './modal'
 import type { Ingredient } from '../data/types'
@@ -137,7 +138,7 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
                     onSwap(swap.block, swap.slot, recipe.id)
                     clearText(WISH_TEXT)
                     ref.current?.close()
-                  }}>{t('Выбрать')}</button>
+                  }}><Check className="bi" aria-hidden="true" />{t('Выбрать')}</button>
                   <p className="facts">
                     <span>{num(kcal)} {t('ккал')} <b>{signed(kcal - now.day.kcal)}</b></span>
                     <span>{t('белок {n} г', { n: num(protein) })} <b>{signed(protein - now.day.protein)}</b></span>
@@ -173,11 +174,11 @@ export function RebuildDialog({ milk, budget, cookDay, products, plan, report, c
               hint={t('«Без молочного» добавит молоко в аллергены. Вернуть можно в настройках.')} />}
         </>}
         <div className="actions">
-          {!swap && <button type="submit" className="go">{t('Собрать меню')}</button>}
-          <button type="button" className="textbtn" onClick={() => ref.current?.close()}>{t('Отмена')}</button>
+          {!swap && <button type="submit" className="go"><Sparkles className="bi" aria-hidden="true" />{t('Собрать меню')}</button>}
+          <button type="button" className="textbtn" onClick={() => ref.current?.close()}><X className="bi" aria-hidden="true" />{t('Отмена')}</button>
           {/* Stays in the page while hidden, so it can fade in and out. Hidden, it cannot be focused or pressed. */}
           <button type="button" className="textbtn reset" hidden={!resetShown} data-leaving={!canReset || undefined} aria-hidden={!canReset || undefined} tabIndex={canReset ? undefined : -1}
-            onClick={(e) => { (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus(); reset() }}>{t('Сбросить')}</button>
+            onClick={(e) => { (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus(); reset() }}><RotateCcw className="bi" aria-hidden="true" />{t('Сбросить')}</button>
         </div>
       </form>
     </dialog>

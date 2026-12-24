@@ -1,4 +1,5 @@
 import { t } from './i18n'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { BackLink } from './parts'
 import { EmptyArt } from './EmptyArt'
 import { useEffect, useRef, useState } from 'react'
@@ -30,7 +31,7 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
       <header>
         <h1 tabIndex={-1}>{t('Свои рецепты')}</h1>
         <p className="sub">{t('Участвуют в подборе наравне с готовыми. Аллергены и калории берутся из продуктов.')}</p>
-        {own.recipes.length > 0 && <a className="go" href={recipeHash('new')}>{t('Добавить рецепт')}</a>}
+        {own.recipes.length > 0 && <a className="go" href={recipeHash('new')}><Plus className="bi" aria-hidden="true" />{t('Добавить рецепт')}</a>}
       </header>
       <section>
         {own.recipes.length === 0 && (
@@ -38,7 +39,7 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
             <EmptyArt name="pear" />
             <b>{t('Своих рецептов пока нет')}</b>
             <p>{t('Добавьте блюдо, которое готовите сами: оно попадёт в подбор меню наравне с готовыми.')}</p>
-            <a className="go" href={recipeHash('new')}>{t('Добавить первый рецепт')}</a>
+            <a className="go" href={recipeHash('new')}><Plus className="bi" aria-hidden="true" />{t('Добавить первый рецепт')}</a>
           </div>
         )}
         <ul className="own">
@@ -69,21 +70,21 @@ export function RecipesScreen({ own, busy, onProduct, onDeleteProduct }: Props) 
                   </span>
                 </span>
                 <span className="acts">
-                  <button type="button" className="textbtn" disabled={busy} aria-label={t('Изменить: {name}', { name: p.name })} onClick={() => setEdited(p)}>{t('Изменить')}</button>
+                  <button type="button" className="textbtn" disabled={busy} aria-label={t('Изменить: {name}', { name: p.name })} onClick={() => setEdited(p)}><Pencil className="bi" aria-hidden="true" />{t('Изменить')}</button>
                   {recipes.length === 0 && (
                     <button type="button" className="textbtn" disabled={busy} aria-label={t('Удалить: {name}', { name: p.name })} onClick={async () => {
                       if (!await askConfirm({ text: t('Удалить продукт «{name}»?', { name: p.name }), yes: t('Удалить'), danger: true })) return
                       if (!live.current) return
                       onDeleteProduct(p.id)
                       addRef.current?.focus()
-                    }}>{t('Удалить')}</button>
+                    }}><Trash2 className="bi" aria-hidden="true" />{t('Удалить')}</button>
                   )}
                 </span>
               </li>
             )
           })}
         </ul>
-        <button ref={addRef} type="button" className="textbtn" disabled={busy} onClick={() => setEdited('new')}>{t('Добавить продукт')}</button>
+        <button ref={addRef} type="button" className="textbtn" disabled={busy} onClick={() => setEdited('new')}><Plus className="bi" aria-hidden="true" />{t('Добавить продукт')}</button>
       </section>
       {edited && <ProductDialog product={edited === 'new' ? null : edited} onSave={onProduct} onClose={() => setEdited(null)} />}
     </>

@@ -2,6 +2,7 @@ import { t } from './i18n'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Cloud } from './cloud'
 import { Field } from './fields'
+import { ArrowLeft, Check, KeyRound, LogIn, LogOut, Plus, Send } from 'lucide-react'
 
 const STATUS: Record<Cloud['status'], string> = {
   idle: '', syncing: t('Сохраняем в облако…'), synced: t('Всё сохранено в облаке.'),
@@ -57,8 +58,8 @@ export function AccountForm({ cloud, unsent }: { cloud: Cloud; unsent: boolean }
       <>
         <p>{t('Вы вошли как {email}.', { email: cloud.email })}</p>
         <p role="status" className={cloud.status === 'other-account' || cloud.status === 'error' || cloud.status === 'too-big' ? 'warn' : 'hint'}>{status}</p>
-        {cloud.status === 'error' && <button type="button" className="textbtn" onClick={cloud.syncNow}>{t('Отправить сейчас')}</button>}
-        <button type="button" className="textbtn" disabled={busy} onClick={() => run(cloud.signOut)}>{t('Выйти')}</button>
+        {cloud.status === 'error' && <button type="button" className="textbtn" onClick={cloud.syncNow}><Send className="bi" aria-hidden="true" />{t('Отправить сейчас')}</button>}
+        <button type="button" className="textbtn" disabled={busy} onClick={() => run(cloud.signOut)}><LogOut className="bi" aria-hidden="true" />{t('Выйти')}</button>
         <p className="hint">{t('После выхода данные останутся в этом браузере.')}</p>
         {error && <p className="warn" role="alert">{error}</p>}
       </>
@@ -134,40 +135,40 @@ export function AccountForm({ cloud, unsent }: { cloud: Cloud; unsent: boolean }
         <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label={t('Пароль')} type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p className="warn" role="alert">{error}</p>}
-        <button type="submit" className="textbtn" disabled={busy}>{busy ? t('Входим…') : t('Войти')}</button>
-        <button type="button" className="textbtn" disabled={busy} onClick={() => go('up')}>{t('Создать аккаунт')}</button>
-        <button type="button" className="textbtn" disabled={busy} onClick={() => go('forgot')}>{t('Забыли пароль?')}</button>
+        <button type="submit" className="textbtn" disabled={busy}><LogIn className="bi" aria-hidden="true" />{busy ? t('Входим…') : t('Войти')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('up')}><Plus className="bi" aria-hidden="true" />{t('Создать аккаунт')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('forgot')}><KeyRound className="bi" aria-hidden="true" />{t('Забыли пароль?')}</button>
       </>}
       {mode === 'up' && <>
         <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label={t('Пароль')} type="password" name="password" autoComplete="new-password" hint={t('Пароль должен быть не короче 8 символов.')} value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p className="warn" role="alert">{error}</p>}
-        <button type="submit" className="textbtn" disabled={busy}>{t('Создать аккаунт')}</button>
-        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}>{t('Уже есть аккаунт')}</button>
+        <button type="submit" className="textbtn" disabled={busy}><Plus className="bi" aria-hidden="true" />{t('Создать аккаунт')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}><LogIn className="bi" aria-hidden="true" />{t('Уже есть аккаунт')}</button>
       </>}
       {mode === 'code' && <>
         <p>{t('Мы отправили код на {email}. Введите 8 цифр из письма.', { email: trimmedEmail })}</p>
         <Field label={t('Код из письма')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
         {error && <p className="warn" role="alert">{error}</p>}
-        <button type="submit" className="textbtn" disabled={busy}>{t('Подтвердить')}</button>
+        <button type="submit" className="textbtn" disabled={busy}><Check className="bi" aria-hidden="true" />{t('Подтвердить')}</button>
         <button type="button" className="textbtn" disabled={busy || cooldown > 0} onClick={async () => {
           if (await run(() => cloud.resendCode(trimmedEmail))) setCooldown(COOLDOWN)
-        }}>{cooldown > 0 ? t('Отправить код ещё раз через {n} с', { n: cooldown }) : t('Отправить код ещё раз')}</button>
-        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}>{t('Назад')}</button>
+        }}><Send className="bi" aria-hidden="true" />{cooldown > 0 ? t('Отправить код ещё раз через {n} с', { n: cooldown }) : t('Отправить код ещё раз')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}><ArrowLeft className="bi" aria-hidden="true" />{t('Назад')}</button>
       </>}
       {mode === 'forgot' && <>
         <p>{t('Укажите почту аккаунта, и мы отправим код для смены пароля.')}</p>
         <Field label={t('Почта')} type="email" name="email" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         {error && <p className="warn" role="alert">{error}</p>}
-        <button type="submit" className="textbtn" disabled={busy}>{t('Отправить код')}</button>
-        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}>{t('Назад')}</button>
+        <button type="submit" className="textbtn" disabled={busy}><Send className="bi" aria-hidden="true" />{t('Отправить код')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('in')}><ArrowLeft className="bi" aria-hidden="true" />{t('Назад')}</button>
       </>}
       {mode === 'reset' && <>
         <Field label={t('Код из письма')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
         <Field label={t('Новый пароль')} type="password" name="password" autoComplete="new-password" hint={t('Пароль должен быть не короче 8 символов.')} value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p className="warn" role="alert">{error}</p>}
-        <button type="submit" className="textbtn" disabled={busy}>{t('Сменить пароль')}</button>
-        <button type="button" className="textbtn" disabled={busy} onClick={() => go('forgot')}>{t('Назад')}</button>
+        <button type="submit" className="textbtn" disabled={busy}><KeyRound className="bi" aria-hidden="true" />{t('Сменить пароль')}</button>
+        <button type="button" className="textbtn" disabled={busy} onClick={() => go('forgot')}><ArrowLeft className="bi" aria-hidden="true" />{t('Назад')}</button>
       </>}
     </form>
   )

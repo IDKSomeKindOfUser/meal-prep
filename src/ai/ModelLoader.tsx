@@ -1,5 +1,6 @@
 import { LOCALE, t } from '../app/i18n'
 import { useEffect, useRef, useState } from 'react'
+import { Download, X } from 'lucide-react'
 import type { Source } from './ai'
 import { download, isDownloaded, isSupported, MODEL_SIZE } from './device'
 
@@ -47,7 +48,7 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
       {done === null ? (
         <>
           <p className="hint">{t('Нейросеть может работать на этом устройстве, без отправки текста на сервер. Загрузка: {size} ГБ, лучше по Wi-Fi.', { size: (MODEL_SIZE / 1000).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</p>
-          <button type="button" className="tonal" onClick={() => void start()}>{t('Скачать нейросеть')}</button>
+          <button type="button" className="tonal" onClick={() => void start()}><Download className="bi" aria-hidden="true" />{t('Скачать нейросеть')}</button>
         </>
       ) : (
         <>
@@ -58,7 +59,7 @@ export function ModelLoader({ onReady }: { onReady?: () => void }) {
             </div>
           </div>
           <p className="hint">{t('Не закрывайте этот экран, иначе загрузка остановится. Продолжить можно с того же места.')}</p>
-          <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>
+          <button type="button" className="textbtn" onClick={() => abort.current?.abort()}><X className="bi" aria-hidden="true" />{t('Отмена')}</button>
         </>
       )}
       <p className="warn" role={error ? 'alert' : 'status'}>{error && `${t('Не удалось загрузить нейросеть. Проверьте сеть и свободное место.')} (${error})`}</p>

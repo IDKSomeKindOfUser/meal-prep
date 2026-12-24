@@ -1,9 +1,9 @@
 import { useState, type CSSProperties } from 'react'
 import { Struck } from './Drawn'
 import { spiceText, stepsOf, t } from './i18n'
-import { BackLink, tintProps, WeightChip, WeightNote } from './parts'
+import { BackLink, CoverMeal, tintProps, WeightChip, WeightNote } from './parts'
 import { dishTints } from './tints'
-import { Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, Check, ChefHat, Clock, Pencil, Refrigerator, Scale, ShoppingBasket, Snowflake, TriangleAlert } from 'lucide-react'
 import { recipeAllergens } from '../data'
 import type { Report } from '../planner'
 import { frozenDays, type Block } from '../planner/schedule'
@@ -98,6 +98,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
           <div><dt>{t('углеводы, г')}</dt><dd>{num(dish.carbs)}</dd></div>
         </dl>
         <DishPicture recipe={recipe} />
+        <CoverMeal slot={slot} />
         <ul className="chips-info" aria-label={t('Коротко о блюде')}>
           <li className="mins"><Clock aria-hidden="true" />{t('около {n} мин.', { n: recipe.minutes })}</li>
           <li className="mins"><Scale aria-hidden="true" />{t('порция ≈ {n} г', { n: num(portion) })}</li>
@@ -115,7 +116,7 @@ export function DishScreen({ plan, report, catalog, isOwn, block: index, slot, o
           <button type="button" className="tonal" data-on={cooked || undefined} onClick={(e) => { if (!cooked) celebrate(last ? 'cooking' : 'dish', e.currentTarget); onCooked(key, !cooked) }}>
             <Check aria-hidden="true" />{cooked ? t('Приготовлено') : t('Отметить приготовленным')}
           </button>
-          <a className="go" href={swapHash(index, slot)} onClick={onSwap}>{t('Заменить блюдо')}</a>
+          <a className="go" href={swapHash(index, slot)} onClick={onSwap}><ArrowLeftRight className="bi" aria-hidden="true" />{t('Заменить блюдо')}</a>
           {isOwn(recipe.id) && <a className="back" href={recipeHash(recipe.id)}><Pencil aria-hidden="true" />{t('Изменить рецепт')}</a>}
         </div>
       </div>

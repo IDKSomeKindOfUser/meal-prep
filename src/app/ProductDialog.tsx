@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Check, X } from 'lucide-react'
 import { t } from './i18n'
 import { useModal } from './modal'
 import { askConfirm } from './confirm'
@@ -105,8 +106,8 @@ export function ProductDialog({ product, onSave, onClose }: Props) {
           hint={t('Нужно для вегетарианского и веганского питания. Пока не отмечено, продукт в такое меню не попадёт.')} />
         {submitted && !read.ok && <p className="warn" role="alert">{t('Исправьте отмеченные поля.')}</p>}
         <div className="actions">
-          <button type="submit" className="go">{t('Сохранить продукт')}</button>
-          <button type="button" className="textbtn" onClick={() => { void mayLeave() }}>{t('Отмена')}</button>
+          <button type="submit" className="go"><Check className="bi" aria-hidden="true" />{t('Сохранить продукт')}</button>
+          <button type="button" className="textbtn" onClick={() => { void mayLeave() }}><X className="bi" aria-hidden="true" />{t('Отмена')}</button>
         </div>
       </form>
     </dialog>

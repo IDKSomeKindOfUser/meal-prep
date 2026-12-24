@@ -10,6 +10,22 @@ let current: ViewTransition | null = null
 
 type Box = { left: number; top: number; width: number; height: number }
 
+/** Elements named for the running transition. The next one frees them before naming its own. */
+const named = new Set<HTMLElement>()
+
+/** Drops what the previous transition left on the page, finished or not. */
+function release(root: HTMLElement) {
+  named.forEach((el) => { el.style.viewTransitionName = '' })
+  named.clear()
+  root.style.removeProperty('--fade')
+  delete root.dataset.swap
+  delete root.dataset.dir
+}
+
+/** Numbers on the card a dish was opened from: the new look moves in those that come back different. */
+let opened: (string | null)[] | null = null
+const numbersOf = (photo: Element | null | undefined) => [...photo?.closest('.dish')?.querySelectorAll<HTMLElement>('.facts > .ico b') ?? []]
+
 /** Where each card goes to lie in a fanned stack at the middle of the list. */
 export function stackTransforms(list: Box, cards: Box[]): string[] {
   const cx = list.left + list.width / 2
@@ -39,32 +55,45 @@ function markDeal(root: HTMLElement): string[] {
 export function transition(change: () => void, photo?: { before?: Element | null; after?: () => Element | null | undefined }, inPlace = false, dir?: 'forward' | 'back' | 'deal' | null) {
   if (still()) { change(); return }
   const root = document.documentElement
+  release(root)
+  // The new look does not deal cards: a new menu fades in place.
+  if (dir === 'deal' && root.dataset.look === 'new') { dir = null; inPlace = true }
   // Without the old cards on the screen there is nothing to deal from: a plain change.
   const dealt = dir === 'deal' ? markDeal(root) : []
   if (dir === 'deal' && dealt.length === 0) dir = null
   if (dir) root.dataset.dir = dir
-  else delete root.dataset.dir
   if (inPlace) root.dataset.swap = ''
-  else delete root.dataset.swap
-  const named: HTMLElement[] = []
   const name = (el: Element | null | undefined) => {
     if (el instanceof HTMLElement || el instanceof SVGElement) {
       (el as HTMLElement).style.viewTransitionName = PHOTO
-      named.push(el as HTMLElement)
+      named.add(el as HTMLElement)
     }
   }
   name(photo?.before)
+  const leaving = numbersOf(photo?.before)
+  if (leaving.length > 0) opened = leaving.map((b) => b.textContent)
   const run = current = document.startViewTransition(() => {
     flushSync(change)
     // The old photo is gone from the page by now, so the name is free.
-    if (photo?.after) name(photo.after())
+    // A newer change is already waiting: the names are its own now.
+    if (current !== run) return
+    const arrived = photo?.after?.()
+    name(arrived)
+    if (dir !== 'back') return
+    const numbers = numbersOf(arrived)
+    if (numbers.length === 0) return
+    if (opened?.length === numbers.length) numbers.forEach((b, i) => {
+      if (b.textContent === opened![i]) return
+      b.dataset.changed = ''
+      b.addEventListener('animationend', () => delete b.dataset.changed, { once: true })
+    })
+    opened = null
   })
   // A quick second change skips the first transition: that is fine, not an error.
   run.ready.catch(() => {})
   run.finished.catch(() => {}).finally(() => {
-    named.forEach((el) => { el.style.viewTransitionName = '' })
     dealt.forEach((k) => root.style.removeProperty(k))
-    if (current === run) { delete root.dataset.swap; delete root.dataset.dir }
+    if (current === run) { current = null; release(root) }
   })
 }
 
@@ -87,13 +116,14 @@ export const circleEnd = (x: number, y: number, w: number, h: number) => Math.hy
 
 /** Theme change: the new theme spreads as a circle from `from`. Without motion it just switches. */
 export function themeCircle(change: () => void, from: Element | null | undefined) {
-  if (still() || !from) { change(); return }
   const root = document.documentElement
+  if (root.dataset.look === 'new') { fade(change, 250); return }
+  if (still() || !from) { change(); return }
   const r = from.getBoundingClientRect()
   const x = r.left + r.width / 2
   const y = r.top + r.height / 2
+  release(root)
   root.dataset.dir = 'theme'
-  delete root.dataset.swap
   const run = current = document.startViewTransition(() => flushSync(change))
   run.ready.then(() => {
     root.animate(
@@ -101,5 +131,32 @@ export function themeCircle(change: () => void, from: Element | null | undefined
       { duration: 600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
     )
   }).catch(() => {})
-  run.finished.catch(() => {}).finally(() => { if (current === run) delete root.dataset.dir })
+  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root) } })
+}
+
+/** A change of colours or of the look: the new picture fades in over the old one in `ms`. */
+export function fade(change: () => void, ms: number) {
+  if (still()) { change(); return }
+  const root = document.documentElement
+  release(root)
+  root.dataset.dir = 'fade'
+  root.style.setProperty('--fade', `${ms}ms`)
+  const run = current = document.startViewTransition(() => flushSync(change))
+  run.ready.catch(() => {})
+  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root) } })
+}
+
+/**
+ * While a transition runs, Chromium sends a press to the page root instead of the button under it.
+ * The transition ends at once and the button gets its press.
+ */
+export function passClicks() {
+  document.addEventListener('click', (e) => {
+    if (!current || !e.isTrusted || e.target !== document.documentElement) return
+    current.skipTransition()
+    const hit = document.elementFromPoint(e.clientX, e.clientY)
+    const target = hit?.closest<HTMLElement>('a, button, label, input, summary, select, textarea')
+    target?.focus({ preventScroll: true })
+    target?.click()
+  })
 }

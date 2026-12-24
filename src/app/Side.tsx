@@ -1,5 +1,5 @@
 import { LOCALE, t } from './i18n'
-import { ChevronDown } from 'lucide-react'
+import { ChefHat, ChevronDown, ShoppingBasket } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import type { Report } from '../planner'
 import type { Catalog } from '../planner/types'
@@ -219,13 +219,13 @@ export function TodaySide({ plan, report, catalog, day, onDay }: { plan: SavedPl
           <p className="hint">{count(next.dishes.length, 'блюдо', 'блюда', 'блюд')}, {t('около {n} мин', { n: num(cookingMinutes(next.dishes)) })}</p>
           <CookedRing plan={plan} cookDay={next.day} />
           <CookingProducts report={report} day={next.day} catalog={catalog} />
-          <a className="tonal" href={cookHash(next.day)}>{t('Начать готовку')}<GoIcon /></a>
+          <a className="tonal" href={cookHash(next.day)}><ChefHat className="bi" aria-hidden="true" />{t('Начать готовку')}<GoIcon /></a>
         </section>
       )}
       <section className="widget">
         <h2>{t('Покупки')}</h2>
         <BoughtRing plan={plan} report={report} week={week} catalog={catalog} />
-        <a className="tonal" href="#shopping">{t('К списку')}<GoIcon /></a>
+        <a className="tonal" href="#shopping"><ShoppingBasket className="bi" aria-hidden="true" />{t('К списку')}<GoIcon /></a>
       </section>
       <details className="widget week-summary">
         <summary><h2>{t('Итоги недели')}</h2><ChevronDown aria-hidden="true" /></summary>

@@ -1,4 +1,5 @@
 import { t } from '../app/i18n'
+import { Check, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AiError, readJson, type Task } from './ai'
 import { recipeHash } from '../app/route'
@@ -72,10 +73,10 @@ export function ModelSettings() {
       <p><a className="link" href="#today">{t('Открыть «Сегодня»')}</a> · <a className="link" href={recipeHash('new')}>{t('Рецепт из текста')}</a></p>
       <p role="status">{stage ?? (result || t('Нейросеть скачана.'))}</p>
       {stage !== null
-        ? <button type="button" className="textbtn" onClick={() => abort.current?.abort()}>{t('Отмена')}</button>
+        ? <button type="button" className="textbtn" onClick={() => abort.current?.abort()}><X className="bi" aria-hidden="true" />{t('Отмена')}</button>
         : <>
-          <button type="button" className="textbtn" onClick={() => void attempt()}>{t('Проверить')}</button>
-          <button type="button" className="textbtn" onClick={() => void erase()}>{t('Удалить')}</button>
+          <button type="button" className="textbtn" onClick={() => void attempt()}><Check className="bi" aria-hidden="true" />{t('Проверить')}</button>
+          <button type="button" className="textbtn" onClick={() => void erase()}><Trash2 className="bi" aria-hidden="true" />{t('Удалить')}</button>
         </>}
       {error && <p className="warn" role="alert">{error}</p>}
     </>

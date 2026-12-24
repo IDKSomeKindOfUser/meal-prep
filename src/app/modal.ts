@@ -128,7 +128,11 @@ export function useModal(ref: RefObject<HTMLDialogElement | null>, onClose: () =
     const done = () => {
       onClose()
       const back = opener.current
-      if (back?.isConnected) requestAnimationFrame(() => back.focus())
+      requestAnimationFrame(() => {
+        // The action of the dialog may have moved the focus already, for example to the heading of a new menu.
+        const now = document.activeElement
+        if (back?.isConnected && (!now || now === document.body)) back.focus({ preventScroll: true })
+      })
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) done()
     else timer.current = window.setTimeout(done, LEAVE_MS)

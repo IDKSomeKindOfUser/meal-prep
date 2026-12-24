@@ -1,6 +1,7 @@
 import { t } from './i18n'
 import { BackLink } from './parts'
 import { useMemo, type MouseEvent } from 'react'
+import { Check, RotateCcw } from 'lucide-react'
 import { alternatives, type Alternative, type Report } from '../planner'
 import { ALL_SLOTS, type Slot } from '../planner/types'
 import { blockDays } from './DishScreen'
@@ -51,7 +52,7 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
               {used && <p className="used">{used}</p>}
               {over > 0 && <p className="warn"><Phrase ru={'Выше бюджета на {sum}'} nodes={{ sum: <Num text={money(over)} /> }} /></p>}
             </div>
-            <button type="button" disabled={busy} aria-label={t('Выбрать: {name}', { name: t(recipe.name) })} onClick={() => onChoose(recipe.id)}>{t('Выбрать')}</button>
+            <button type="button" disabled={busy} aria-label={t('Выбрать: {name}', { name: t(recipe.name) })} onClick={() => onChoose(recipe.id)}><Check className="bi" aria-hidden="true" />{t('Выбрать')}</button>
             <p className="facts">
               <span className={goalTone(day.kcal, kcal, settings.kcal)}><Phrase ru={'{n} ккал'} nodes={{ n: <Num text={num(kcal)} /> }} /> <b><Num text={signed(kcal - day.kcal)} /></b></span>
               <span className={proteinTone(day.protein, protein, settings.protein)}><Phrase ru={'белок {n} г'} nodes={{ n: <Num text={num(protein)} /> }} /> <b><Num text={signed(protein - day.protein)} /></b></span>
@@ -76,7 +77,7 @@ export function SwapScreen({ plan, report, block: index, slot, catalog, busy, on
       {options.length === 0 && <section><p>{t('Других блюд под ваши ограничения нет. Ослабьте их в настройках и соберите меню заново.')}</p></section>}
       {wished.length > 0 && (
         <div className="options-head">
-          <button type="button" className="textbtn" disabled={busy} onClick={() => onResetWishes(block.cookDay)}>{t('Сбросить пожелания')}</button>
+          <button type="button" className="textbtn" disabled={busy} onClick={() => onResetWishes(block.cookDay)}><RotateCcw className="bi" aria-hidden="true" />{t('Сбросить пожелания')}</button>
         </div>
       )}
       {wished.length > 0 && list(wished)}

@@ -111,6 +111,8 @@ export function App() {
   const current = useRef(wanted)
   /** Where the origin screen was scrolled to. */
   const left = useRef(0)
+  /** Where the opened card stood in the window. */
+  const leftTop = useRef<number | null>(null)
   const swapFromDish = useRef(false)
   const main = useRef<HTMLElement>(null)
   const nav = useRef<HTMLElement>(null)
@@ -131,7 +133,10 @@ export function App() {
     history.scrollRestoration = 'manual'
     const update = () => {
       const next = parseHash(location.hash)
-      if (['today', 'dishes'].includes(current.current.screen)) left.current = scrollY
+      if (['today', 'dishes'].includes(current.current.screen)) {
+        left.current = scrollY
+        leftTop.current = document.querySelector(`main a[href="${location.hash}"]`)?.getBoundingClientRect().top ?? null
+      }
       current.current = next
       const before = shown.current
       if (next.screen !== 'swap') swapFromDish.current = false
@@ -161,6 +166,17 @@ export function App() {
       : before.screen === 'card' && screen === 'dishes' ? cardHash(before.id) : null
     const link = back ? main.current?.querySelector<HTMLElement>(`a[href="${back}"]`) : null
     scrollTo(0, link ? left.current : 0)
+    // Cards above that are not drawn yet have a guessed height: put the card exactly where it was.
+    const top = leftTop.current
+    if (link && top !== null) {
+      const settle = () => {
+        const off = link.getBoundingClientRect().top - top
+        if (Math.abs(off) > 1) scrollTo(0, scrollY + off)
+      }
+      settle()
+      // Firefox moves the page once more when the cards near the screen get their real height.
+      requestAnimationFrame(settle)
+    }
     const target = link ?? main.current?.querySelector<HTMLElement>('h1')
     target?.focus({ preventScroll: true })
   })
@@ -282,6 +298,11 @@ export function App() {
           <rect x="6" y="4" width="6" height="25" rx="3" />
           <path fillRule="evenodd" d="M17 3.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19zM17 8a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
           <circle cx="17" cy="13" r="2.4" />
+        </svg>
+        <svg className="nl" viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="var(--accent)" d="M4 34 8 10Q9 3 17 3h7a13 13 0 0 1 0 26h-8l-1 5c-1 6-12 6-11 0Z" />
+          <path fill="var(--on-accent)" d="M18 20q0-9 7-9c7 0 5 10-2 10Z" />
+          <path d="M10 7 6 3M5 11 1 10" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <span className="brand-name">Prepka<svg className="brand-wave" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
           <path pathLength="1" d="M2 5 Q 14 1.5, 26 5 T 50 5 T 74 5 T 98 5" />

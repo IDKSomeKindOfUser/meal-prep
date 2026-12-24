@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Plus, Sparkles, Trash2, X } from 'lucide-react'
 import { LOCALE, t } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { vegPieces } from './labels'
@@ -95,7 +95,7 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
             })}
           </ul>
         )}
-        {shown.length > 0 && <button type="button" className="textbtn" onClick={() => { setRows([]); focusLater('home-add') }}>{t('Убрать всё')}</button>}
+        {shown.length > 0 && <button type="button" className="textbtn" onClick={() => { setRows([]); focusLater('home-add') }}><Trash2 className="bi" aria-hidden="true" />{t('Убрать всё')}</button>}
         <div className="add-home">
           <div className="field">
             <label htmlFor="home-add">{t('Есть ещё продукт')}</label>
@@ -113,11 +113,11 @@ export function HomeDialog({ left, catalog, own, onBuild, onClose }: Props) {
             setAdded(adding)
             setAdding('')
             focusLater(`home-${adding}`)
-          }}>{t('Добавить')}</button>
+          }}><Plus className="bi" aria-hidden="true" />{t('Добавить')}</button>
         </div>
         <div className="actions">
-          <button type="submit" className="go">{t('Собрать меню')}</button>
-          <button type="button" className="textbtn" onClick={() => ref.current?.close()}>{t('Отмена')}</button>
+          <button type="submit" className="go"><Sparkles className="bi" aria-hidden="true" />{t('Собрать меню')}</button>
+          <button type="button" className="textbtn" onClick={() => ref.current?.close()}><X className="bi" aria-hidden="true" />{t('Отмена')}</button>
         </div>
       </form>
     </dialog>

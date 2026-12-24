@@ -1,0 +1,193 @@
+/* Новый вид из макета этапа 51. Всё включается признаком data-look='new' на <html>, прежний вид этот файл не трогает.
+   .nl — части разметки, которые есть только у нового вида: значки приёмов, сковорода в знаке, корзина на «Покупках». */
+:root:not([data-look='new']) .nl { display: none; }
+
+:root[data-look='new'] {
+  --font-display: var(--font); --radius-card: 24px; --blob: 0%; --grain: 0; --nav-text: 12px;
+  --out: cubic-bezier(.22, 1, .36, 1);
+  :is(h1, h2, h3), .empty > b { font-weight: 850; letter-spacing: -.028em; }
+  h1 { font-size: clamp(1.875rem, 1.45rem + 1.7vw, 2.625rem); font-weight: 880; line-height: 1.03; letter-spacing: -.042em; }
+  .receipt-grand { font-weight: 850; letter-spacing: -.02em; }
+}
+
+/* Знак: сковорода с огоньком. */
+[data-look='new'] .brand {
+  gap: 6px; font-size: 1.4375rem; font-weight: 950; letter-spacing: -.055em;
+  > svg:not(.nl), .brand-wave { display: none; }
+  > .nl { inline-size: 30px; block-size: 30px; fill: none; }
+}
+@media (hover: hover) and (pointer: fine) { [data-look='new'] .brand:hover { color: var(--ink); } }
+
+/* Разделы: сплошная панель, капсула выбранного цвета под значком. */
+[data-look='new'] nav {
+  background: var(--surface); backdrop-filter: none;
+  a { font-weight: 700; color: var(--muted); }
+  [aria-current] { color: var(--ink); font-weight: 850; }
+  [aria-current] svg { color: var(--on-pick); }
+  .nav-pick { transition-duration: .25s; transition-timing-function: var(--out); }
+  .nav-pick::before { border-radius: 14px; background: var(--pick); }
+  svg { position: relative; stroke-width: 2.1; }
+}
+
+/* Дни: без общей подложки, выбранный день залит главным цветом. */
+[data-look='new'] .days {
+  gap: 2px; inline-size: 100%; margin-inline: 0; padding: 0; background: none;
+  button { position: relative; min-width: 0; min-height: 56px; border-radius: 16px; font-weight: 620; line-height: 1.15; }
+  b { font-size: 1.1875rem; line-height: 1.05; }
+  [aria-pressed='true'] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+  [aria-current] b { text-decoration: none; }
+  [aria-current]::after { content: ''; position: absolute; inset: auto auto 4px calc(50% - 2.5px); inline-size: 5px; block-size: 5px; border-radius: 50%; background: currentColor; }
+}
+@media (min-width: 900px) { [data-look='new'] nav [aria-current] { color: var(--on-pick); } }
+@media (hover: hover) and (pointer: fine) {
+  [data-look='new'] .days button:not([aria-pressed='true']):hover { background: var(--track); }
+  [data-look='new'] .days [aria-pressed='true']:hover { background: color-mix(in oklab, var(--accent), var(--ink) 12%); }
+}
+
+/* Карточка блюда: метка и название слева, фото аркой справа, показатели под ними во всю ширину.
+   Ссылка-название сама сетка из двух колонок, поэтому кружок со стрелкой ложится на угол фото. */
+:root[data-look='new'] {
+  .meals { --gap: 14px; row-gap: var(--gap); }
+  .dish[data-slot] { background: var(--surface); }
+  .meals .dish .facts > li:first-child, .meals .dish[data-tinted] .facts > li:first-child {
+    gap: 5px; min-block-size: 28px; padding: 4px 11px 4px 8px; border-radius: 14px 14px 14px 3px;
+    color: var(--on-mark); font-size: .875rem; font-weight: 800; animation: none;
+    svg { flex: none; inline-size: 17px; block-size: 17px; }
+  }
+  .meals:not([data-view='spotlight']) {
+    padding-block-start: 0;
+    .dish.dish.dish {
+      grid-template-columns: minmax(0, 1fr) 40%; grid-template-rows: auto auto auto 1fr; align-items: stretch; gap: 0;
+      min-block-size: 0; padding: 0; border-radius: var(--radius-card);
+    }
+    .dish.dish.dish > div { display: contents; }
+    .dish.dish.dish h2 {
+      z-index: 1; grid-area: 1 / 1 / auto / -1; align-self: stretch; margin: 0;
+      font-size: 1.375rem; font-weight: 820; line-height: 1.04; letter-spacing: -.023em; text-wrap: pretty; overflow-wrap: break-word;
+      > a { display: grid; grid-template-columns: minmax(0, 1fr) calc(40% + 16px); align-items: center; block-size: 100%; min-block-size: 160px; padding-block: 52px 14px; padding-inline-start: 16px; }
+      .go-icon { align-self: end; justify-self: end; inline-size: 34px; block-size: 34px; margin: 0 9px -5px 0; padding: 7px; border-radius: 50%; background: var(--surface); color: var(--ink); }
+    }
+    .dish.dish.dish > .art { grid-area: 1 / 2; order: 0; justify-self: stretch; inline-size: 100%; block-size: 0; min-block-size: 100%; aspect-ratio: auto; margin: 0; border-radius: 75px var(--radius-card) 0 24px; box-shadow: none; }
+    .dish.dish.dish .facts { grid-area: 2 / 1 / auto / -1; margin: 0; padding: 13px 16px 15px; }
+    .dish.dish.dish .facts > li:first-child { position: absolute; z-index: 1; inset: 16px auto auto 16px; pointer-events: none; }
+    .dish.dish.dish .facts > .new { min-block-size: 28px; }
+    .dish.dish.dish.rich .facts .ico:not(.only-new) { display: inline-flex; }
+    .dish.dish.dish :is(.sum, .about, .bju) { display: none; }
+    .dish.dish.dish .from { grid-area: 3 / 1 / auto / -1; justify-self: start; margin: -5px 0 0; padding: 0 16px 15px; color: var(--muted); font-size: .875rem; }
+  }
+  .dish .cooked { background: var(--done); color: var(--on-done); }
+}
+/* На узком экране буквы меньше: длинное слово целиком входит в левую колонку. */
+@media (max-width: 359px) {
+  :root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish h2 { font-size: 1.125rem; > a { grid-template-columns: minmax(0, 1fr) calc(36% + 14px); } }
+  :root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish { grid-template-columns: minmax(0, 1fr) 36%; }
+}
+:root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish .facts { display: flex; }
+:root[data-look='new'][data-chips='ch2'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish .facts:has(> .ico) { display: grid; }
+/* В примере меню на первом экране название без ссылки: место под метку и фото держит сам заголовок. */
+:root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish h2:not(:has(> a)) { display: grid; align-items: center; min-block-size: 160px; padding: 52px calc(40% + 16px) 14px 16px; }
+:root[data-look='new'][data-chips^='ch'] .meals:not([data-view='spotlight']) .dish.dish.dish.rich .facts .ico { display: inline-flex; }
+/* Кассета Ч2 на широкой карточке не растягивается во всю строку. */
+:root[data-look='new'][data-chips='ch2'] .meals:not([data-view='spotlight']) .dish.dish.dish { .facts { max-inline-size: 480px; } &.rich .facts .ico { display: block; } }
+@media (max-width: 359px) { :root[data-look='new'] .recipe .macros { gap: 6px; div { font-size: .8125rem; } dt { font-size: inherit; } } }
+/* Наклон и блик прежней карточки спорят с аркой. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-look='new'] .meals .dish.tilt:not(.open, .dragging) { transform: none; }
+  :root[data-look='new'] .meals .dish.tilt::before { content: none; }
+}
+
+/* Экран блюда: обложка от края до края с одним большим скруглением, кнопка «Назад» лежит на ней. */
+[data-look='new'] .hero-meal {
+  position: absolute; inset: 0 auto auto 16px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px 4px 8px; border-radius: 14px 14px 14px 3px;
+  color: var(--on-mark); font-size: .875rem; font-weight: 800; line-height: 1.4;
+  svg { inline-size: 17px; block-size: 17px; }
+}
+:root[data-look='new'] .recipe {
+  .hero h1 { font-size: clamp(1.8125rem, 1.4rem + 1.7vw, 2.5rem); line-height: 1.03; }
+  .hero h1 + p::before { content: none; }
+  .macros { grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; border: 0; }
+  .macros div { padding: 6px 0 0; border: 0; border-top: 4px solid var(--bar); font-size: .875rem; }
+  .macros div:nth-child(1) { --bar: var(--accent); } .macros div:nth-child(2) { --bar: var(--t-berry); } .macros div:nth-child(3) { --bar: var(--t-spice); } .macros div:nth-child(4) { --bar: var(--t-leaf); }
+  .macros dd { font-size: 1.5rem; font-weight: 850; line-height: 1.05; }
+  .hero .about { border-top: 1px solid var(--line); padding-top: 13px; }
+}
+@media (max-width: 899px) {
+  :root[data-look='new'] .recipe:has(> .hero) {
+    > .top { position: relative; z-index: 2; min-height: 64px; }
+    > .dish.hero { margin: -64px 0 0; padding: 0 var(--space-5) 20px; border-radius: 0 0 24px 24px; }
+    > .hero > .art { inline-size: calc(100% + 2 * var(--space-5)); max-inline-size: none; block-size: 230px; max-block-size: none; margin-inline: calc(-1 * var(--space-5)); aspect-ratio: auto; border-radius: 0 0 48px 0; }
+    .actions > * { inline-size: 100%; }
+    > .hero > .hero-meal { inset-block-start: 190px; }
+  }
+}
+@media (min-width: 900px) {
+  :root[data-look='new'] .recipe .hero > .art { border-radius: 120px 0 0 24px; margin: calc(-1 * var(--space-4)); inline-size: calc(100% + 2 * var(--space-4)); block-size: calc(100% + 2 * var(--space-4)); }
+  :root[data-look='new'] .recipe .dish.hero { overflow: clip; column-gap: var(--space-6); }
+  :root[data-look='new'] .recipe .hero-meal { display: none; }
+}
+
+/* «Покупки»: корзина рядом с заголовком, прогресс делениями по числу продуктов. */
+[data-look='new'] .shop-art { float: inline-end; inline-size: 113px; block-size: auto; margin: -4px 0 0 8px; overflow: visible; }
+[data-look='new'] .segments { display: flex; gap: 4px; clear: both; margin-block: 8px 12px;
+  i { flex: 1; min-inline-size: 2px; block-size: 8px; border-radius: 4px; background: linear-gradient(var(--done) 0 0) no-repeat 0 0 / 0% 100%, var(--track); transition: background-size .15s var(--out); }
+  .full { background-size: 100% 100%, auto; }
+}
+[data-look='new'] .segments:has(> :nth-child(17)) { gap: 2px; }
+
+/* Метка приёма переливается соседними оттенками. Светлота та же, что у самой метки, поэтому подпись читается в любой точке. */
+:root[data-look='new'] :is(.meals .dish[data-slot] .facts > li:first-child, .hero-meal) { background: var(--mark); }
+@supports (color: oklch(from red l c h)) {
+  :root[data-look='new'] :is(.meals .dish[data-slot] .facts > li:first-child, .hero-meal) {
+    background: linear-gradient(90deg, var(--mark), oklch(from var(--mark) l max(c, .1) calc(h + 48)), var(--mark), oklch(from var(--mark) l max(c, .1) calc(h - 48)), var(--mark)) 0 0 / 300% 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-look='new'] :is(.meals .dish[data-slot] .facts > li:first-child, .hero-meal) { animation: tag-flow 6s ease-in-out infinite alternate; }
+}
+
+/* Движение. Экраны сменяются без сдвига, фото летит из арки карточки в обложку и обратно. */
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes arch-open { from { clip-path: inset(0 round 75px 24px 0 24px); } to { clip-path: inset(0 round var(--cover)); } }
+@keyframes arch-close { from { clip-path: inset(0 round var(--cover)); } to { clip-path: inset(0 round 75px 24px 0 24px); } }
+:root[data-look='new'] { --cover: 0 0 48px 0; }
+@media (min-width: 900px) { :root[data-look='new'] { --cover: 120px 0 0 24px; } }
+:root[data-look='new']::view-transition-group(*) { animation-duration: .25s; animation-timing-function: var(--out); }
+:root[data-look='new']:not([data-dir='theme'], [data-dir='fade'])::view-transition-new(root) { animation: vt-fade .15s var(--out) both; }
+:root[data-look='new']::view-transition-old(*):only-child { animation-duration: .15s; }
+:root[data-look='new']::view-transition-group(dish-photo) { animation-duration: .4s; }
+:root[data-look='new']::view-transition-image-pair(dish-photo) { animation: arch-open .4s var(--out) both; }
+:root[data-look='new'][data-dir='back']::view-transition-group(dish-photo) { animation-duration: .35s; }
+:root[data-look='new'][data-dir='back']::view-transition-image-pair(dish-photo) { animation: arch-close .35s var(--out) both; }
+/* Смена темы, палитры, кнопок и чипов: наплыв вместо круга. */
+:root[data-dir='fade']::view-transition-new(root) { animation: vt-fade var(--fade, .25s) ease both; }
+:root[data-dir='fade'] :is(nav, .brand, .days [aria-pressed], .tabs [aria-pressed]) { view-transition-name: none; }
+/* Заголовок меняется целиком, без волны по буквам. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-look='new'] .morph.is-morphing .morph-char { animation-duration: .15s; animation-delay: 0s; }
+  /* Новые числа после замены блюда поднимаются на своё место, когда экран уже проявился. */
+  :root[data-look='new'] .facts b[data-changed] { position: relative; animation: digit-in .15s .15s var(--out) backwards; }
+  :root[data-look='new'][data-chips='ch1'] { --digit: scale(.96); --digit-y: 0; .facts b[data-changed] { display: inline-block; } }
+  :root[data-look='new'][data-chips='ch3'] { --digit-y: -3px; }
+  :root[data-look='new'][data-chips='ch4'] { --digit-y: 0; }
+  /* Окно вопроса поднимается снизу, галочка и зачёркивание в покупках быстрее. */
+  :root[data-look='new'] .confirm { scale: none; translate: 0 12px; transition: opacity .15s var(--out), translate .25s var(--out), display .25s, overlay .25s; }
+  :root[data-look='new'] .confirm[open] { translate: 0 0; }
+  @starting-style { :root[data-look='new'] .confirm[open] { translate: 0 12px; } }
+  :root[data-look='new'] :is(.buy, .steps, .amounts) input:checked::after { transition: clip-path .15s var(--out); }
+  :root[data-look='new'] :is(.buy :checked ~ .what, .ticked) .strike { transition: clip-path calc(.15s / var(--n)) linear calc(var(--i) * .15s / var(--n)); }
+}
+/* Число сдвигается через inset: строчному элементу transform не положен, а inline-block ломал перенос единицы на вторую строку. */
+@keyframes digit-in { from { opacity: 0; transform: var(--digit, none); inset-block-start: var(--digit-y, 5px); } }
+
+/* В новых схемах «выбрано» и главный цвет совпадают: доля рынка на круге чека получает свой цвет. */
+[data-scheme^='c'] :is(.split-ring, .bar.split) { --selected: var(--t-spice); }
+/* Недели и итог стоят под корзиной: рядом с ней на телефоне «Нед.» рвалось по буквам, а знак рубля уходил на вторую строку. */
+[data-look='new'] .shop-art ~ :is(.tabs, .sum.total) { clear: both; }
+@media (min-width: 900px) { [data-look='new'] .sum.total { max-width: none; } }
+/* Подсветка выбранного пункта чуть слабее прежней: в С6 подпись иначе ниже 4.5:1. */
+@media (hover: hover) and (pointer: fine) { [data-scheme^='c'] .chip:hover :checked + span { background: color-mix(in oklab, var(--accent) 15%, var(--surface)); } }
+/* В «Рецептах» колонок не больше, чем помещается без разрыва слов в названиях. */
+@media (min-width: 960px) { :root[data-look='new'] .meals.all-dishes { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); } }
+/* Кнопка-ряд съедает пробел между «Нед.» и номером; на самых узких экранах подпись целиком входит в кнопку. */
+[data-buttons^='k'] .tabs :is(.wide, .short) { margin-inline-end: .25em; white-space: nowrap; }
+@media (max-width: 365px) { [data-buttons^='k'] .tabs button:has(.short) { --seam: 8px; padding-inline: 11px 3px; font-size: .8125rem; } }

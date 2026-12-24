@@ -168,6 +168,19 @@ export function listText(items: ShoppingItem[], catalog: Catalog): string {
     .join('\n')
 }
 
+/** The basket beside the title, only in the new look. */
+const ShopArt = () => (
+  <svg className="shop-art nl" viewBox="0 0 150 112" aria-hidden="true" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+    <g transform="rotate(7 80 50)">
+      <path fill="var(--breakfast)" d="M50 72 22 24C10 2 35-4 44 14l28 47z" /><path d="m31 18-7 8m16 3-8 9m15 3-8 8" />
+      <path fill="var(--lunch)" d="M81 86C59 63 58 26 74 25c15-1 21 5 7 61Z" />
+      <path fill="var(--dinner)" d="M73 26 57 11q-2-5 5-5l11 10L78 3q6-3 7 4l-3 10 14-7q7 1 2 7L82 28z" />
+      <path fill="var(--snack)" d="M90 64q-4-31 13-27 21-10 25 6 9 34-38 21Z" /><path d="m108 37 5-12" />
+      <path fill="var(--pick)" d="M19 48h113l-10 48-86 10z" /><path d="m22 60 105-2m-78 14 2 14m18-15 1 14m19-15v13m18-14-1 12" />
+    </g>
+  </svg>
+)
+
 export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }: Props) {
   const list = report.shopping.weeks[week]!
   const checked = new Set(plan.checked ?? [])
@@ -192,6 +205,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
   return (
     <>
       <header>
+        <ShopArt />
         <h1 tabIndex={-1}>{t('Покупки')}</h1>
         <p className="sub">{dayMonth(first)} – {dayMonth(addDays(first, 6))}</p>
         <WeekTabs weeks={plan.settings.weeks} week={week} onChange={onWeek} />
@@ -199,6 +213,7 @@ export function ShoppingScreen({ plan, report, catalog, week, onWeek, onCheck }:
           <span>{t('Итого за неделю')}</span><b><Num text={money(list.marketCost + list.storeCost)} /></b>
         </div>
         <p className="hint" role="status">{t('Куплено {done} из {all}', { done, all: all.length })}</p>
+        {!nothing && <div className="segments nl" aria-hidden="true">{all.map((i, n) => <i key={i.id} className={n < done ? 'full' : undefined} />)}</div>}
         <div className="actions-row">
           {!nothing && (
             <>
