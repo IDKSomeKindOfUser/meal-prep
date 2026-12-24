@@ -9,12 +9,13 @@ import { TOOLS, type Settings } from '../planner/types'
 import { AccountForm } from './AccountForm'
 import { cloudReady, type Cloud } from './cloud'
 import { CURRENCIES, setCurrency, SIGN, useCurrency } from './currency'
+import { applyCards, CARDS, currentCards, type Cards } from './cards'
 import { addDays, dayMonth, isIsoDate, weekday } from './dates'
 import { Checks, Choice, Disclose, Field, options, ProductChecks } from './fields'
 import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
-import { ACTIVITY, ALLERGEN, BUTTON_LOOK, CHIP_LOOK, DIET, COOK, GOAL, LACTOSE, SCHEME, missingLines, money, num } from './labels'
+import { ACTIVITY, ALLERGEN, BUTTON_LOOK, CARD_LOOK, CHIP_LOOK, DIET, COOK, GOAL, LACTOSE, SCHEME, missingLines, money, num } from './labels'
 import type { Own } from './own'
-import { applyLook, currentLook, LOOK_SETS, LOOKS, type Look } from './look'
+import { applyLook, currentLook, LOOKS, switchLook, type Look } from './look'
 import { applyTheme, currentTheme, syncThemeColor, type Theme } from './theme'
 import { currentTodayView, saveTodayView, type TodayView } from './todayView'
 import { fade, swap, themeCircle, transition } from './transition'
@@ -54,6 +55,7 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const [theme, setTheme] = useState<Theme>(currentTheme)
   const [todayView, setTodayView] = useState<TodayView>(currentTodayView)
   const [look, setLook] = useState<Look>(currentLook)
+  const [cards, setCards] = useState<Cards>(currentCards)
   const [langStuck, setLangStuck] = useState(false)
   const { currency, rates } = useCurrency()
   const [tab, setTab] = useState<'form' | 'site'>('form')
@@ -203,12 +205,14 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         {cloudReady && <Group title={t('Облако')}><AccountForm cloud={cloud} unsent={unsent} /></Group>}
         <Group title={t('Нейросеть')}><ModelSettings /></Group>
         <Group title={t('Оформление')}>
-          <Choice name="look" legend={t('Дизайн')} value={look.look} onChange={(next) => wear(LOOK_SETS[next], 'look')}
-            options={[['new', t('Новый')], ['market', t('Прежний')]]} hint={t('Дизайн приносит свои кнопки, чипы и цвета. Ниже их можно сменить по отдельности.')} />
+          <Choice name="look" legend={t('Дизайн')} value={look.look} onChange={(next) => wear(switchLook(next), 'look')}
+            options={[['new', t('Новый')], ['market', t('Прежний')]]} hint={t('У каждого дизайна свои кнопки, чипы и цвета. Сменить их можно ниже, выбор сохранится.')} />
           <Choice name="buttons" legend={t('Кнопки')} value={look.buttons} onChange={(next) => wear({ ...look, buttons: next }, 'buttons')}
             options={LOOKS.buttons.map((v) => [v, BUTTON_LOOK[v]] as const)} />
           <Choice name="chips-look" legend={t('Чипы')} value={look.chips} onChange={(next) => wear({ ...look, chips: next }, 'chips-look')}
             options={LOOKS.chips.map((v) => [v, CHIP_LOOK[v]] as const)} />
+          {look.look === 'new' && <Choice name="cards" legend={t('Карточки блюд')} value={cards} onChange={(next) => { setCards(next); applyCards(next) }}
+            options={CARDS.map((v) => [v, CARD_LOOK[v]] as const)} />}
           <Choice name="scheme" legend={t('Цвета')} value={look.scheme} onChange={(next) => wear({ ...look, scheme: next }, 'scheme')}
             options={LOOKS.scheme.map((v) => [v, <><i className="swatch" data-scheme={v} aria-hidden="true"><i /><i /><i /></i>{SCHEME[v]}</>] as const)} />
         </Group>

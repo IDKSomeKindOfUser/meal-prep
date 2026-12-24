@@ -36,3 +36,15 @@ export function applyLook(look: Look) {
     } catch { /* The look still applies until the page is closed. */ }
   }
 }
+
+/** What to wear in the design `next`: the parts last worn there, or its own set the first time. Remembers the current parts for the way back. */
+export function switchLook(next: Look['look']): Look {
+  const now = currentLook()
+  if (now.look === next) return now
+  try {
+    localStorage.setItem(`look:${now.look}`, JSON.stringify(now))
+    const saved = JSON.parse(localStorage.getItem(`look:${next}`) ?? 'null') as Partial<Look> | null
+    if (saved) return Object.fromEntries(LOOK_PARTS.map((part) => [part, part !== 'look' && (LOOKS[part] as readonly unknown[]).includes(saved[part]) ? saved[part] : LOOK_SETS[next][part]])) as Look
+  } catch { /* Without the storage the design comes with its own set. */ }
+  return LOOK_SETS[next]
+}

@@ -1,0 +1,141 @@
+/* Карточки блюд с небом приёма пищи: «Время суток», «Карман», «Контейнер», «Сок». Вид задаёт data-cards на <html>, работает только в новом дизайне.
+   Цвет показывает приём: рассвет — завтрак, золотое утро — перекус, полдень — обед, ночь — ужин. */
+:root[data-look='new']:is([data-cards='time'], [data-cards='pocket'], [data-cards='box'], [data-cards='juice']) .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish.dish {
+  container-type: inline-size;
+  /* --sky-a и --sky-b — верх и низ неба, --on-sky — текст на нём. --meal — тот же цвет гуще, для метки и примесей. */
+  --sky-a: light-dark(oklch(.83 .095 25), oklch(.36 .085 22)); --sky-b: light-dark(oklch(.93 .06 62), oklch(.47 .085 50)); --on-sky: light-dark(oklch(.27 .06 30), oklch(.97 .015 50));
+  --meal: oklch(.76 .135 32); --on-meal: oklch(.24 .05 30);
+  &[data-slot^='snack'] {
+    --sky-a: light-dark(oklch(.87 .115 88), oklch(.4 .085 68)); --sky-b: light-dark(oklch(.95 .06 100), oklch(.5 .1 80)); --on-sky: light-dark(oklch(.29 .055 80), oklch(.98 .02 90));
+    --meal: oklch(.82 .145 88); --on-meal: oklch(.26 .05 85);
+  }
+  &[data-slot='lunch'] {
+    --sky-a: light-dark(oklch(.82 .085 235), oklch(.36 .075 243)); --sky-b: light-dark(oklch(.93 .035 215), oklch(.47 .07 222)); --on-sky: light-dark(oklch(.27 .06 245), oklch(.97 .015 225));
+    --meal: oklch(.74 .12 238); --on-meal: oklch(.23 .05 245);
+  }
+  &[data-slot='dinner'] {
+    --sky-a: light-dark(oklch(.29 .075 275), oklch(.2 .06 275)); --sky-b: light-dark(oklch(.45 .1 300), oklch(.34 .09 297)); --on-sky: oklch(.96 .02 290);
+    --meal: light-dark(oklch(.48 .13 292), oklch(.56 .13 292)); --on-meal: oklch(.98 .01 290);
+  }
+  --sky: linear-gradient(var(--sky-a), var(--sky-b));
+  --front: light-dark(color-mix(in oklab, var(--meal) 15%, var(--surface)), color-mix(in oklab, var(--meal) 24%, var(--surface)));
+  .facts > li:first-child { background: var(--meal); color: var(--on-meal); }
+  > .art { box-shadow: none; }
+}
+
+/* 1. Время суток: верх карточки — небо, блюдо в нём светило. */
+:root[data-look='new'][data-cards='time'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish.dish {
+  --d: min(80cqi, 300px);
+  > div::before {
+    content: ''; grid-area: 1 / 1; block-size: calc(var(--d) + 34px);
+    border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--sky);
+  }
+  > .art { justify-self: center; align-self: center; inline-size: var(--d); block-size: var(--d); max-block-size: none; margin: 0; border-radius: 50%; }
+  /* Восход: круг наполовину ушёл за горизонт, вокруг лучи. in srgb нужен Firefox: без него повторяющийся градиент из oklch() пропадает. */
+  &[data-slot='breakfast'] {
+    > .art { align-self: end; block-size: calc(var(--d) * .8); border-radius: 50% 50% 0 0 / 62.5% 62.5% 0 0; }
+    > div::after {
+      content: ''; grid-area: 1 / 1; justify-self: center; align-self: end; inline-size: calc(var(--d) + 60px); max-inline-size: 100%; block-size: calc(var(--d) * .8 + 30px);
+      background: repeating-conic-gradient(in srgb from -1.5deg at 50% calc(var(--d) * .5 + 30px), var(--meal) 0 3deg, transparent 3deg 15deg);
+      mask: radial-gradient(circle at 50% calc(var(--d) * .5 + 30px), transparent calc(var(--d) * .5 + 9px), #000 calc(var(--d) * .5 + 10px) calc(var(--d) * .5 + 24px), transparent calc(var(--d) * .5 + 25px));
+    }
+  }
+  /* Перекус: надкушенный край. */
+  &[data-slot^='snack'] > .art {
+    --bite: transparent calc(var(--d) * .115), #000 calc(var(--d) * .118);
+    mask: radial-gradient(circle at 74% 3%, var(--bite)), radial-gradient(circle at 89% 13%, var(--bite)), radial-gradient(circle at 99% 29%, var(--bite)); mask-composite: intersect;
+  }
+  /* Ужин: луна и три звезды. */
+  &[data-slot='dinner'] {
+    > .art { mask: radial-gradient(circle at 101% 8%, transparent calc(var(--d) * .37), #000 calc(var(--d) * .373)); }
+    > div::after {
+      content: ''; grid-area: 1 / 1; justify-self: center; align-self: center; inline-size: var(--d); block-size: var(--d);
+      --star: radial-gradient(circle closest-side, oklch(.95 .05 95) 92%, transparent);
+      background: var(--star) 84% 8% / 8px 8px no-repeat, var(--star) 95% 21% / 5px 5px no-repeat, var(--star) 74% 18% / 5px 5px no-repeat;
+    }
+  }
+}
+
+/* 2. Карман: снимок блюда вложен в карман с вырезом под палец. */
+:root[data-look='new'][data-cards='pocket'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish.dish {
+  --seam: color-mix(in oklab, var(--meal) 75%, var(--ink));
+  --notch: calc(100% - 98px); --ground: color-mix(in oklab, var(--surface) 72%, var(--front));
+  grid-template-rows: auto 1fr; background: linear-gradient(var(--front) 0 0) bottom / 100% 40px no-repeat, var(--sky);
+  > .art { justify-self: center; inline-size: calc(100% - 32px); block-size: min(100cqi - 32px, 360px); max-block-size: none; margin: 16px 0 0; border-radius: 16px 16px 0 0; }
+  > div {
+    --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0C34 0 34 39 80 39S126 0 160 0Z'/%3E%3C/svg%3E");
+    z-index: 1; position: relative; display: flex; flex-direction: column; align-items: stretch; align-self: stretch; gap: 0; grid-area: 2 / 1; margin-block-start: -58px; padding: 52px 0 0; border-radius: 14px 14px var(--radius-card) var(--radius-card);
+    background: var(--front); mask: var(--cut) right 18px top -1px / 160px 40px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude;
+  }
+  /* Строчка по краю кармана. */
+  > div::before {
+    content: ''; position: absolute; inset: 7px 12px auto; block-size: 44px; pointer-events: none;
+    --dash: repeating-linear-gradient(in srgb 90deg, var(--seam) 0 6px, transparent 6px 11px);
+    background: var(--dash) 0 0 / calc(100% - 166px) 2px no-repeat;
+  }
+  > div::after {
+    content: ''; position: absolute; inset: 7px 18px auto auto; inline-size: 160px; block-size: 42px; pointer-events: none; background: var(--seam);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 42' fill='none' stroke='%23000' stroke-width='2' stroke-dasharray='6 5'%3E%3Cpath d='M0 1C32 1 32 40 80 40S128 1 160 1'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+  h2 { order: 1; > a { padding-block-start: 0; } }
+  .facts { order: 2; }
+  .from { order: 3; }
+  /* Метка приёма лежит на кармане слева от выреза. */
+  .facts > li:first-child { inset: 17px auto auto 16px; }
+}
+
+/* 3. Контейнер: еда в большом отсеке, каждый показатель в своём. */
+:root[data-look='new'][data-cards='box'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish.dish {
+  --cell: color-mix(in oklab, var(--meal) 7%, var(--surface));
+  grid-template-columns: minmax(0, 1fr) minmax(82px, 27%); grid-template-rows: repeat(4, minmax(50px, auto)) auto; grid-auto-rows: auto; gap: 7px; padding: 9px; background: var(--sky);
+  :is(h2, .facts > li:not(:first-child, .cooked, .new)) { background: var(--cell); box-shadow: inset 0 2px 5px rgb(0 0 0 / 13%); }
+  > .art { grid-area: 1 / 1 / span 4; inline-size: 100%; block-size: 100%; min-block-size: min(64cqi, 300px); max-block-size: none; margin: 0; border-radius: 17px 9px 9px 9px; }
+  .facts { display: contents; &::before { content: none; } }
+  .facts > li:first-child { inset: 18px auto auto 18px; }
+  .facts > .new { z-index: 1; grid-area: 1 / 1 / span 4; align-self: end; justify-self: start; margin: 9px; }
+  .facts > .ico:not(.warn) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; grid-column: 2; padding: 4px; border: 0; border-radius: 9px; clip-path: none;
+    color: var(--muted); font-size: .8125rem; font-weight: 600; line-height: 1.15; text-align: center;
+    &::after { content: none; } svg { display: none; }
+    b { display: block; color: var(--ink); font-size: 1.375rem; font-weight: 860; line-height: 1; } b::after { content: none; }
+    > span { text-align: center; white-space: normal; order: 0; }
+  }
+  .facts > .kcal { border-start-end-radius: 17px; }
+  .facts:not(:has(> .protein)) > .kcal { grid-row: span 2; }
+  h2 { display: grid; align-self: stretch; align-items: center; grid-area: 5 / 1 / auto / -1; border-radius: 9px; > a { padding: 11px 12px; } &:not(:has(> a)) { padding: 11px 12px; } }
+  .facts > :is(.warnchip, .warn) { display: flex; grid-column: 1 / -1; align-items: center; padding: 8px 12px; border: 0; border-radius: 9px; clip-path: none; }
+  > div > :last-child, .facts:last-child > li:last-child:not(.ico) { border-end-start-radius: 17px; border-end-end-radius: 17px; }
+  .from { grid-area: auto / 1 / auto / -1; padding: 0 8px 4px; margin: 0; color: var(--on-sky); }
+}
+
+/* 4. Сок: карточка залита цветом приёма, круглое фото уходит за угол, показатели обтекают его. */
+:root[data-look='new'][data-cards='juice'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish.dish {
+  --d: min(100cqi - 112px, 67cqi, 330px); --lift: max(34px, 250px - var(--d));
+  grid-template-rows: auto auto auto 1fr; background: var(--sky); color: var(--on-sky);
+  > .art {
+    grid-area: 4 / 1; justify-self: end; align-self: end; inline-size: var(--d); block-size: var(--d); max-block-size: none; margin: 0;
+    border-radius: 0 0 var(--radius-card) 0; clip-path: circle(59% at 59% 59%);
+  }
+  .facts > li:first-child { position: absolute; inset: 16px auto auto 16px; }
+  .facts > .new { position: absolute; inset: 16px 16px auto auto; margin: 0; }
+  h2 { grid-area: 2 / 1; margin-block-start: 52px; font-size: 1.5rem; > a { padding: 0 16px; color: inherit; } .go-icon { color: inherit; background: color-mix(in oklab, currentColor 13%, transparent); } }
+  .facts {
+    display: block; grid-area: 4 / 1; min-block-size: calc(var(--d) + var(--lift)); max-inline-size: none; padding: 14px 0 0 16px;
+    &::before { content: ''; display: block; float: right; inline-size: var(--d); block-size: calc(var(--d) + var(--lift) - 14px); shape-outside: inset(calc(var(--lift) - 14px) 0 0 0 round calc(var(--d) * .59) 0 0 0); shape-margin: 6px; }
+    > li:not(:first-child, .new) {
+      display: block; inline-size: auto; max-inline-size: none; margin: 0 0 7px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none;
+      color: inherit; font-size: .875rem; font-weight: 650; line-height: 1.1; text-align: start;
+      &::after { content: none; } svg { display: none; }
+      > span { white-space: nowrap; } b { color: inherit; font-size: 1.5rem; font-weight: 880; letter-spacing: -.03em; } b::after { content: none; }
+    }
+    > .kcal:not(:first-child) b { font-size: 2.25rem; }
+    > :is(.warnchip, .warn):not(:first-child) { svg { display: inline-block; inline-size: 15px; block-size: 15px; margin-inline-end: 4px; vertical-align: -2px; } font-weight: 750; line-height: 1.2; }
+  }
+  /* Подпись «Готовки» стоит под названием: внизу её накрыло бы фото. */
+  .from { grid-area: 3 / 1; padding: 6px 16px 0; margin: 0; color: inherit; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root[data-look='new'][data-cards='pocket'] .meals .dish.dish.dish.dish.dish.dish.dish { > .art { transition: translate .35s var(--out); } &:hover > .art { scale: none; translate: 0 -8px; } }
+  :root[data-look='new'][data-cards='box'] .meals .dish.dish.dish.dish.dish.dish.dish:hover > .art { scale: none; }
+}

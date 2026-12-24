@@ -44,9 +44,9 @@
   [data-look='new'] .days [aria-pressed='true']:hover { background: color-mix(in oklab, var(--accent), var(--ink) 12%); }
 }
 
-/* Карточка блюда: крупная круглая тарелка справа выходит за верхний край, слева от неё метка, название и показатели под ней во всю ширину. */
+/* Карточка блюда. Вид списка задаёт data-cards: side — тарелка справа внутри карточки (по умолчанию), top — крупная тарелка выходит за верхний край, photo — фото во всю ширину. Остальные виды — в cards.css. */
 :root[data-look='new'] {
-  .meals { --gap: 14px; --plate: min(68%, 300px); row-gap: var(--gap); }
+  .meals { --gap: 14px; row-gap: var(--gap); }
   .dish[data-slot] { background: var(--surface); }
   .meals .dish .facts > li:first-child, .meals .dish[data-tinted] .facts > li:first-child {
     gap: 5px; min-block-size: 28px; padding: 4px 11px 4px 8px; border-radius: 14px 14px 14px 3px;
@@ -54,7 +54,7 @@
     svg { flex: none; inline-size: 17px; block-size: 17px; }
   }
   .meals:not([data-view='spotlight']) {
-    row-gap: calc(var(--gap) + 20px); padding-block-start: 20px;
+    padding-block-start: 0;
     .dish.dish.dish {
       grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; align-items: stretch; gap: 0;
       min-block-size: 0; padding: 0; border-radius: var(--radius-card); overflow: visible;
@@ -66,7 +66,7 @@
       > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px 0; }
       .go-icon { inline-size: 34px; block-size: 34px; margin: 0; padding: 7px; border-radius: 50%; background: color-mix(in oklab, var(--ink) 9%, transparent); color: var(--ink); }
     }
-    .dish.dish.dish > .art { grid-area: 1 / 1; order: 0; justify-self: end; inline-size: var(--plate); block-size: auto; aspect-ratio: 1; margin: -20px 8px 0 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--surface), 0 12px 28px rgb(0 0 0 / 22%); }
+    .dish.dish.dish > .art { grid-area: 1 / 1; order: 0; block-size: auto; aspect-ratio: 1; }
     .dish.dish.dish .facts { grid-area: 3 / 1; margin: 0; padding: 13px 16px 15px; }
     .dish.dish.dish .facts > li:first-child { position: absolute; z-index: 1; inset: 16px auto auto 16px; pointer-events: none; }
     .dish.dish.dish .facts > .new { min-block-size: 28px; }
@@ -83,6 +83,35 @@
 }
 :root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish .facts { display: flex; }
 :root[data-look='new']:is([data-chips='ch2'], [data-chips='ch4']) .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish .facts:has(> .ico) { display: grid; }
+/* Тарелка сверху. */
+:root[data-look='new'][data-cards='top'] .meals:not([data-view='spotlight']) {
+  row-gap: calc(var(--gap) + 20px); padding-block-start: 20px;
+  .dish.dish.dish > .art { justify-self: end; inline-size: min(68%, 300px); margin: -20px 8px 0 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--surface), 0 12px 28px rgb(0 0 0 / 22%); }
+}
+/* Крупное фото: скругление внизу справа такое же, как у обложки на экране блюда. */
+:root[data-look='new'][data-cards='photo'] .meals:not([data-view='spotlight']) .dish.dish.dish > .art {
+  justify-self: stretch; inline-size: 100%; max-block-size: 380px; margin: 0; border-radius: var(--radius-card) var(--radius-card) 64px 0; box-shadow: none;
+}
+/* Тарелка справа: на узкой карточке показатели под ней во всю ширину, на широкой всё слева, а тарелка во всю высоту. */
+:root[data-look='new'][data-cards='side'] .meals:not([data-view='spotlight']) {
+  .dish.dish.dish { grid-template-columns: minmax(0, 1fr) 42%; grid-template-rows: auto auto auto 1fr; }
+  .dish.dish.dish > .art { grid-area: 1 / 2; align-self: start; inline-size: calc(100% - 12px); margin: 12px 12px 0 0; border-radius: 50%; box-shadow: none; }
+  .dish.dish.dish h2 { grid-area: 1 / 1; font-size: 1.25rem; line-height: 1.1; padding: 0; > a { display: block; padding: 18px 10px 0 16px; } .go-icon { inline-size: 20px; block-size: 20px; margin: 0 0 0 4px; padding: 0; background: none; color: var(--accent); vertical-align: -3px; } }
+  .dish.dish.dish h2:not(:has(> a)) { padding: 18px 10px 0 16px; }
+  .dish.dish.dish .facts { grid-area: 2 / 1 / auto / -1; }
+  .dish.dish.dish .facts > li:first-child { position: static; justify-self: start; }
+  .dish.dish.dish .from { grid-area: 3 / 1 / auto / -1; }
+  @container (min-width: 520px) {
+    .dish.dish.dish { grid-template-columns: minmax(0, 1fr) min(42%, 280px); grid-template-rows: auto auto auto; align-content: center; min-block-size: 270px; }
+    .dish.dish.dish > .art { grid-area: auto; position: absolute; inset: 0 14px 0 auto; inline-size: calc(min(42%, 280px) - 14px); margin: auto 0; }
+    .dish.dish.dish h2 { font-size: 1.5rem; }
+    .dish.dish.dish .facts { grid-column: 1; }
+    .dish.dish.dish .from { grid-column: 1; align-self: start; }
+  }
+}
+@media (min-width: 600px) {
+  :root[data-look='new'][data-cards='side'] .today-view .meals:not([data-view='spotlight']) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+}
 /* В примере меню на первом экране название без ссылки: отступы держит сам заголовок. */
 :root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish h2:not(:has(> a)) { padding: 14px 16px 0; }
 :root[data-look='new'][data-chips^='ch'] .meals:not([data-view='spotlight']) .dish.dish.dish.rich .facts .ico { display: inline-flex; }
