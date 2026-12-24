@@ -180,19 +180,11 @@
   :root[data-look='new'] :is(.meals .dish[data-slot] .facts > li:first-child, .hero-meal) { animation: tag-flow 6s ease-in-out infinite alternate; }
 }
 
-/* Движение. Экраны сменяются без сдвига, фото летит из арки карточки в обложку и обратно. */
+/* Движение. Экраны сменяются без сдвига. Как карточка раскрывается в экран блюда — в open.css. */
 @keyframes vt-fade { from { opacity: 0; } }
-@keyframes arch-open { from { clip-path: inset(0 round var(--from)); } to { clip-path: inset(0 round var(--cover)); } }
-@keyframes arch-close { from { clip-path: inset(0 round var(--cover)); } to { clip-path: inset(0 round var(--from)); } }
-:root[data-look='new'] { --from: 50%; --cover: 0 0 48px 0; }
-@media (min-width: 900px) { :root[data-look='new'] { --cover: 120px 0 0 24px; } }
 :root[data-look='new']::view-transition-group(*) { animation-duration: .25s; animation-timing-function: var(--out); }
 :root[data-look='new']:not([data-dir='theme'], [data-dir='fade'])::view-transition-new(root) { animation: vt-fade .15s var(--out) both; }
 :root[data-look='new']::view-transition-old(*):only-child { animation-duration: .15s; }
-:root[data-look='new']::view-transition-group(dish-photo) { animation-duration: .4s; }
-:root[data-look='new']::view-transition-image-pair(dish-photo) { animation: arch-open .4s var(--out) both; }
-:root[data-look='new'][data-dir='back']::view-transition-group(dish-photo) { animation-duration: .35s; }
-:root[data-look='new'][data-dir='back']::view-transition-image-pair(dish-photo) { animation: arch-close .35s var(--out) both; }
 /* Смена темы, палитры, кнопок и чипов: наплыв вместо круга. */
 :root[data-dir='fade']::view-transition-new(root) { animation: vt-fade var(--fade, .25s) ease both; }
 :root[data-dir='fade'] :is(nav, .brand, .days [aria-pressed], .tabs [aria-pressed]) { view-transition-name: none; }

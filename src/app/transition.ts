@@ -1,7 +1,9 @@
 import { flushSync } from 'react-dom'
 
-/** Name of the dish photo that flies between a card and the dish screen. */
+/** Old design: the dish photo flies between a card and the dish screen. */
 const PHOTO = 'dish-photo'
+/** New design: the whole card opens into the dish screen, so nothing can leave its edges. The scene inside is in open.css. */
+const CARD = 'dish-card'
 
 const still = () => !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -13,10 +15,29 @@ type Box = { left: number; top: number; width: number; height: number }
 /** Elements named for the running transition. The next one frees them before naming its own. */
 const named = new Set<HTMLElement>()
 
-/** Drops what the previous transition left on the page, finished or not. */
-function release(root: HTMLElement) {
+/** The dish whose scene is playing, marked `data-arrive`. */
+let arriving: HTMLElement | null = null
+const settle = () => { delete arriving?.dataset.arrive; arriving = null }
+
+/** Marks the dish that has just come to the screen: open.css plays the scene of the chosen card look once. */
+function arrive(dish: HTMLElement) {
+  arriving = dish
+  dish.dataset.arrive = ''
+}
+
+/** Takes the mark off when the scene is over: it may outlast the transition itself. */
+function settleAfterScene() {
+  const dish = arriving
+  if (!dish) return
+  const scene = dish.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.animationName.startsWith('open-'))
+  Promise.allSettled(scene.map((a) => a.finished)).then(() => { if (arriving === dish) settle() })
+}
+
+/** Drops what the previous transition left on the page. A scene outlasts its transition, so only the next change cuts it short. */
+function release(root: HTMLElement, ended = false) {
   named.forEach((el) => { el.style.viewTransitionName = '' })
   named.clear()
+  if (!ended) settle()
   root.style.removeProperty('--fade')
   delete root.dataset.swap
   delete root.dataset.dir
@@ -63,9 +84,11 @@ export function transition(change: () => void, photo?: { before?: Element | null
   if (dir === 'deal' && dealt.length === 0) dir = null
   if (dir) root.dataset.dir = dir
   if (inPlace) root.dataset.swap = ''
-  const name = (el: Element | null | undefined) => {
+  const whole = root.dataset.look === 'new'
+  const name = (photo: Element | null | undefined) => {
+    const el = whole ? photo?.closest('.dish') : photo
     if (el instanceof HTMLElement || el instanceof SVGElement) {
-      (el as HTMLElement).style.viewTransitionName = PHOTO
+      (el as HTMLElement).style.viewTransitionName = whole ? CARD : PHOTO
       named.add(el as HTMLElement)
     }
   }
@@ -79,6 +102,8 @@ export function transition(change: () => void, photo?: { before?: Element | null
     if (current !== run) return
     const arrived = photo?.after?.()
     name(arrived)
+    const dish = whole && arrived?.closest<HTMLElement>('.dish')
+    if (dish) arrive(dish)
     if (dir !== 'back') return
     const numbers = numbersOf(arrived)
     if (numbers.length === 0) return
@@ -90,10 +115,10 @@ export function transition(change: () => void, photo?: { before?: Element | null
     opened = null
   })
   // A quick second change skips the first transition: that is fine, not an error.
-  run.ready.catch(() => {})
+  run.ready.then(settleAfterScene, () => { if (current === run) settle() })
   run.finished.catch(() => {}).finally(() => {
     dealt.forEach((k) => root.style.removeProperty(k))
-    if (current === run) { current = null; release(root) }
+    if (current === run) { current = null; release(root, true) }
   })
 }
 
@@ -130,7 +155,7 @@ export function themeCircle(change: () => void, from: Element | null | undefined
       { duration: 600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
     )
   }).catch(() => {})
-  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root) } })
+  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root, true) } })
 }
 
 /** A change of colours or of the look: the new picture fades in over the old one in `ms`. */
@@ -142,7 +167,7 @@ export function fade(change: () => void, ms: number) {
   root.style.setProperty('--fade', `${ms}ms`)
   const run = current = document.startViewTransition(() => flushSync(change))
   run.ready.catch(() => {})
-  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root) } })
+  run.finished.catch(() => {}).finally(() => { if (current === run) { current = null; release(root, true) } })
 }
 
 /**

@@ -1,0 +1,138 @@
+/* Нажатие на карточку: она раскрывается в экран блюда, а внутри играет сцена выбранного вида (data-cards). «Назад» закрывает её обратно.
+   Карточка и экран блюда — один слой dish-card. Он обрезан по своему краю, поэтому фото не может лечь поверх страницы.
+   Сцена — обычные анимации внутри блюда с меткой data-arrive: её ставит и снимает transition.ts. Имена сцен начинаются с open-: по ним он узнаёт, что сцена кончилась. */
+:root[data-look='new'] { --shut: inset(0 round 24px); --wide: inset(0 round 24px); --pin: 100% 50%; }
+@media (max-width: 899px) { :root[data-look='new'] { --wide: inset(0 round 0 0 24px 24px); --pin: 50% 0; } }
+/* «Тарелка сверху» выходит за верхний край, её не обрезаем. */
+:root[data-look='new'][data-cards='top'] { --shut: inset(-240px -60px 0 0 round 24px); --wide: inset(-240px -60px 0 0 round 24px); }
+
+@keyframes vt-gone { to { opacity: 0; } }
+@keyframes vt-widen { from { clip-path: var(--shut); } to { clip-path: var(--wide); } }
+@keyframes vt-narrow { from { clip-path: var(--wide); } to { clip-path: var(--shut); } }
+:root[data-look='new'] .recipe:has(> .hero) > .top { view-transition-name: dish-top; }
+:root[data-look='new']::view-transition-group(dish-card) { z-index: 1; animation-duration: .44s; animation-timing-function: cubic-bezier(.3, .1, .12, 1); }
+:root[data-look='new']::view-transition-group(dish-top) { z-index: 2; animation: none; }
+:root[data-look='new']::view-transition-new(dish-top) { animation: vt-fade .2s ease-out .06s both; }
+:root[data-look='new']::view-transition-old(dish-top) { animation: vt-gone .1s ease-out both; }
+:root[data-look='new']::view-transition-group(nav) { z-index: 3; }
+:root[data-look='new']::view-transition-group(brand) { z-index: 4; }
+:root[data-look='new']::view-transition-image-pair(dish-card) { animation: vt-widen .44s cubic-bezier(.3, .1, .12, 1) both; }
+/* Карточка не растягивается: она лежит в натуральную величину и гаснет, под ней уже новый экран. */
+:root[data-look='new']::view-transition-old(dish-card), :root[data-look='new']::view-transition-new(dish-card) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--pin); mix-blend-mode: normal; animation: none; }
+:root[data-look='new']::view-transition-old(dish-card) { z-index: 1; object-fit: none; animation: vt-gone .16s ease-out both; }
+:root[data-look='new'][data-dir='back']::view-transition-image-pair(dish-card) { animation-name: vt-narrow; }
+/* Назад: прежняя карточка сразу закрывает весь слой и сжимается с ним на своё место. */
+:root[data-look='new'][data-dir='back']::view-transition-old(dish-card) { z-index: 0; object-fit: cover; animation: vt-gone .08s linear .14s both; }
+:root[data-look='new'][data-dir='back']::view-transition-new(dish-card) { z-index: 1; animation: vt-fade .12s ease-out .03s both; }
+:root[data-look='new']::view-transition-new(dish-card):only-child { animation: vt-fade .15s var(--out) both; }
+:root[data-look='new']::view-transition-old(dish-card):only-child { animation: vt-gone .15s var(--out) both; }
+
+/* Общее: фото не ждёт загрузочного проявления, содержимое не выходит за карточку. */
+:root[data-look='new'] .dish.hero[data-arrive] { overflow: clip; }
+:root[data-look='new'][data-cards='top'] .dish.hero[data-arrive] { overflow: visible; }
+
+/* Текст проявляется, когда карточка уже почти раскрылась: иначе он просвечивает сквозь прежний и срезан её краем.
+   У «Крупного фото», «Контейнера» и «Сока» его прячет сама сцена. */
+@keyframes open-text { from { opacity: 0; } }
+:root[data-look='new']:is([data-cards='side'], [data-cards='top'], [data-cards='time'], [data-cards='pocket']) .hero[data-arrive] > :not(.art, .hero-meal) { animation: open-text .26s ease-out .17s backwards; }
+
+/* Тарелка справа: вкатывается с края и останавливается. */
+@keyframes open-roll { from { translate: 112% 0; rotate: 250deg; } 74% { translate: -2.5% 0; rotate: -9deg; animation-timing-function: ease-in-out; } }
+@keyframes open-roll-back { from { rotate: 110deg; } 74% { rotate: -6deg; animation-timing-function: ease-in-out; } }
+/* Углы повёрнутого квадрата с тарелкой не видны, но на телефоне сдвигали страницу вбок. */
+@media (max-width: 899px) { :root[data-look='new'][data-cards='side'] main { overflow-x: clip; } }
+:root[data-look='new'][data-cards='side'] {
+  .hero[data-arrive] > .art.art { animation: open-roll .68s cubic-bezier(.2, .65, .3, 1) backwards; }
+  .meals [data-arrive] > .art.art { animation: open-roll-back .5s cubic-bezier(.2, .65, .3, 1) backwards; }
+}
+
+/* Тарелка сверху: её ставят на стол, тень собирается под ней. */
+@keyframes open-serve { from { opacity: 0; translate: 0 -58px; scale: 1.24; box-shadow: 0 0 0 5px var(--surface), 0 70px 60px rgb(0 0 0 / 10%); } 30% { opacity: 1; } 68% { translate: 0 4px; scale: .975; box-shadow: 0 0 0 5px var(--surface), 0 5px 12px rgb(0 0 0 / 34%); animation-timing-function: ease-in-out; } }
+@keyframes open-give { 0%, 62% { translate: 0 0; } 76% { translate: 0 4px; } }
+:root[data-look='new'][data-cards='top'] {
+  .hero[data-arrive] { animation: open-give .62s ease-out backwards; }
+  .hero[data-arrive] > .art.art { animation: open-serve .62s cubic-bezier(.45, .05, .4, 1) backwards; }
+  .meals [data-arrive] > .art.art { animation: open-serve .46s cubic-bezier(.45, .05, .4, 1) backwards; }
+}
+
+/* Крупное фото: снимок во всю карточку отъезжает на своё место и открывает текст. */
+@keyframes open-cover { from { scale: 1.6; clip-path: inset(0 0 37.5% 0 round 0); } to { scale: 1; clip-path: inset(0 0 0 0 round var(--cover)); } }
+@keyframes open-cover-back { from { scale: 1.22; clip-path: inset(9% round 20px 20px 52px 0); } to { scale: 1; clip-path: inset(0% round 24px 24px 64px 0); } }
+:root[data-look='new'][data-cards='photo'] {
+  --cover: 0 0 48px 0;
+  @media (min-width: 900px) { --cover: 120px 0 0 24px; }
+  .hero[data-arrive] > .art.art { z-index: 2; transform-origin: 100% 0; animation: open-cover .62s cubic-bezier(.3, 0, .15, 1) backwards; }
+  .meals [data-arrive] > .art.art { animation: open-cover-back .5s var(--out) backwards; }
+  @media (max-width: 899px) { .hero[data-arrive] > .art.art { transform-origin: 50% 0; } }
+}
+
+/* Время суток: солнце встаёт из-за горизонта, перекус надкусывают, полдень поднимается по дуге, луна выплывает к звёздам. */
+@keyframes open-sunrise { from { clip-path: circle(calc(var(--d) * .5) at 50% calc(var(--d) * 1.32)); } to { clip-path: circle(calc(var(--d) * .5) at 50% calc(var(--d) * .5)); } }
+@keyframes open-rays { from { opacity: 0; scale: .82; } }
+@keyframes open-light { from { opacity: 0; --ring: .45; } }
+@keyframes open-arc { from { translate: -16% 124%; } 45% { translate: -9% 38%; } 78% { translate: 0 -3%; } }
+@keyframes open-moon { from { translate: 46% 62%; rotate: 38deg; } 70% { translate: -1% -2%; rotate: -3deg; } }
+@keyframes open-stars { from { opacity: 0; scale: 1.16; } 60% { opacity: .5; } 74% { opacity: 1; } 86% { opacity: .55; } }
+@keyframes open-bites { 0%, 22% { --bite-1: 0; --bite-2: 0; --bite-3: 0; scale: 1; } 30% { --bite-1: 1; --bite-2: 0; --bite-3: 0; scale: .965; } 46% { --bite-1: 1; --bite-2: 0; --bite-3: 0; scale: 1; } 54% { --bite-1: 1; --bite-2: 1; --bite-3: 0; scale: .965; } 70% { --bite-1: 1; --bite-2: 1; --bite-3: 0; scale: 1; } 78% { --bite-1: 1; --bite-2: 1; --bite-3: 1; scale: .965; } }
+:root[data-look='new'][data-cards='time'] {
+  .hero[data-arrive]::before { animation: open-light .7s var(--out) .06s backwards; }
+  [data-arrive][data-slot='breakfast'] > .art.art { animation: open-sunrise .66s cubic-bezier(.2, .7, .25, 1) backwards; }
+  .hero[data-arrive][data-slot='breakfast']::after, .meals [data-arrive][data-slot='breakfast'] > div::after { transform-origin: 50% 100%; animation: open-rays .34s var(--bounce) .4s backwards; }
+  .hero[data-arrive][data-slot='lunch'] > .art.art { animation: open-arc .68s cubic-bezier(.25, .5, .35, 1) backwards; }
+  .hero[data-arrive][data-slot='dinner'] > .art.art { animation: open-moon .7s cubic-bezier(.3, .4, .3, 1) backwards; }
+  .hero[data-arrive][data-slot='dinner']::after, .meals [data-arrive][data-slot='dinner'] > div::after { animation: open-stars .7s ease-out .16s backwards; }
+  [data-arrive][data-slot^='snack'] > .art.art { animation: open-bites .74s ease-out backwards; }
+}
+
+/* Карман: фото вкладывают в карман. На компьютере он открыт вправо, на телефоне и на карточке — вверх. */
+@keyframes open-tuck-side { from { translate: 86% 0; rotate: 5deg; } 66% { translate: -3% 0; rotate: 0deg; animation-timing-function: ease-in-out; } }
+@keyframes open-tuck-down { from { translate: 0 -96%; rotate: -4deg; } 66% { translate: 0 3.5%; rotate: 0deg; animation-timing-function: ease-in-out; } }
+@keyframes open-tuck-back { from { translate: 0 -34%; rotate: -3deg; } 66% { translate: 0 3%; rotate: 0deg; animation-timing-function: ease-in-out; } }
+@keyframes open-seam-side { 0%, 56% { translate: 0 0; } 70% { translate: -5px 0; } }
+@keyframes open-seam-down { 0%, 56% { translate: 0 0; } 70% { translate: 0 5px; } }
+:root[data-look='new'][data-cards='pocket'] {
+  .hero[data-arrive] > .art.art { animation: open-tuck-side .7s cubic-bezier(.4, .1, .3, 1) backwards; }
+  .hero[data-arrive]::before, .hero[data-arrive]::after { animation: open-seam-side .7s ease-out backwards; }
+  @media (max-width: 899px) {
+    .hero[data-arrive] > .art.art { animation-name: open-tuck-down; }
+    .hero[data-arrive]::before, .hero[data-arrive]::after { animation-name: open-seam-down; }
+  }
+  .meals [data-arrive] > .art.art { animation: open-tuck-back .48s cubic-bezier(.4, .1, .3, 1) backwards; }
+}
+
+/* Контейнер: крышка съезжает, под ней всё уже разложено по отсекам. */
+@keyframes open-lid { from { translate: 0 0; } 16% { translate: 0 5px; } to { translate: 0 -104%; } }
+@keyframes open-cell { from { scale: .9; } 60% { scale: 1.02; } }
+@keyframes open-cell-photo { from { scale: 1.16; clip-path: inset(6.9% round 12px); } to { scale: 1; clip-path: inset(0% round 9px); } }
+:root[data-look='new'][data-cards='box'] {
+  .hero[data-arrive]::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 20%) 30% 38%, transparent 38% 42%, rgb(255 255 255 / 12%) 42% 45%, transparent 45%), color-mix(in oklab, color-mix(in oklab, var(--meal) 62%, var(--surface)) 74%, transparent);
+    box-shadow: inset 0 0 0 7px color-mix(in oklab, var(--meal) 82%, var(--surface)), inset 0 0 0 9px rgb(0 0 0 / 12%), 0 10px 22px rgb(0 0 0 / 30%);
+    animation: open-lid .6s cubic-bezier(.5, 0, .25, 1) .04s both;
+  }
+  .hero[data-arrive] > :is(h1, p, .about), .hero[data-arrive] .macros > div, .hero[data-arrive] .chips-info > li { animation: open-cell .36s ease-out .3s backwards; }
+  .hero[data-arrive] > .art.art { animation: open-cell-photo .5s var(--out) .22s backwards; }
+  .meals [data-arrive] :is(h2, .facts > .ico) { animation: open-cell .36s ease-out .12s backwards; }
+}
+
+/* Сок: блюдо наливается волной снизу, круглое фото всплывает вместе с ней. */
+@keyframes open-pour { from { translate: 0 100%; mask-position: 0 0, 0 39px; } to { translate: 0 0; mask-position: -340px 0, 0 39px; } }
+@keyframes open-float { from { translate: 0 88%; } 66% { translate: 0 -5%; animation-timing-function: ease-in-out; } 84% { translate: 0 2%; animation-timing-function: ease-in-out; } }
+@keyframes open-float-back { from { translate: 0 30%; } 66% { translate: 0 0; } }
+@keyframes open-words { from { opacity: 0; translate: 0 14px; } }
+:root[data-look='new'][data-cards='juice'] {
+  .hero[data-arrive] {
+    isolation: isolate; background: color-mix(in oklab, var(--front) 70%, var(--sky-a));
+    &::before, &::after {
+      --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20C57 -6 113 -6 170 20S283 46 340 20V40H0Z'/%3E%3C/svg%3E");
+      content: ''; position: absolute; inset: -40px 0 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--sky-a) 40px, var(--sky-b));
+      mask: var(--wave) 0 0 / 340px 40px repeat-x, linear-gradient(#000 0 0) 0 39px no-repeat;
+      animation: open-pour .66s cubic-bezier(.3, .3, .3, 1) .06s backwards;
+    }
+    &::after { opacity: .5; animation-duration: .54s; animation-delay: 0s; animation-direction: normal; }
+    > .art.art { animation: open-float .78s cubic-bezier(.3, .4, .35, 1) backwards; }
+    > :is(h1, p, .macros, .chips-info, .about, .actions) { animation: open-words .34s var(--out) .2s backwards; }
+  }
+  .meals [data-arrive] > .art.art { animation: open-float-back .46s var(--out) backwards; }
+}

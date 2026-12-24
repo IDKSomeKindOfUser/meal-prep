@@ -30,7 +30,7 @@ import { CardScreen, DishesScreen } from './app/DishesScreen'
 import type { DishFilter } from './app/dishes'
 import { FilterSide } from './app/FilterPanel'
 import { NO_FILTERS } from './app/dishFilters'
-import { cardHash, cookHash, dishHash, navDirection, parseHash, swapHash, type MainScreen } from './app/route'
+import { cardHash, cookHash, dishHash, navDirection, parseHash, swapHash, type MainScreen, type Route } from './app/route'
 import { NavBadge, leftToBuy } from './app/NavBadge'
 const SettingsScreen = lazy(() => import('./app/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 import { ShoppingScreen } from './app/ShoppingScreen'
@@ -143,9 +143,12 @@ export function App() {
       current.current = next
       const before = shown.current
       if (next.screen !== 'swap') swapFromDish.current = false
-      // From a card to its dish the photo flies into the header, and back again.
-      const photo = next.screen === 'dish' && 'block' in next ? { before: cardPhoto(dishHash(next.block, next.slot)), after: heroPhoto }
-        : before.screen === 'dish' && 'block' in before ? { before: heroPhoto(), after: () => cardPhoto(dishHash(before.block, before.slot)) }
+      // A card opens into its dish or recipe, and closes back.
+      const hashOf = (r: Route) => r.screen === 'dish' ? dishHash(r.block, r.slot) : r.screen === 'card' ? cardHash(r.id) : null
+      const to = hashOf(next)
+      const from = hashOf(before)
+      const photo = to ? { before: cardPhoto(to), after: heroPhoto }
+        : from ? { before: heroPhoto(), after: () => cardPhoto(from) }
           : undefined
       transition(() => setWanted(next), photo, false, navDirection(before, next))
     }

@@ -23,6 +23,16 @@
 }
 :root[data-look='new']:is([data-cards='time'], [data-cards='pocket'], [data-cards='box'], [data-cards='juice']) .meals.meals .dish { container-type: inline-size; }
 
+/* Надкушенный край перекуса. --b — размер фото, --bite-N от 0 до 1 — насколько откушен каждый кусок: open.css откусывает их по очереди. */
+@property --bite-1 { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --bite-2 { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --bite-3 { syntax: '<number>'; inherits: false; initial-value: 1; }
+:root[data-look='new'][data-cards='time'] [data-slot^='snack'] > .art {
+  --bites: radial-gradient(circle at 74% 3%, transparent calc(var(--b) * .115 * var(--bite-1)), #000 calc(var(--b) * .118 * var(--bite-1))),
+    radial-gradient(circle at 89% 13%, transparent calc(var(--b) * .115 * var(--bite-2)), #000 calc(var(--b) * .118 * var(--bite-2))),
+    radial-gradient(circle at 99% 29%, transparent calc(var(--b) * .115 * var(--bite-3)), #000 calc(var(--b) * .118 * var(--bite-3)));
+}
+
 /* 1. Время суток: верх карточки — небо, блюдо в нём светило. */
 :root[data-look='new'][data-cards='time'] .meals.meals .dish.dish.dish.dish.dish.dish {
   --d: min(80cqi, 300px);
@@ -31,9 +41,9 @@
     border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--sky);
   }
   > .art { justify-self: center; align-self: center; inline-size: var(--d); block-size: var(--d); max-block-size: none; margin: 0; border-radius: 50%; }
-  /* Восход: круг наполовину ушёл за горизонт, вокруг лучи. in srgb нужен Firefox: без него повторяющийся градиент из oklch() пропадает. */
+  /* Восход: круг наполовину ушёл за горизонт, вокруг лучи. Фото — настоящий круг и у горизонта: с прямыми боками оно задевало нижние лучи. in srgb нужен Firefox: без него повторяющийся градиент из oklch() пропадает. */
   &[data-slot='breakfast'] {
-    > .art { align-self: end; block-size: calc(var(--d) * .8); border-radius: 50% 50% 0 0 / 62.5% 62.5% 0 0; }
+    > .art { align-self: end; block-size: calc(var(--d) * .8); border-radius: 0; clip-path: circle(calc(var(--d) * .5) at 50% calc(var(--d) * .5)); }
     > div::after {
       content: ''; grid-area: 1 / 1; justify-self: center; align-self: end; inline-size: calc(var(--d) + 60px); max-inline-size: 100%; block-size: calc(var(--d) * .8 + 30px);
       background: repeating-conic-gradient(in srgb from -1.5deg at 50% calc(var(--d) * .5 + 30px), var(--meal) 0 3deg, transparent 3deg 15deg);
@@ -41,10 +51,7 @@
     }
   }
   /* Перекус: надкушенный край. */
-  &[data-slot^='snack'] > .art {
-    --bite: transparent calc(var(--d) * .115), #000 calc(var(--d) * .118);
-    mask: radial-gradient(circle at 74% 3%, var(--bite)), radial-gradient(circle at 89% 13%, var(--bite)), radial-gradient(circle at 99% 29%, var(--bite)); mask-composite: intersect;
-  }
+  &[data-slot^='snack'] > .art { --b: var(--d); mask: var(--bites); mask-composite: intersect; }
   /* Ужин: луна и три звезды. */
   &[data-slot='dinner'] {
     > .art { mask: radial-gradient(circle at 101% 8%, transparent calc(var(--d) * .37), #000 calc(var(--d) * .373)); }
@@ -65,20 +72,20 @@
   > div {
     --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0C34 0 34 39 80 39S126 0 160 0Z'/%3E%3C/svg%3E");
     z-index: 1; position: relative; display: flex; flex-direction: column; align-items: stretch; align-self: stretch; gap: 0; grid-area: 2 / 1; margin-block-start: -58px; padding: 52px 0 0; border-radius: 14px 14px var(--radius-card) var(--radius-card);
-    background: var(--front); mask: var(--cut) right 18px top -1px / 160px 40px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; mask-clip: no-clip;
   }
-  /* Строчка по краю кармана. */
+  /* Ткань кармана с вырезом и строчкой по краю. Лежит под текстом отдельно: с маской на самом блоке Firefox при наклоне дёргает буквы. */
   > div::before {
-    content: ''; position: absolute; inset: 7px 12px auto; block-size: 44px; pointer-events: none;
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
     --dash: repeating-linear-gradient(in srgb 90deg, var(--seam) 0 6px, transparent 6px 11px);
-    background: var(--dash) 0 0 / calc(100% - 166px) 2px no-repeat;
+    background: var(--dash) 12px 7px / calc(100% - 190px) 2px no-repeat, linear-gradient(var(--front) 0 0) 0 1px no-repeat;
+    mask: var(--cut) right 18px top -1px / 160px 40px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude;
   }
-  /* Краска сходит на нет до края блока: у наклонённой карточки Firefox не маскирует крайний ряд, и там мелькала линия. */
+  /* Строчка выреза. Краска здесь и у ткани не доходит до края блока: у наклонённой карточки Firefox не маскирует крайний ряд, и там мелькала линия. */
   > div::after {
     content: ''; position: absolute; inset: -24px 6px auto auto; inline-size: 184px; block-size: 104px; pointer-events: none; background: radial-gradient(closest-side, var(--seam) 97%, transparent 98%);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -31 184 104' fill='none' stroke='%23000' stroke-width='2' stroke-dasharray='6 5'%3E%3Cpath d='M0 1C32 1 32 40 80 40S128 1 160 1'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   }
-  /* Карман сам держит ссылку, поэтому её область поднята на высоту фото, а маска не обрезает нажатия (no-clip): нажатие на фото тоже открывает блюдо. */
+  /* Карман сам держит ссылку, поэтому её область поднята на высоту фото: нажатие на фото тоже открывает блюдо. */
   h2 { order: 1; > a { padding-block-start: 0; &::after { inset-block-start: calc(58px - 16px - min(100cqi - 32px, 360px)); } } }
   .facts { order: 2; }
   .from { order: 3; }
@@ -145,5 +152,10 @@
     &:hover > div::after { scale: 1.04; }
   }
   :root[data-look='new'][data-cards='pocket'] .meals .dish.dish.dish.dish.dish.dish.dish { > .art { transition: translate .35s var(--out); } &:hover > .art { scale: none; translate: 0 -8px; } }
-  :root[data-look='new'][data-cards='box'] .meals .dish.dish.dish.dish.dish.dish.dish:hover > .art { scale: none; }
+  :root[data-look='new']:is([data-cards='box'], [data-cards='juice']) .meals .dish.dish.dish.dish.dish.dish.dish:hover > .art { scale: none; }
+  /* Тарелка справа стоит вплотную к краю карточки: вместо роста она чуть поворачивается, как и вкатывается на экран блюда. */
+  :root[data-look='new'][data-cards='side'] .meals .dish.dish.dish.dish.dish.dish.dish { > .art { transition: rotate .5s var(--out); } &:hover > .art { scale: none; rotate: 12deg; } }
+  /* Крупное фото растёт внутри своей рамки: лишнее срезано ровно на столько, на сколько оно выросло. */
+  :root[data-look='new'][data-cards='photo'] .meals .dish.dish.dish.dish > .art { clip-path: inset(0 round 24px 24px 64px 0); transition: scale .4s var(--ease), clip-path .4s var(--ease); }
+  :root[data-look='new'][data-cards='photo'] .meals .dish.dish.dish.dish:hover > .art { clip-path: inset(1.92% round 23px 23px 62px 0); }
 }
