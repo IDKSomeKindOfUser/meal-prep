@@ -1,7 +1,7 @@
 import { curve } from './morph'
 import { still } from './Toast'
 
-const SELECTOR = 'details.demo-card, details.cook-products'
+const SELECTOR = 'details.demo-card, details.cook-products, details.week-summary'
 const runs = new WeakMap<HTMLDetailsElement, Animation>()
 
 // Firefox cannot transition block-size to auto (no interpolate-size), so there the card height is animated from JS.
@@ -16,6 +16,8 @@ export function detailsMotion(): void {
     const from = details.getBoundingClientRect().height
     runs.get(details)?.cancel()
     const opening = !details.open
+    // Closing also passes through open = false: without the mark the columns would grow again on the way out.
+    details.toggleAttribute('data-closing', !opening)
     details.open = false
     const closed = details.getBoundingClientRect().height
     details.open = true
