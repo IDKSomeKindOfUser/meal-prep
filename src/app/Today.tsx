@@ -3,7 +3,7 @@ import { Dices } from 'lucide-react'
 import type { Report } from '../planner'
 import { blocks } from '../planner/schedule'
 import { ALL_SLOTS, SHOWN_SLOTS, type Catalog } from '../planner/types'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { addDays, dayMonth, dayNumber, dayOfPlan, daysBetween, weekday, weekdayShort } from './dates'
 import { ALLERGEN, daysCount, num, money } from './labels'
 import { recipeAllergens } from '../data'
@@ -15,7 +15,6 @@ import { swap } from './transition'
 import { Num, Phrase } from './Num'
 import { MorphText } from './MorphText'
 import { dishAbout } from './about'
-import { currentTodayView } from './todayView'
 
 interface Props {
   plan: SavedPlan
@@ -36,7 +35,6 @@ let cascaded = false
 export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalog }: Props) {
   const [cascade] = useState(() => !cascaded)
   const [opened, setOpened] = useState<{ day: number; slot: string } | null>(null)
-  const [view] = useState(currentTodayView)
   useEffect(() => { cascaded = true }, [])
   const { settings, start } = plan
   const date = addDays(start, day)
@@ -47,8 +45,6 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalo
   const blockIndex = schedule.findIndex((b) => day >= b.firstDay && day < b.firstDay + b.days)
   const block = schedule[blockIndex]!
   const shown = SHOWN_SLOTS.map((slot) => [slot, ALL_SLOTS.indexOf(slot)] as const).filter(([, i]) => menu.dishes[i])
-  // «Главное блюдо»: обед идёт первым и крупно, остальные блюда рядом под ним.
-  const ordered = view === 'spotlight' ? [...shown.filter(([s]) => s === 'lunch'), ...shown.filter(([s]) => s !== 'lunch')] : shown
   const allergenNames = (recipe: Recipe) => {
     const { contains, may } = recipeAllergens(recipe, catalog.ingredient)
     const names = (list: typeof may) => list.map((a) => ALLERGEN[a].toLowerCase()).join(', ')
@@ -76,8 +72,8 @@ export function Today({ plan, report, today, day, onDay, busy, onShuffle, catalo
         </div>
       </header>
       <div className="today-view">
-      <ul className={cascade ? 'meals cascade' : 'meals'} data-view={view} style={{ '--n': Math.max(1, ordered.length - 1) } as CSSProperties} aria-label={t('Блюда дня')}>
-        {ordered.map(([slot, i]) => (
+      <ul className={cascade ? 'meals cascade' : 'meals'} data-view="plates" aria-label={t('Блюда дня')}>
+        {shown.map(([slot, i]) => (
           <DishField key={slot} slot={slot} dish={menu.dishes[i]!} href={dishHash(blockIndex, slot)} note={day === block.cookDay ? undefined : portionNote(menu.dishes[i]!, block, day)} big={slot === 'lunch'} cooked={plan.cooked?.includes(cookedKey(blockIndex, slot))}
             allergens={allergenNames(menu.dishes[i]!.recipe)}
             about={dishAbout(menu.dishes[i]!.recipe, (id) => t(catalog.ingredient(id).name))}

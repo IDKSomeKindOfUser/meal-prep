@@ -1,0 +1,189 @@
+/* Экран блюда повторяет выбранный вид карточек (data-cards на <html>). «Крупное фото» — обычная обложка из look-new.css.
+   Цвета приёма (--sky, --meal, --front) заданы в cards.css. Телефон до 899px, компьютер от 900px.
+   --from и --cover — форма фото на карточке и на экране блюда: по ним фото перелетает при открытии. */
+:root[data-look='new'][data-cards='photo'] { --from: 24px 24px 64px 0; }
+:root[data-look='new']:is([data-cards='side'], [data-cards='top'], [data-cards='time'], [data-cards='juice']) { --cover: 50%; }
+:root[data-look='new'][data-cards='pocket'] { --from: 16px 16px 0 0; --cover: 16px 16px 0 0; }
+:root[data-look='new'][data-cards='box'] { --from: 17px 9px 9px 9px; --cover: 17px 9px 9px 9px; }
+
+/* Общее для всех видов, кроме «Крупного фото»: метка приёма стоит в сетке, фото без обложки. */
+:root[data-look='new'][data-cards]:not([data-cards='photo']) .recipe:has(> .hero) > .dish.hero.hero {
+  position: relative;
+  > :is(h1, p, .macros, .chips-info, .about, .actions) { position: relative; z-index: 1; }
+  > .art { max-inline-size: none; max-block-size: none; min-block-size: 0; aspect-ratio: auto; scale: none; }
+  @media (max-width: 899px) {
+    > .hero-meal { z-index: 1; inset: 18px 16px auto auto; }
+  }
+}
+/* На 320px метке не хватает места рядом с кнопкой «Назад»; приём назван в строке под названием. */
+@media (max-width: 359px) { :root[data-look='new']:is([data-cards='time'], [data-cards='pocket'], [data-cards='juice']) .recipe:has(> .hero) > .dish.hero.hero > .hero-meal { display: none; } }
+/* Продукты и шаги подкрашены цветом приёма. */
+:root[data-look='new']:is([data-cards='time'], [data-cards='pocket'], [data-cards='box'], [data-cards='juice']) .recipe > .cols > .panel { --surface: var(--front); --muted: color-mix(in oklab, var(--ink) 76%, var(--front)); background: var(--front); }
+
+/* Тарелка справа: название слева, круглая тарелка рядом. */
+:root[data-look='new'][data-cards='side'] .recipe:has(> .hero) > .dish.hero.hero.hero {
+  > .art { aspect-ratio: 1; block-size: auto; border-radius: 50%; }
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr) min(54%, 320px); grid-template-rows: auto auto 1fr; column-gap: 8px; padding-block-start: 72px;
+    > * { grid-column: 1 / -1; }
+    > .hero-meal { position: static; grid-area: 1 / 1; justify-self: start; }
+    > h1 { grid-area: 2 / 1; font-size: clamp(1.4375rem, 3.7vw, 2rem); }
+    > p { grid-area: 3 / 1; align-self: start; }
+    > .art { grid-area: 1 / 2 / span 3; align-self: start; inline-size: calc(100% + 12px); margin: 0 -12px 0 0; }
+  }
+  @media (min-width: 900px) { > .art { align-self: center; inline-size: 100%; margin: 0; } }
+}
+
+/* Тарелка сверху: тарелка крупнее и выходит за верхний край. */
+:root[data-look='new'][data-cards='top'] .recipe:has(> .hero) > .dish.hero.hero.hero {
+  overflow: visible;
+  > .art { aspect-ratio: 1; block-size: auto; border-radius: 50%; box-shadow: 0 0 0 5px var(--surface), 0 14px 32px rgb(0 0 0 / 24%); }
+  @media (max-width: 899px) {
+    margin-block-start: 8px; border-start-start-radius: var(--radius-card); border-start-end-radius: var(--radius-card);
+    > .art { justify-self: end; inline-size: min(84%, 360px); margin: -28px -8px 0 0; }
+    > .hero-meal { inset: 16px auto auto 16px; }
+  }
+  @media (min-width: 900px) { margin-block-start: 34px; > .art { align-self: start; inline-size: 100%; margin: -52px 0 0; } }
+}
+
+/* Время суток: небо приёма, блюдо в нём светило. */
+:root[data-look='new'][data-cards='time'] .recipe:has(> .hero) > .dish.hero.hero.hero {
+  --d: 224px; --at: 1 / 1;
+  &::before { content: ''; grid-area: var(--at); align-self: stretch; margin-inline: calc(-1 * var(--space-5)); block-size: calc(var(--d) + 76px); background: var(--sky); }
+  &::after { grid-area: var(--at); justify-self: center; pointer-events: none; }
+  > .art { grid-area: var(--at); justify-self: center; align-self: end; inline-size: var(--d); block-size: var(--d); margin: 0 0 14px; border-radius: 50%; }
+  /* Горизонт: у завтрака круг наполовину ушёл за край неба, вокруг лучи. */
+  &[data-slot='breakfast'] {
+    > .art { block-size: calc(var(--d) * .8); margin: 0; border-radius: 50% 50% 0 0 / 62.5% 62.5% 0 0; }
+    &::before { block-size: calc(var(--d) * .8 + 92px); }
+    &::after {
+      content: ''; align-self: end; inline-size: calc(var(--d) + 60px); block-size: calc(var(--d) * .8 + 30px);
+      background: repeating-conic-gradient(in srgb from -1.5deg at 50% calc(var(--d) * .5 + 30px), var(--meal) 0 3deg, transparent 3deg 15deg);
+      mask: radial-gradient(circle at 50% calc(var(--d) * .5 + 30px), transparent calc(var(--d) * .5 + 9px), #000 calc(var(--d) * .5 + 10px) calc(var(--d) * .5 + 24px), transparent calc(var(--d) * .5 + 25px));
+    }
+  }
+  &[data-slot^='snack'] > .art {
+    --bite: transparent calc(var(--d) * .115), #000 calc(var(--d) * .118);
+    mask: radial-gradient(circle at 74% 3%, var(--bite)), radial-gradient(circle at 89% 13%, var(--bite)), radial-gradient(circle at 99% 29%, var(--bite)); mask-composite: intersect;
+  }
+  &[data-slot='dinner'] {
+    > .art { mask: radial-gradient(circle at 101% 8%, transparent calc(var(--d) * .37), #000 calc(var(--d) * .373)); }
+    &::after {
+      content: ''; align-self: end; margin-block-end: 14px; inline-size: var(--d); block-size: var(--d);
+      --star: radial-gradient(circle closest-side, oklch(.95 .05 95) 92%, transparent);
+      background: var(--star) 84% 8% / 8px 8px no-repeat, var(--star) 95% 21% / 5px 5px no-repeat, var(--star) 74% 18% / 5px 5px no-repeat;
+    }
+  }
+  @media (min-width: 900px) {
+    --d: 290px; --at: 1 / 2 / -1 / 3;
+    &:is(&, [data-slot])::before { block-size: auto; min-block-size: calc(var(--d) + 34px); margin: calc(-1 * var(--space-4)); }
+    &:not([data-slot='breakfast']) > .art, &[data-slot='dinner']::after { align-self: center; margin: 0; }
+    &[data-slot='breakfast'] > .art, &[data-slot='breakfast']::after { margin-block-end: calc(-1 * var(--space-4)); }
+  }
+}
+
+/* Карман: фото вложено в карман с вырезом под палец. На телефоне оно выходит вверх, на компьютере вбок. */
+:root[data-look='new'][data-cards='pocket'] .recipe:has(> .hero) > .dish.hero.hero.hero {
+  --seam: color-mix(in oklab, var(--meal) 75%, var(--ink)); --ground: color-mix(in oklab, var(--surface) 72%, var(--front)); --muted: color-mix(in oklab, var(--ink) 76%, var(--front));
+  background: var(--sky);
+  &::before { content: ''; position: absolute; background: var(--front); mask-composite: exclude; }
+  &::after { content: ''; position: absolute; pointer-events: none; }
+  @media (max-width: 899px) {
+    --h: 210px;
+    padding-block-start: 68px;
+    > .art { inline-size: 100%; block-size: var(--h); margin: 0; border-radius: 16px 16px 0 0; }
+    &::before {
+      --dash: repeating-linear-gradient(in srgb 90deg, var(--seam) 0 6px, transparent 6px 11px);
+      inset: calc(68px + var(--h) - 46px) 0 0; border-radius: 14px 14px 0 0;
+      background: var(--dash) 12px 7px / calc(100% - 190px) 2px no-repeat, var(--front);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0C34 0 34 39 80 39S126 0 160 0Z'/%3E%3C/svg%3E") right 18px top -1px / 160px 40px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude;
+    }
+    &::after {
+      inset: calc(68px + var(--h) - 70px) 6px auto auto; inline-size: 184px; block-size: 104px; background: radial-gradient(closest-side, var(--seam) 97%, transparent 98%);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -31 184 104' fill='none' stroke='%23000' stroke-width='2' stroke-dasharray='6 5'%3E%3Cpath d='M0 1C32 1 32 40 80 40S128 1 160 1'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    }
+  }
+  @media (min-width: 900px) {
+    --w: calc(100% - 326px);
+    > .art { inline-size: calc(100% + 24px); margin: 0 0 0 -24px; border-radius: 0 16px 16px 0; }
+    &::before {
+      --dash: repeating-linear-gradient(in srgb 0deg, var(--seam) 0 6px, transparent 6px 11px);
+      inset: 0 auto 0 0; inline-size: var(--w); border-radius: 0 14px 14px 0;
+      background: var(--dash) right 7px top 12px / 2px calc(50% - 92px) no-repeat, var(--dash) right 7px bottom 12px / 2px calc(50% - 92px) no-repeat, var(--front);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 160' preserveAspectRatio='none'%3E%3Cpath d='M40 0C40 34 1 34 1 80S40 126 40 160Z'/%3E%3C/svg%3E") right -1px top 50% / 40px 160px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude;
+    }
+    &::after {
+      inset: calc(50% - 92px) auto auto calc(var(--w) - 80px); inline-size: 104px; block-size: 184px; background: radial-gradient(closest-side, var(--seam) 97%, transparent 98%);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-31 -12 104 184' fill='none' stroke='%23000' stroke-width='2' stroke-dasharray='6 5'%3E%3Cpath d='M41 0C41 32 2 32 2 80S41 128 41 160'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    }
+  }
+}
+
+/* Контейнер: фото, показатели, название и сроки лежат в своих отсеках. */
+:root[data-look='new'][data-cards='box'] .recipe:has(> .hero) > .dish.hero.hero.hero {
+  --cell: color-mix(in oklab, var(--meal) 7%, var(--surface));
+  gap: 7px; background: var(--sky);
+  :is(&, [data-look]) > :is(h1, p, .about), .macros > div, .chips-info > li { margin: 0; border: 0; border-radius: 9px; background: var(--cell); box-shadow: inset 0 2px 5px rgb(0 0 0 / 13%); clip-path: none; }
+  > h1 { padding: 13px 14px; }
+  > p { padding: 9px 14px; }
+  > .about { padding: 11px 14px; }
+  > .actions { margin: 7px 0 0; }
+  > .macros { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 7px; margin: 0; }
+  .macros > div { align-items: center; justify-content: center; gap: 0; padding: 4px; font-size: .8125rem; text-align: center; }
+  .macros dt { font-size: inherit; white-space: nowrap; }
+  .chips-info { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; max-inline-size: none; margin: 0; &::before { content: none; } }
+  .chips-info > li {
+    display: flex; align-items: center; justify-content: center; order: 0; min-block-size: 46px; padding: 8px 10px; color: var(--ink); font-size: .875rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance;
+    &::after { content: none; } > span { order: 0; text-align: center; }
+    b { font-weight: 820; }
+  }
+  .chips-info > li:nth-child(odd of :not(.warnchip)):nth-last-child(1 of :not(.warnchip)) { grid-column: 1 / -1; }
+  .chips-info > .warnchip { grid-column: 1 / -1; color: var(--danger); font-weight: 700; &.maybe { color: var(--ink); font-weight: 600; } }
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr) minmax(82px, 27%); padding: 9px 9px 16px;
+    > * { grid-column: 1 / -1; }
+    > .art { grid-area: 1 / 1; inline-size: 100%; block-size: 290px; margin: 0; border-radius: 17px 9px 9px 9px; }
+    > .macros { grid-area: 1 / 2; align-self: stretch; }
+    > .hero-meal { position: relative; inset: auto; grid-area: 1 / 1; align-self: end; justify-self: start; margin: 9px; }
+    > .actions { padding-inline: 7px; }
+  }
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) 100px minmax(0, 350px); padding: 9px;
+    > * { grid-column: 1; }
+    > .macros { grid-area: 1 / 2 / -1 / 3; align-self: stretch; }
+    > .art { grid-area: 1 / 3 / -1 / 4; inline-size: 100%; margin: 0; border-radius: 9px 17px 17px 9px; }
+    > .actions { align-self: end; padding: 0 7px 7px; }
+  }
+}
+@media (min-width: 900px) { :root[data-look='new'][data-cards='box'] { --cover: 9px 17px 17px 9px; } }
+
+/* Сок: всё залито цветом приёма, круглое фото уходит за край, показатели крупные и без плашек. */
+:root[data-look='new'][data-cards='juice'] .recipe:has(> .hero) > .dish.hero.hero.hero {
+  overflow: clip; background: var(--sky); color: var(--on-sky);
+  > :is(p, .about), .macros :is(dt, dd), .about dt { color: inherit; }
+  > .about { border-color: color-mix(in oklab, currentColor 26%, transparent); }
+  > .macros {
+    display: grid; grid-template-columns: max-content; align-content: center; gap: 9px; margin: 0;
+    > div { flex-direction: row-reverse; align-items: baseline; justify-content: flex-end; gap: 6px; padding: 0; border: 0; font-size: .9375rem; }
+    dt { font-size: inherit; font-weight: 650; white-space: nowrap; } dd { font-size: 1.75rem; font-weight: 880; letter-spacing: -.03em; }
+    > div:first-child { flex-direction: column-reverse; align-items: flex-start; gap: 0; dd { font-size: 3.5rem; line-height: .9; letter-spacing: -.05em; } }
+  }
+  .chips-info { display: flex; flex-wrap: wrap; gap: 7px 20px; max-inline-size: none; margin: 0; &::before { content: none; } }
+  .chips-info > li {
+    display: inline-flex; align-items: baseline; order: 0; min-block-size: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; color: inherit; font-size: 1rem; font-weight: 650; line-height: 1.25;
+    &::after { content: none; } svg { display: none; } > span { order: 0; text-align: start; } b { font-weight: 880; }
+  }
+  .chips-info > .warnchip { flex: 0 0 100%; align-items: flex-start; font-weight: 750; svg { display: block; margin-block-start: 1px; color: inherit; } }
+  @media (max-width: 899px) {
+    --d: min(66vw, 330px);
+    padding-block-start: 78px;
+    > :is(.macros, .art) { grid-area: 3 / 1; }
+    > .art { justify-self: end; align-self: center; inline-size: var(--d); block-size: var(--d); margin: 0 calc(-20px - var(--d) * .17) 0 0; border-radius: 50%; }
+  }
+  @media (min-width: 900px) {
+    --d: 400px;
+    min-block-size: 390px;
+    > .macros { grid-template-columns: repeat(4, max-content); align-items: end; gap: 22px; }
+    > .art { justify-self: end; align-self: end; inline-size: var(--d); block-size: var(--d); margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0; border-radius: 0; clip-path: circle(59% at 59% 59%); }
+  }
+}

@@ -25,9 +25,6 @@ ul.facts > .ico b, .chips-info b { font-weight: inherit; }
 
 :is([data-chips='ch2'], [data-chips='ch4']) .meals ul.facts:has(> .ico) > .cooked { grid-row: auto; order: 3; }
 
-/* Сетка чипов не распирает карточку «Главного блюда», а её ширину видит @container ниже. */
-:is([data-chips='ch2'], [data-chips='ch4']) .meals[data-view='spotlight'] .dish > div { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
-
 /* Ч1: мягкие капли на фоне страницы. Скругление в половину строки: в две строки капля остаётся каплей, текст не упирается в дугу. */
 [data-chips='ch1'] {
   ul.facts > :is(.ico, .weight, .warnchip), .chips-info > li { padding: 7px 13px 7px 10px; border-radius: 16px; background: var(--ground); }
@@ -51,7 +48,7 @@ ul.facts > .ico b, .chips-info b { font-weight: inherit; }
   ul.facts > .ico:not(.warn) b { color: var(--ink); font-size: 1.125rem; font-weight: 860; }
   ul.facts > .ico:not(.warn) b::after { content: '\A'; white-space: pre; }
   @media (max-width: 359px) { ul.facts > .ico:not(.warn) { padding-inline: 0; font-size: .75rem; b { font-size: 1rem; } svg { inline-size: 14px; block-size: 14px; margin-inline-end: 3px; } } }
-  /* Маленькая карточка рядом с «Главным блюдом»: значок встаёт над числом во всех ячейках сразу. */
+  /* Узкая карточка: значок встаёт над числом во всех ячейках сразу. */
   @container (max-width: 220px) { ul.facts > .ico:not(.warn) svg { display: block; margin: 0 auto 2px; } }
   .chips-info { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
   .chips-info > li:not(.warnchip) { align-items: center; padding: 9px 8px 9px 11px; background: var(--ground); border-radius: 0; text-wrap: balance; }

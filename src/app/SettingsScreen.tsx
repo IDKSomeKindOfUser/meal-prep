@@ -9,7 +9,7 @@ import { TOOLS, type Settings } from '../planner/types'
 import { AccountForm } from './AccountForm'
 import { cloudReady, type Cloud } from './cloud'
 import { CURRENCIES, setCurrency, SIGN, useCurrency } from './currency'
-import { applyCards, CARDS, currentCards, type Cards } from './cards'
+import { applyCards, CARDS, chipsMatter, currentCards, type Cards } from './cards'
 import { addDays, dayMonth, isIsoDate, weekday } from './dates'
 import { Checks, Choice, Disclose, Field, options, ProductChecks } from './fields'
 import { norm, PEOPLE, readForm, STEPS, stepErrors, type Errors, type Form, type Step } from './form'
@@ -17,7 +17,6 @@ import { ACTIVITY, ALLERGEN, BUTTON_LOOK, CARD_LOOK, CHIP_LOOK, DIET, COOK, GOAL
 import type { Own } from './own'
 import { applyLook, currentLook, LOOKS, switchLook, type Look } from './look'
 import { applyTheme, currentTheme, syncThemeColor, type Theme } from './theme'
-import { currentTodayView, saveTodayView, type TodayView } from './todayView'
 import { fade, swap, themeCircle, transition } from './transition'
 import { Num, Phrase } from './Num'
 
@@ -53,9 +52,9 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
   const [start, setStart] = useState(suggested)
   const [submitted, setSubmitted] = useState(false)
   const [theme, setTheme] = useState<Theme>(currentTheme)
-  const [todayView, setTodayView] = useState<TodayView>(currentTodayView)
   const [look, setLook] = useState<Look>(currentLook)
   const [cards, setCards] = useState<Cards>(currentCards)
+  const chipsOn = chipsMatter(look.look, cards)
   const [langStuck, setLangStuck] = useState(false)
   const { currency, rates } = useCurrency()
   const [tab, setTab] = useState<'form' | 'site'>('form')
@@ -210,7 +209,8 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
           <Choice name="buttons" legend={t('Кнопки')} value={look.buttons} onChange={(next) => wear({ ...look, buttons: next }, 'buttons')}
             options={LOOKS.buttons.map((v) => [v, BUTTON_LOOK[v]] as const)} />
           <Choice name="chips-look" legend={t('Чипы')} value={look.chips} onChange={(next) => wear({ ...look, chips: next }, 'chips-look')}
-            options={LOOKS.chips.map((v) => [v, CHIP_LOOK[v]] as const)} />
+            options={LOOKS.chips.map((v) => [v, CHIP_LOOK[v]] as const)} disabled={!chipsOn}
+            hint={chipsOn ? undefined : t('В карточках «Контейнер» и «Сок» показатели нарисованы без чипов. Чтобы сменить чипы, выберите другой вид карточек.')} />
           {look.look === 'new' && <Choice name="cards" legend={t('Карточки блюд')} value={cards} onChange={(next) => { setCards(next); applyCards(next) }}
             options={CARDS.map((v) => [v, CARD_LOOK[v]] as const)} />}
           <Choice name="scheme" legend={t('Цвета')} value={look.scheme} onChange={(next) => wear({ ...look, scheme: next }, 'scheme')}
@@ -219,8 +219,6 @@ export function SettingsScreen({ form, own, onForm, start: suggested, changed, b
         <Group title={t('Вид')}>
           <Choice name="theme" legend={t('Тема')} value={theme} onChange={(next) => themeCircle(() => { setTheme(next); applyTheme(next); syncThemeColor() }, document.querySelector('input[name="theme"]:checked')?.closest('.chip'))}
             options={[['system', t('Как в системе')], ['light', t('Светлая')], ['dark', t('Тёмная')]]} />
-          <Choice name="today-view" legend={t('Блюда на экране «Сегодня»')} value={todayView} onChange={(next) => { setTodayView(next); saveTodayView(next) }}
-            options={[['plates', t('Тарелки')], ['spotlight', t('Главное блюдо')]]} />
           <Choice name="lang" legend={t('Язык')} value={lang} options={LANGS.map((l) => [l, LANG_NAMES[l]] as const)}
             onChange={(next) => {
               if (!saveLang(next)) { setLangStuck(true); return }

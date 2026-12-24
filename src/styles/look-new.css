@@ -53,7 +53,7 @@
     color: var(--on-mark); font-size: .875rem; font-weight: 800; animation: none;
     svg { flex: none; inline-size: 17px; block-size: 17px; }
   }
-  .meals:not([data-view='spotlight']) {
+  .meals.meals {
     padding-block-start: 0;
     .dish.dish.dish {
       grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; align-items: stretch; gap: 0;
@@ -76,24 +76,25 @@
   }
   .dish .cooked { background: var(--done); color: var(--on-done); }
 }
-@media (max-width: 359px) { :root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish h2 { font-size: 1.1875rem; } }
+@media (max-width: 359px) { :root[data-look='new'] .meals.meals .dish.dish.dish h2 { font-size: 1.1875rem; } }
 /* Четыре карточки в ряд, если тарелкам хватает места, иначе две. */
 @media (min-width: 600px) {
-  :root[data-look='new'] .meals:not([data-view='spotlight'], .all-dishes) { grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 3 * var(--gap)) / 4, (1120px - 100%) * 999, (100% - var(--gap)) / 2), 1fr)); }
+  :root[data-look='new'] .meals:not(.all-dishes) { grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 3 * var(--gap)) / 4, (1120px - 100%) * 999, (100% - var(--gap)) / 2), 1fr)); }
 }
-:root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish .facts { display: flex; }
-:root[data-look='new']:is([data-chips='ch2'], [data-chips='ch4']) .meals:not([data-view='spotlight']) .dish.dish.dish.dish.dish .facts:has(> .ico) { display: grid; }
+:root[data-look='new'] .meals.meals .dish.dish.dish.dish.dish .facts { display: flex; }
+:root[data-look='new']:is([data-chips='ch2'], [data-chips='ch4']) .meals.meals .dish.dish.dish.dish.dish .facts:has(> .ico) { display: grid; }
 /* Тарелка сверху. */
-:root[data-look='new'][data-cards='top'] .meals:not([data-view='spotlight']) {
+:root[data-look='new'][data-cards='top'] .meals.meals {
   row-gap: calc(var(--gap) + 20px); padding-block-start: 20px;
   .dish.dish.dish > .art { justify-self: end; inline-size: min(68%, 300px); margin: -20px 8px 0 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--surface), 0 12px 28px rgb(0 0 0 / 22%); }
 }
+@media (max-width: 599px) { :root[data-look='new'][data-cards='top'] .meals.meals .dish.dish.dish > .art { inline-size: 80%; box-shadow: 0 0 0 4px var(--surface), 0 10px 14px -4px rgb(0 0 0 / 24%); } }
 /* Крупное фото: скругление внизу справа такое же, как у обложки на экране блюда. */
-:root[data-look='new'][data-cards='photo'] .meals:not([data-view='spotlight']) .dish.dish.dish > .art {
+:root[data-look='new'][data-cards='photo'] .meals.meals .dish.dish.dish > .art {
   justify-self: stretch; inline-size: 100%; max-block-size: 380px; margin: 0; border-radius: var(--radius-card) var(--radius-card) 64px 0; box-shadow: none;
 }
 /* Тарелка справа: на узкой карточке показатели под ней во всю ширину, на широкой всё слева, а тарелка во всю высоту. */
-:root[data-look='new'][data-cards='side'] .meals:not([data-view='spotlight']) {
+:root[data-look='new'][data-cards='side'] .meals.meals {
   .dish.dish.dish { grid-template-columns: minmax(0, 1fr) 42%; grid-template-rows: auto auto auto 1fr; }
   .dish.dish.dish > .art { grid-area: 1 / 2; align-self: start; inline-size: calc(100% - 12px); margin: 12px 12px 0 0; border-radius: 50%; box-shadow: none; }
   .dish.dish.dish h2 { grid-area: 1 / 1; font-size: 1.25rem; line-height: 1.1; padding: 0; > a { display: block; padding: 18px 10px 0 16px; } .go-icon { inline-size: 20px; block-size: 20px; margin: 0 0 0 4px; padding: 0; background: none; color: var(--accent); vertical-align: -3px; } }
@@ -109,14 +110,25 @@
     .dish.dish.dish .from { grid-column: 1; align-self: start; }
   }
 }
+/* На телефоне тарелка занимает больше половины карточки, метка приёма стоит над названием. */
+@media (max-width: 599px) {
+  :root[data-look='new'][data-cards='side'] .meals.meals {
+    .dish.dish.dish { grid-template-columns: minmax(0, 1fr) 54%; }
+    .dish.dish.dish > .art { inline-size: calc(100% - 8px); margin: 8px 8px 0 0; }
+    .dish.dish.dish h2 { font-size: 1.1875rem; > a { padding: 54px 4px 0 16px; } }
+    .dish.dish.dish h2:not(:has(> a)) { padding: 54px 4px 0 16px; }
+    .dish.dish.dish .facts > li:first-child { position: absolute; }
+  }
+}
+@media (max-width: 359px) { :root[data-look='new'][data-cards='side'] .meals.meals .dish.dish.dish { grid-template-columns: minmax(0, 1fr) 48%; h2 { font-size: 1.0625rem; } } }
 @media (min-width: 600px) {
-  :root[data-look='new'][data-cards='side'] .today-view .meals:not([data-view='spotlight']) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+  :root[data-look='new'][data-cards='side'] .today-view .meals.meals { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
 }
 /* В примере меню на первом экране название без ссылки: отступы держит сам заголовок. */
-:root[data-look='new'] .meals:not([data-view='spotlight']) .dish.dish.dish h2:not(:has(> a)) { padding: 14px 16px 0; }
-:root[data-look='new'][data-chips^='ch'] .meals:not([data-view='spotlight']) .dish.dish.dish.rich .facts .ico { display: inline-flex; }
+:root[data-look='new'] .meals.meals .dish.dish.dish h2:not(:has(> a)) { padding: 14px 16px 0; }
+:root[data-look='new'][data-chips^='ch'] .meals.meals .dish.dish.dish.rich .facts .ico { display: inline-flex; }
 /* Кассета Ч2 на широкой карточке не растягивается во всю строку: 480px и поля. */
-:root[data-look='new'][data-chips='ch2'] .meals:not([data-view='spotlight']) .dish.dish.dish { .facts { max-inline-size: 512px; } &.rich .facts .ico { display: block; } }
+:root[data-look='new'][data-chips='ch2'] .meals.meals .dish.dish.dish { .facts { max-inline-size: 512px; } &.rich .facts .ico { display: block; } }
 @media (max-width: 359px) { :root[data-look='new'] .recipe .macros { grid-template-columns: repeat(4, auto); gap: 6px; div { font-size: .8125rem; } dt { font-size: inherit; white-space: nowrap; } } }
 
 /* Экран блюда: обложка от края до края с одним большим скруглением, кнопка «Назад» лежит на ней. */
@@ -170,9 +182,9 @@
 
 /* Движение. Экраны сменяются без сдвига, фото летит из арки карточки в обложку и обратно. */
 @keyframes vt-fade { from { opacity: 0; } }
-@keyframes arch-open { from { clip-path: inset(0 round 75px 24px 0 24px); } to { clip-path: inset(0 round var(--cover)); } }
-@keyframes arch-close { from { clip-path: inset(0 round var(--cover)); } to { clip-path: inset(0 round 75px 24px 0 24px); } }
-:root[data-look='new'] { --cover: 0 0 48px 0; }
+@keyframes arch-open { from { clip-path: inset(0 round var(--from)); } to { clip-path: inset(0 round var(--cover)); } }
+@keyframes arch-close { from { clip-path: inset(0 round var(--cover)); } to { clip-path: inset(0 round var(--from)); } }
+:root[data-look='new'] { --from: 50%; --cover: 0 0 48px 0; }
 @media (min-width: 900px) { :root[data-look='new'] { --cover: 120px 0 0 24px; } }
 :root[data-look='new']::view-transition-group(*) { animation-duration: .25s; animation-timing-function: var(--out); }
 :root[data-look='new']:not([data-dir='theme'], [data-dir='fade'])::view-transition-new(root) { animation: vt-fade .15s var(--out) both; }

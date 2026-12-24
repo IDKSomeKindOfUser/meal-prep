@@ -6,12 +6,14 @@ import type { Ingredient } from '../data/types'
 export type Option<T> = readonly [T, ReactNode]
 export const options = <K extends string>(labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k): Option<K> => [k, labels[k]])
 
-export function Choice<T extends string | number>({ name, legend, hint, error, options, value, onChange }: {
+export function Choice<T extends string | number>({ name, legend, hint, error, options, value, onChange, disabled }: {
+  /** Pass `hint` with the reason. */
+  disabled?: boolean
   name: string; legend: string; hint?: string; error?: string
   options: readonly Option<T>[]; value: T | ''; onChange: (value: T) => void
 }) {
   return (
-    <fieldset>
+    <fieldset disabled={disabled} aria-describedby={disabled && hint ? `${name}-hint` : undefined}>
       <legend>{legend}</legend>
       <div className="chips">
         {options.map(([v, label]) => (
@@ -21,7 +23,7 @@ export function Choice<T extends string | number>({ name, legend, hint, error, o
           </label>
         ))}
       </div>
-      {hint && <p className="hint">{hint}</p>}
+      {hint && <p className="hint" id={disabled ? `${name}-hint` : undefined}>{hint}</p>}
       {error && <p className="warn" id={`${name}-error`}>{error}</p>}
     </fieldset>
   )

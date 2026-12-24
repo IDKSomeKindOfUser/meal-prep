@@ -346,6 +346,9 @@ fieldset .hint, fieldset .warn, .field .hint { margin-top: var(--space-2); }
   transition: background-color .2s var(--ease), color .2s var(--ease), scale .1s var(--ease);
 }
 .chip:active span { scale: .97; }
+/* Выбор, который сейчас ни на что не влияет. */
+fieldset:disabled .chip { pointer-events: none; }
+fieldset:disabled .chip span { opacity: .45; }
 /* Чипы с одной цифрой не уже 44 px, как остальные цели касания. */
 .chip [name=people] + span { min-width: 44px; justify-content: center; }
 .chip :checked + span { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); color: var(--accent); }
@@ -847,6 +850,8 @@ html:has(dialog[open]) { overflow: hidden; }
 /* В6. Касанием карточку блюда тянут влево, за ней кнопка замены. Мышь карточку не тянет. */
 /* Правый край режется по тени карточки: кнопка шире карточки и не выглядывает из-за закрытой. */
 .meals:has(> .swipe) { overflow-x: clip; clip-path: inset(0 calc(var(--space-5) - 6px) 0 0); }
+/* Под мышью карточка приподнимается и наклоняется: сверху, снизу и слева ей нужен запас, иначе край срезан. */
+@media (hover: hover) and (pointer: fine) { .meals:has(> .swipe) { clip-path: inset(-24px calc(var(--space-5) - 6px) -24px -24px); } }
 .meals .dish.swipe .swipe-action::before {
   content: ''; position: absolute; inset-block: 0; z-index: -1; pointer-events: none;
   inset-inline-start: calc(100% - min(var(--overpull, 0px), var(--radius-card)));
@@ -1567,32 +1572,6 @@ header > .textbtn { margin-top: var(--space-3); }
   .meals[data-view='plates'] .dish h2 { font-size: 1.05rem; }
 }
 
-/* «Главное блюдо»: обед крупно, фото слева, остальные блюда рядом под ним. */
-.meals[data-view='spotlight'] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.meals[data-view='spotlight'] > .big { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: none; min-block-size: 360px; }
-.meals[data-view='spotlight'] > .big > .art { block-size: 0; min-block-size: 100%; aspect-ratio: auto; }
-.meals[data-view='spotlight'] > .big > div { display: grid; gap: 14px; align-self: center; padding: 28px 32px; }
-.meals[data-view='spotlight'] > .big h2 { margin: 0; font-size: 2.1rem; line-height: 1.1; }
-.meals[data-view='spotlight'] > .big .facts { font-size: .95rem; }
-.meals[data-view='spotlight'] > .big .protein { display: inline-flex; }
-.meals[data-view='spotlight'] > .big .about { display: block; margin: 0; color: var(--muted); }
-.meals[data-view='spotlight'] .dish > .art { aspect-ratio: 16 / 10; }
-.meals[data-view='spotlight'] .dish:not(.big) h2 { font-size: 1.15rem; }
-@container (width < 760px) {
-  .meals[data-view='spotlight'] { --gap: var(--space-3); }
-  .meals[data-view='spotlight'] > .big h2 { font-size: 1.6rem; }
-  .meals[data-view='spotlight'] > .big > div { padding: 22px; }
-  .meals[data-view='spotlight'] .dish:not(.big) h2 { font-size: 1rem; }
-  .meals[data-view='spotlight'] .dish:not(.big) > div { padding: var(--space-3); }
-}
-@container (width < 520px) {
-  .meals[data-view='spotlight'] { grid-template-columns: minmax(0, 1fr); }
-  .meals[data-view='spotlight'] > .big { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
-  .meals[data-view='spotlight'] > .big > .art { block-size: auto; min-block-size: 0; aspect-ratio: 16 / 10; }
-  .meals[data-view='spotlight'] > .big > div { padding: 20px; }
-  .meals[data-view='spotlight'] .dish:not(.big) { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: none; }
-  .meals[data-view='spotlight'] .dish:not(.big) > .art { block-size: 100%; aspect-ratio: auto; }
-}
 /* Подпись кнопки «Остановить» не переносится по буквам, а «Разобрать» остаётся во всю ширину. */
 #wish-read { white-space: nowrap; }
 .from-text .textbtn { white-space: nowrap; inline-size: max-content; max-inline-size: 100%; }
